@@ -1,0 +1,95 @@
+/**
+ * Domain enumerations shared by the database schema, the feed engine and the UI.
+ * Every enum is declared once here and re-exported through `@/types`.
+ */
+
+export const INCIDENT_TYPES = [
+  'RANSOMWARE',
+  'DATA_BREACH',
+  'INTRUSION',
+  'DDOS',
+  'PHISHING',
+  'MALWARE',
+  'SUPPLY_CHAIN',
+  'ACCOUNT_COMPROMISE',
+  'SERVICE_DISRUPTION',
+  'VULNERABILITY_EXPLOITATION',
+  'OTHER',
+] as const;
+export type IncidentType = (typeof INCIDENT_TYPES)[number];
+
+/**
+ * Editorial verification state — the backbone of the platform (spec §3).
+ * A ransomware-group claim is never promoted to CONFIRMED automatically.
+ */
+export const VERIFICATION_STATUSES = [
+  'CLAIMED',
+  'REPORTED',
+  'CONFIRMED',
+  'DISPUTED',
+  'RESOLVED',
+] as const;
+export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number];
+
+export const SEVERITIES = ['INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'UNKNOWN'] as const;
+export type Severity = (typeof SEVERITIES)[number];
+
+/** Publication state of an incident record. */
+export const INCIDENT_STATUSES = ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const;
+export type IncidentStatus = (typeof INCIDENT_STATUSES)[number];
+
+/** Triage state of a raw feed item inside the inbox. */
+export const RAW_ITEM_STATUSES = [
+  'NEW',
+  'REVIEWING',
+  'ACCEPTED',
+  'IGNORED',
+  'IRRELEVANT',
+  'MERGED',
+] as const;
+export type RawItemStatus = (typeof RAW_ITEM_STATUSES)[number];
+
+export const SOURCE_TYPES = ['rss', 'api', 'json', 'manual'] as const;
+export type SourceType = (typeof SOURCE_TYPES)[number];
+
+/** Editorial confidence attached to a source (drives the source badge). */
+export const TRUST_LEVELS = ['OFFICIAL', 'HIGH', 'MEDIUM', 'LOW', 'CRIMINAL_CLAIM'] as const;
+export type TrustLevel = (typeof TRUST_LEVELS)[number];
+
+export const INGESTION_STATUSES = ['RUNNING', 'SUCCESS', 'PARTIAL', 'ERROR'] as const;
+export type IngestionStatus = (typeof INGESTION_STATUSES)[number];
+
+export const BELGIAN_PROVINCES = [
+  'Brussels-Capital',
+  'Antwerp',
+  'East Flanders',
+  'West Flanders',
+  'Flemish Brabant',
+  'Limburg',
+  'Walloon Brabant',
+  'Hainaut',
+  'Liège',
+  'Luxembourg',
+  'Namur',
+] as const;
+export type BelgianProvince = (typeof BELGIAN_PROVINCES)[number];
+
+export const SECTORS = [
+  'Public administration',
+  'Healthcare',
+  'Education',
+  'Finance',
+  'Technology',
+  'Manufacturing',
+  'Retail',
+  'Transport & Logistics',
+  'Energy & Utilities',
+  'Telecom',
+  'Legal & Professional services',
+  'Media',
+  'Non-profit',
+  'Hospitality',
+  'Construction',
+  'Other',
+] as const;
+export type Sector = (typeof SECTORS)[number];

@@ -1,0 +1,299 @@
+import { and, desc, eq, gte, inArray, like, lte, or, sql, type SQL } from 'drizzle-orm';
+
+import { getDb } from '@/lib/db/client';
+import {
+  normalizePagination,
+  toPaged,
+  type IncidentFilters,
+  type Paged,
+  type Pagination,
+} from '@/lib/db/filters';
+import {
+  incidentMedia,
+  incidentSources,
+  incidentTags,
+  incidents,
+  organizations,
+  sources as sourcesTable,
+  tags as tagsTable,
+  threatActors,
+} from '@/lib/db/schema';
+import { randomId } from '@/lib/utils/hash';
+import type {
+  Incident,
+  IncidentMedia,
+  IncidentSource,
+  IncidentSourceWithSource,
+  IncidentWithRelations,
+  Organization,
+  Tag,
+  ThreatActor,
+} from '@/types';
+
+type IncidentRow = typeof incidents.$inferSelect;
+type OrganizationRow = typeof organizations.$inferSelect;
+type ThreatActorRow = typeof threatActors.$inferSelect;
+type IncidentSourceRow = {
+  source: typeof incidentSources.$inferSelect;
+  sourceName: string | null;
+};
+
+/**
+ * All incident reads and writes. Filtering, ordering and pagination happen in
+ * SQL so the public listing never loads more rows than it renders (spec §38).
+ */
+
+function buildConditions(filters: IncidentFilters): SQL[] {
+  const conditions: SQL[] = [];
+
+  if (filters.status) conditions.push(eq(incidents.status, filters.status));
+  if (filters.types?.length) conditions.push(inArray(incidents.incidentType, filters.types));
+  if (filters.verificationStatuses?.length) {
+    conditions.push(inArray(incidents.verificationStatus, filters.verificationStatuses));
+  }
+  if (filters.severities?.length) conditions.push(inArray(incidents.severity, filters.severities));
+  if (filters.province) conditions.push(eq(incidents.province, filters.province));
+  if (filters.featured !== undefined) conditions.push(eq(incidents.featured, filters.featured));
+  if (filters.from) conditions.push(gte(incidentDate(), epoch(filters.from)));
+  if (filters.to) conditions.push(lte(incidentDate(), epoch(filters.to)));
+  if (filters.threatActorSlug) conditions.push(eq(threatActors.slug, filters.threatActorSlug));
+  if (filters.organisationSlug) conditions.push(eq(organizations.slug, filters.organisationSlug));
+  if (filters.sector) conditions.push(eq(organizations.sector, filters.sector));
+
+  if (filters.search) {
+    const needle = `%${filters.search.trim()}%`;
+    const clause = or(
+      like(incidents.title, needle),
+      like(incidents.shortDescription, needle),
+      like(incidents.city, needle),
+      like(organizations.name, needle),
+      like(threatActors.name, needle),
+    );
+    if (clause) conditions.push(clause);
+  }
+
+  if (filters.tagSlug) {
+    conditions.push(
+      sql`exists (select 1 from ${incidentTags}
+                    join ${tagsTable} on ${tagsTable.id} = ${incidentTags.tagId}
+                   where ${incidentTags.incidentId} = ${incidents.id}
+                     and ${tagsTable.slug} = ${filters.tagSlug})`,
+    );
+  }
+
+  if (filters.sourceSlug) {
+    conditions.push(
+      sql`exists (select 1 from ${incidentSources}
+                    join ${sourcesTable} on ${sourcesTable.id} = ${incidentSources.sourceId}
+                   where ${incidentSources.incidentId} = ${incidents.id}
+                     and ${sourcesTable.slug} = ${filters.sourceSlug})`,
+    );
+  }
+
+  return conditions;
+}
+
+/** The date an incident is sorted and bucketed by, with sensible fallbacks. */
+function incidentDate(): SQL<number> {
+  return sql<number>`coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.discoveredDate}, ${incidents.createdAt})`;
+}
+
+const epoch = (value: Date): number => Math.floor(value.getTime() / 1000);
+
+export async function listIncidents(
+  filters: IncidentFilters = {},
+  pagination?: Partial<Pagination>,
+): Promise<Paged<IncidentWithRelations>> {
+  const db = await getDb();
+  const page = normalizePagination(pagination);
+  const conditions = buildConditions(filters);
+  const where = conditions.length > 0 ? and(...conditions) : undefined;
+
+  const rows = await db
+    .select({ incident: incidents, organization: organizations, threatActor: threatActors })
+    .from(incidents)
+    .leftJoin(organizations, eq(incidents.organizationId, organizations.id))
+    .leftJoin(threatActors, eq(incidents.threatActorId, threatActors.id))
+    .where(where)
+    .orderBy(desc(incidentDate()), desc(incidents.createdAt))
+    .limit(page.perPage)
+    .offset((page.page - 1) * page.perPage);
+
+  const [countRow] = await db
+    .select({ value: sql<number>`count(*)` })
+    .from(incidents)
+    .leftJoin(organizations, eq(incidents.organizationId, organizations.id))
+    .leftJoin(threatActors, eq(incidents.threatActorId, threatActors.id))
+    .where(where);
+
+  const ids = rows.map((r) => r.incident.id);
+  const [sourceRows, tagRows, mediaRows] = await Promise.all([
+    ids.length
+      ? db
+          .select({ source: incidentSources, sourceName: sourcesTable.name })
+          .from(incidentSources)
+          .leftJoin(sourcesTable, eq(sourcesTable.id, incidentSources.sourceId))
+          .where(inArray(incidentSources.incidentId, ids))
+      : [],
+    ids.length
+      ? db
+          .select({ incidentId: incidentTags.incidentId, tag: tagsTable })
+          .from(incidentTags)
+          .innerJoin(tagsTable, eq(tagsTable.id, incidentTags.tagId))
+          .where(inArray(incidentTags.incidentId, ids))
+      : [],
+    ids.length ? db.select().from(incidentMedia).where(inArray(incidentMedia.incidentId, ids)) : [],
+  ]);
+
+  const items = rows.map((row) =>
+    hydrate(
+      row.incident,
+      row.organization,
+      row.threatActor,
+      sourceRows.filter((s) => s.source.incidentId === row.incident.id),
+      tagRows.filter((t) => t.incidentId === row.incident.id).map((t) => t.tag),
+      mediaRows.filter((m) => m.incidentId === row.incident.id),
+    ),
+  );
+
+  return toPaged(items, countRow?.value ?? 0, page);
+}
+
+export async function getIncidentBySlug(slug: string): Promise<IncidentWithRelations | null> {
+  return getIncidentBy(eq(incidents.slug, slug));
+}
+
+export async function getIncidentById(id: string): Promise<IncidentWithRelations | null> {
+  return getIncidentBy(eq(incidents.id, id));
+}
+
+async function getIncidentBy(condition: SQL): Promise<IncidentWithRelations | null> {
+  const db = await getDb();
+  const [row] = await db
+    .select({ incident: incidents, organization: organizations, threatActor: threatActors })
+    .from(incidents)
+    .leftJoin(organizations, eq(incidents.organizationId, organizations.id))
+    .leftJoin(threatActors, eq(incidents.threatActorId, threatActors.id))
+    .where(condition)
+    .limit(1);
+
+  if (!row) return null;
+
+  const [sourceRows, tagRows, mediaRows] = await Promise.all([
+    db
+      .select({ source: incidentSources, sourceName: sourcesTable.name })
+      .from(incidentSources)
+      .leftJoin(sourcesTable, eq(sourcesTable.id, incidentSources.sourceId))
+      .where(eq(incidentSources.incidentId, row.incident.id)),
+    db
+      .select({ tag: tagsTable })
+      .from(incidentTags)
+      .innerJoin(tagsTable, eq(tagsTable.id, incidentTags.tagId))
+      .where(eq(incidentTags.incidentId, row.incident.id)),
+    db.select().from(incidentMedia).where(eq(incidentMedia.incidentId, row.incident.id)),
+  ]);
+
+  return hydrate(
+    row.incident,
+    row.organization,
+    row.threatActor,
+    sourceRows,
+    tagRows.map((t) => t.tag),
+    mediaRows,
+  );
+}
+
+function hydrate(
+  incident: IncidentRow,
+  organization: OrganizationRow | null,
+  threatActor: ThreatActorRow | null,
+  sourceRows: IncidentSourceRow[],
+  tagRows: (typeof tagsTable.$inferSelect)[],
+  mediaRows: (typeof incidentMedia.$inferSelect)[],
+): IncidentWithRelations {
+  return {
+    ...(incident as Incident),
+    organization: (organization as Organization | null) ?? null,
+    threatActor: (threatActor as ThreatActor | null) ?? null,
+    sources: sourceRows.map((row) => ({
+      ...(row.source as IncidentSource),
+      sourceName: row.sourceName,
+    }) as IncidentSourceWithSource).sort(
+      (a, b) => Number(b.isPrimary) - Number(a.isPrimary),
+    ),
+    tags: tagRows as Tag[],
+    media: mediaRows as IncidentMedia[],
+  };
+}
+
+export type IncidentInput = Omit<Incident, 'createdAt' | 'updatedAt' | 'id'> & { id?: string };
+
+export async function createIncident(input: IncidentInput): Promise<Incident> {
+  const db = await getDb();
+  const now = new Date();
+  const row = {
+    ...input,
+    id: input.id ?? randomId('inc'),
+    createdAt: now,
+    updatedAt: now,
+  };
+  const [created] = await db.insert(incidents).values(row).returning();
+  return created as Incident;
+}
+
+export async function updateIncident(
+  id: string,
+  patch: Partial<IncidentInput>,
+): Promise<Incident | null> {
+  const db = await getDb();
+  const [updated] = await db
+    .update(incidents)
+    .set({ ...patch, updatedAt: new Date() })
+    .where(eq(incidents.id, id))
+    .returning();
+  return (updated as Incident) ?? null;
+}
+
+export async function deleteIncident(id: string): Promise<void> {
+  const db = await getDb();
+  await db.delete(incidents).where(eq(incidents.id, id));
+}
+
+export async function addIncidentSource(
+  input: Omit<IncidentSource, 'id' | 'createdAt'> & { id?: string },
+): Promise<IncidentSource> {
+  const db = await getDb();
+  const [created] = await db
+    .insert(incidentSources)
+    .values({ ...input, id: input.id ?? randomId('src'), createdAt: new Date() })
+    .returning();
+  return created as IncidentSource;
+}
+
+export async function removeIncidentSource(id: string): Promise<void> {
+  const db = await getDb();
+  await db.delete(incidentSources).where(eq(incidentSources.id, id));
+}
+
+export async function addIncidentMedia(
+  input: Omit<IncidentMedia, 'id' | 'createdAt'> & { id?: string },
+): Promise<IncidentMedia> {
+  const db = await getDb();
+  const [created] = await db
+    .insert(incidentMedia)
+    .values({ ...input, id: input.id ?? randomId('med'), createdAt: new Date() })
+    .returning();
+  return created as IncidentMedia;
+}
+
+export async function listAllIncidentSlugs(): Promise<string[]> {
+  const db = await getDb();
+  const rows = await db.select({ slug: incidents.slug }).from(incidents);
+  return rows.map((r) => r.slug);
+}
+
+/** Published incidents only, newest first — used by the sitemap and RSS feed. */
+export async function listPublishedForFeed(limit = 50): Promise<IncidentWithRelations[]> {
+  const paged = await listIncidents({ status: 'PUBLISHED' }, { page: 1, perPage: limit });
+  return paged.items;
+}

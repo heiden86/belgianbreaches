@@ -1,0 +1,259 @@
+import { writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import {
+  INCIDENT_FIXTURES,
+  ORGANIZATION_FIXTURES,
+  RAW_ITEM_FIXTURES,
+  THREAT_ACTOR_FIXTURES,
+} from '../data/fixtures';
+import { DEFAULT_SOURCES } from '../src/config/sources';
+import { detectDuplicate, toCandidate } from '../src/lib/feeds/dedupe';
+import { scoreBelgiumRelevance } from '../src/lib/feeds/scoring/belgium-score';
+import { canonicalizeUrl } from '../src/lib/security/url-guard';
+import { sha256, stableId } from '../src/lib/utils/hash';
+import { slugify } from '../src/lib/utils/slug';
+import { normalizeTitle } from '../src/lib/utils/text';
+import type { RawFeedItem } from '../src/types';
+
+const output = join(process.cwd(), 'drizzle', '0001_seed.sql');
+const statements: string[] = [];
+const now = Math.floor(Date.now() / 1000);
+
+function value(input: unknown): string {
+  if (input === null || input === undefined) return 'NULL';
+  if (typeof input === 'boolean') return input ? '1' : '0';
+  if (typeof input === 'number') return String(input);
+  if (input instanceof Date) return String(Math.floor(input.getTime() / 1000));
+  const text = typeof input === 'string' ? input : JSON.stringify(input);
+  return `'${text.replaceAll("'", "''")}'`;
+}
+
+function insert(table: string, row: Record<string, unknown>): void {
+  const columns = Object.keys(row).map((key) => `\`${key}\``).join(', ');
+  const values = Object.values(row).map(value).join(', ');
+  statements.push(`INSERT OR IGNORE INTO \`${table}\` (${columns}) VALUES (${values});`);
+}
+
+for (const source of DEFAULT_SOURCES) {
+  insert('sources', {
+    id: stableId('src', source.slug),
+    name: source.name,
+    slug: source.slug,
+    type: source.type,
+    connector: source.connector,
+    base_url: source.baseUrl,
+    feed_url: source.feedUrl,
+    enabled: source.enabled,
+    poll_interval: source.pollInterval,
+    language: source.language,
+    country: source.country,
+    logo_url: null,
+    trust_level: source.trustLevel,
+    config: source.config ?? null,
+    description: source.description,
+    consecutive_errors: 0,
+    last_run_at: null,
+    last_success_at: null,
+    last_error_message: null,
+    created_at: now,
+    updated_at: now,
+  });
+}
+
+for (const actor of THREAT_ACTOR_FIXTURES) {
+  insert('threat_actors', {
+    id: stableId('act', actor.slug),
+    name: actor.name,
+    slug: actor.slug,
+    aliases: actor.aliases,
+    description: actor.description,
+    website: null,
+    external_references: actor.externalReferences,
+    first_seen_at: new Date(actor.firstSeen),
+    created_at: now,
+    updated_at: now,
+  });
+}
+
+for (const org of ORGANIZATION_FIXTURES) {
+  insert('organizations', {
+    id: stableId('org', org.slug),
+    name: org.name,
+    slug: org.slug,
+    legal_name: org.legalName,
+    website: org.website,
+    domain: org.domain,
+    logo_url: null,
+    sector: org.sector,
+    country: 'BE',
+    city: org.city,
+    province: org.province,
+    latitude: org.latitude,
+    longitude: org.longitude,
+    description: org.description,
+    created_at: now,
+    updated_at: now,
+  });
+}
+
+const tagNames = [...new Set(INCIDENT_FIXTURES.flatMap((incident) => incident.tags))];
+for (const name of tagNames) {
+  const slug = slugify(name);
+  insert('tags', { id: stableId('tag', slug), name, slug });
+}
+
+for (const fixture of INCIDENT_FIXTURES) {
+  const incidentId = stableId('inc', fixture.slug);
+  const attackDate = now - fixture.daysAgo * 86_400;
+  const discoveredDate = now - Math.max(0, fixture.daysAgo - fixture.discoveredOffsetDays) * 86_400;
+  insert('incidents', {
+    id: incidentId,
+    slug: fixture.slug,
+    title: fixture.title,
+    short_description: fixture.shortDescription,
+    description: fixture.description,
+    incident_type: fixture.incidentType,
+    verification_status: fixture.verificationStatus,
+    severity: fixture.severity,
+    organization_id: fixture.organisationSlug ? stableId('org', fixture.organisationSlug) : null,
+    threat_actor_id: fixture.threatActorSlug ? stableId('act', fixture.threatActorSlug) : null,
+    country: 'BE',
+    city: fixture.city,
+    province: fixture.province,
+    latitude: fixture.latitude,
+    longitude: fixture.longitude,
+    attack_date: attackDate,
+    discovered_date: discoveredDate,
+    published_at: discoveredDate,
+    status: 'PUBLISHED',
+    featured: fixture.featured,
+    hero_image_url: null,
+    data_claimed: fixture.dataClaimed,
+    data_volume: fixture.dataVolume,
+    services_impacted: fixture.servicesImpacted,
+    is_fixture: true,
+    created_at: discoveredDate,
+    updated_at: discoveredDate,
+  });
+
+  fixture.sources.forEach((source, index) => {
+    insert('incident_sources', {
+      id: stableId('isrc', `${fixture.slug}:${index}`),
+      incident_id: incidentId,
+      raw_feed_item_id: null,
+      source_id: stableId('src', source.sourceSlug),
+      url: source.url,
+      title: source.title,
+      published_at: discoveredDate,
+      source_type: DEFAULT_SOURCES.find((entry) => entry.slug === source.sourceSlug)?.trustLevel ?? 'MEDIUM',
+      is_primary: source.isPrimary,
+      created_at: discoveredDate,
+    });
+  });
+
+  for (const tagName of fixture.tags) {
+    const tagSlug = slugify(tagName);
+    insert('incident_tags', {
+      incident_id: incidentId,
+      tag_id: stableId('tag', tagSlug),
+    });
+  }
+}
+
+const inserted: RawFeedItem[] = [];
+for (const fixture of RAW_ITEM_FIXTURES) {
+  const discoveredAt = new Date((now - fixture.daysAgo * 86_400) * 1000);
+  const normalizedTitle = normalizeTitle(fixture.title);
+  const canonicalUrl = canonicalizeUrl(fixture.url);
+  const contentHash = sha256(normalizedTitle);
+  const scored = scoreBelgiumRelevance({
+    title: fixture.title,
+    description: fixture.description,
+    content: null,
+    domain: fixture.domain,
+    countryCode: fixture.countryCode,
+  });
+  const verdict = detectDuplicate(
+    {
+      externalId: fixture.externalId,
+      url: fixture.url,
+      title: fixture.title,
+      description: fixture.description,
+      content: null,
+      canonicalUrl,
+      domain: fixture.domain,
+      normalizedTitle,
+      contentHash,
+      publishedAt: discoveredAt,
+      raw: fixture.rawPayload ?? {},
+      sourceId: stableId('src', fixture.sourceSlug),
+    },
+    inserted.map(toCandidate),
+  );
+  const row: RawFeedItem = {
+    id: stableId('raw', fixture.externalId),
+    sourceId: stableId('src', fixture.sourceSlug),
+    externalId: fixture.externalId,
+    title: fixture.title,
+    description: fixture.description,
+    content: null,
+    url: fixture.url,
+    canonicalUrl,
+    author: null,
+    publishedAt: discoveredAt,
+    discoveredAt,
+    imageUrl: null,
+    domain: fixture.domain,
+    language: fixture.language,
+    countryCode: fixture.countryCode,
+    rawPayload: fixture.rawPayload ?? {},
+    normalizedTitle,
+    contentHash,
+    belgiumScore: scored.score,
+    scoreReasons: scored.reasons,
+    matchedKeywords: scored.matchedKeywords,
+    status: fixture.status,
+    possibleDuplicate: verdict.possibleDuplicate,
+    duplicateOfId: verdict.duplicateOfId,
+    duplicateReason: verdict.reason,
+    incidentId: null,
+    createdAt: discoveredAt,
+    updatedAt: discoveredAt,
+  };
+  insert('raw_feed_items', {
+    id: row.id,
+    source_id: row.sourceId,
+    external_id: row.externalId,
+    title: row.title,
+    description: row.description,
+    content: row.content,
+    url: row.url,
+    canonical_url: row.canonicalUrl,
+    author: row.author,
+    published_at: row.publishedAt,
+    discovered_at: row.discoveredAt,
+    image_url: row.imageUrl,
+    domain: row.domain,
+    language: row.language,
+    country_code: row.countryCode,
+    raw_payload: row.rawPayload,
+    normalized_title: row.normalizedTitle,
+    content_hash: row.contentHash,
+    belgium_score: row.belgiumScore,
+    score_reasons: row.scoreReasons,
+    matched_keywords: row.matchedKeywords,
+    status: row.status,
+    possible_duplicate: row.possibleDuplicate,
+    duplicate_of_id: row.duplicateOfId,
+    duplicate_reason: row.duplicateReason,
+    incident_id: row.incidentId,
+    created_at: row.createdAt,
+    updated_at: row.updatedAt,
+  });
+  inserted.push(row);
+}
+
+statements.push('PRAGMA optimize;');
+await writeFile(output, `${statements.join('\n--> statement-breakpoint\n')}\n`, 'utf8');
+console.log(`[seed] generated ${statements.length - 1} idempotent D1 inserts in ${output}`);

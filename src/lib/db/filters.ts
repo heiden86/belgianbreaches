@@ -1,0 +1,99 @@
+import type {
+  IncidentStatus,
+  IncidentType,
+  RawItemStatus,
+  Severity,
+  SourceType,
+  VerificationStatus,
+} from '@/types';
+
+/** Query filters shared by the public listing, the admin table and the API. */
+export interface IncidentFilters {
+  status?: IncidentStatus;
+  types?: IncidentType[];
+  verificationStatuses?: VerificationStatus[];
+  severities?: Severity[];
+  threatActorSlug?: string;
+  organisationSlug?: string;
+  sector?: string;
+  province?: string;
+  sourceSlug?: string;
+  tagSlug?: string;
+  search?: string;
+  from?: Date;
+  to?: Date;
+  featured?: boolean;
+}
+
+export interface RawItemFilters {
+  sourceSlug?: string;
+  sourceType?: SourceType;
+  statuses?: RawItemStatus[];
+  possibleDuplicate?: boolean;
+  countryCode?: string;
+  search?: string;
+  minScore?: number;
+  from?: Date;
+  to?: Date;
+}
+
+export interface Pagination {
+  page: number;
+  perPage: number;
+}
+
+export interface Paged<T> {
+  items: T[];
+  total: number;
+  page: number;
+  perPage: number;
+  pageCount: number;
+}
+
+export const DEFAULT_PAGE_SIZE = 20;
+
+export function normalizePagination(input: Partial<Pagination> | undefined): Pagination {
+  const page = Math.max(1, Math.floor(Number(input?.page) || 1));
+  const raw = Math.floor(Number(input?.perPage) || DEFAULT_PAGE_SIZE);
+  const perPage = Math.min(100, Math.max(1, raw));
+  return { page, perPage };
+}
+
+export function toPaged<T>(items: T[], total: number, pagination: Pagination): Paged<T> {
+  return {
+    items,
+    total,
+    page: pagination.page,
+    perPage: pagination.perPage,
+    pageCount: Math.max(1, Math.ceil(total / pagination.perPage)),
+  };
+}
+
+/** Named reporting windows used by /statistics and the KPI strip. */
+export const PERIODS = {
+  '7d': 7,
+  '30d': 30,
+  '90d': 90,
+  '365d': 365,
+  all: 0,
+} as const;
+
+export type PeriodKey = keyof typeof PERIODS;
+
+export const PERIOD_LABELS: Record<PeriodKey, string> = {
+  '7d': '7 days',
+  '30d': '30 days',
+  '90d': '90 days',
+  '365d': '12 months',
+  all: 'All time',
+};
+
+export function isPeriodKey(value: string | undefined | null): value is PeriodKey {
+  return value !== null && value !== undefined && value in PERIODS;
+}
+
+export function periodStart(period: PeriodKey, now = new Date()): Date | null {
+  const days = PERIODS[period];
+  if (days === 0) return null;
+  return new Date(now.getTime() - days * 86_400_000);
+}

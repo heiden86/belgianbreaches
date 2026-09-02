@@ -1,0 +1,380 @@
+# BelgianBreaches
+
+**Belgium Cyber Threat Monitor** — an independent platform that collects, qualifies and publishes
+cyber incidents affecting Belgian organisations.
+
+V1 prototype, built to the specification in [`CAHIER DES CHARGES.md`](./CAHIER%20DES%20CHARGES.md).
+No artificial intelligence is used anywhere in the pipeline: collection, filtering, scoring and
+deduplication are deterministic rule engines whose decisions can be explained line by line.
+
+---
+
+## 1. What it does
+
+```
+Public feeds  →  connectors  →  normalisation  →  Belgium filter  →  dedupe  →  RAW INBOX
+                                                                                    ↓
+                                                                          editor review
+                                                                                    ↓
+                                                            incident  →  publication  →  public site
+```
+
+The editorial backbone is the distinction the whole platform rests on:
+
+| State | Meaning |
+| --- | --- |
+| `CLAIMED` / Revendiqué | A criminal group claims a compromise. Not verified. |
+| `REPORTED` / Rapporté | Media, researchers or a vendor report it. |
+| `CONFIRMED` / Confirmé | The organisation or an authority confirms it. |
+| `DISPUTED` / Contesté | The victim or a credible source disputes the claim. |
+| `RESOLVED` / Résolu | No longer active, or editorial follow-up closed. |
+
+A ransomware-group claim is **never** promoted to `CONFIRMED` automatically. Items from a leak-site
+aggregator are stamped `CLAIMED` by the connector and can only be changed by a human editor.
+
+---
+
+## 2. Quick start
+
+```bash
+npm install
+cp .env.example .env.local     # then set ADMIN_PASSWORD and AUTH_SECRET
+npm run db:seed                # regenerate the idempotent D1 seed migration
+npm run dev                    # http://localhost:3000
+```
+
+Generate an `AUTH_SECRET`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+```
+
+Then sign in at `http://localhost:3000/admin/login` with `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
+
+To pull real data immediately:
+
+```bash
+npm run ingest -- --force
+```
+
+---
+
+## 3. Architecture
+
+```
+src/
+ ├─ app/
+ │   ├─ (public)/        homepage, incidents, organisations, groups, statistics, map,
+ │   │                   alerts, sources, methodology, about, legal, report-error
+ │   ├─ admin/           dashboard, inbox, incidents, organisations, groups, sources,
+ │   │                   ingestion, audit, settings, login
+ │   └─ api/             /api/search, /api/cron/ingest
+ │
+ ├─ components/          ui/ · incidents/ · charts/ · map/ · admin/ · layout/
+ │
+ ├─ lib/
+ │   ├─ db/              schema.ts (Drizzle) · client.ts · filters.ts · queries/
+ │   ├─ feeds/           connectors/ · normalize/ · filters/ · dedupe/ · scoring/ · ingest.ts
+ │   ├─ security/        url-guard.ts · safe-fetch.ts · rate-limit.ts
+ │   ├─ media/           opengraph.ts · image-priority.ts
+ │   ├─ editorial/       promote.ts
+ │   ├─ auth/            session.ts · guard.ts
+ │   └─ utils/
+ │
+ ├─ config/              sources.ts · belgium-keywords.ts
+ └─ types/
+
+data/fixtures/           fictional demonstration dataset
+drizzle/                 generated SQL migration
+scripts/                 generate-d1-seed.ts · ingest.ts · smoke.ts
+tests/                   unit + integration
+docs/
+```
+
+**Stack:** Vinext / Next App Router (Server Components, Server Actions) · TypeScript strict ·
+Tailwind CSS v4 · Drizzle ORM · Cloudflare D1 · Recharts · Zod · Lucide.
+
+There is no second backend. Reads happen in Server Components, writes in Server Actions, and the
+only route handlers are the search endpoint and the cron endpoint.
+
+---
+
+## 4. Database
+
+The application uses the persistent **Cloudflare D1** database provisioned by Sites through the
+logical `DB` binding declared in `.openai/hosting.json`. Queries stay behind the Drizzle data layer.
+
+```bash
+npm run db:generate   # generate a D1/SQLite schema migration from src/lib/db/schema.ts
+npm run db:seed       # regenerate drizzle/0001_seed.sql (idempotent inserts)
+```
+
+Sites applies the checked-in migrations to the production D1 database during deployment.
+
+---
+
+## 5. Sources
+
+Configured in [`src/config/sources.ts`](./src/config/sources.ts), seeded into the database, then
+editable at runtime from `/admin/sources`. No feed URL is ever hardcoded in business logic.
+
+| Source | Type | Trust | Role |
+| --- | --- | --- | --- |
+| CCB News — `https://ccb.belgium.be/news.xml` | RSS | Official | national announcements, reports |
+| CCB Advisories — `https://ccb.belgium.be/advisories.xml` | RSS | Official | vulnerability warnings → **alerts stream**, not incidents |
+| Safeonweb — `https://safeonweb.be/en/rss.xml` | RSS | Official | phishing, fraud, leak warnings → alerts stream |
+| ransomware.live — `https://api.ransomware.live/v2` | API | Criminal claim | BE victims only, always `CLAIMED` |
+| BleepingComputer | RSS | High | specialised press, filtered by the scoring engine |
+| Data News, RTBF Info | RSS | High | Belgian press, disabled by default until tuned |
+
+The CCB advisories feed is also mirrored at `https://cert.be/en/rss`.
+
+**Adding a source** takes no code: `/admin/sources` → fill the form → **Test connection** → save.
+The test reports the detected format, the item count and the newest item date. Feed URLs pass the
+SSRF guard before being stored.
+
+**Adding a connector** takes one file: implement `FeedConnector` in
+`src/lib/feeds/connectors/`, register it in `connectors/index.ts`, and select it on the source.
+
+### ransomware.live and stolen data
+
+The connector deliberately **drops `post_url`** — the leak-site address. The platform stores the
+group, the victim, the sector and the dates, and links to the victim's own website. It never links
+to, mirrors or republishes stolen data.
+
+---
+
+## 6. Belgium relevance scoring
+
+Sources that do not state a country are graded by the rules in
+[`src/config/belgium-keywords.ts`](./src/config/belgium-keywords.ts):
+
+| Rule | Points |
+| --- | --- |
+| country code explicitly `BE` | +50 |
+| Belgian domain (`.be`, `.brussels`, `.vlaanderen`) | +30 |
+| Belgian city or region in the title | +25 |
+| country name in the title | +20 |
+| known Belgian organisation | +15 |
+| Belgian city or region in the body | +12 |
+| country name in the body | +10 |
+| clearly foreign context (no hard evidence) | −25 |
+
+Matching is diacritic-insensitive and word-boundary aware, so `Liege` matches `Liège` while
+`Belgiumesque` matches nothing. The breakdown is rendered on every inbox item:
+
+```
+85/100  BELGIUM RELEVANCE
+  +50  Country BE
+  +20  "Belgium" in title
+  +15  Known organisation "CCB"
+```
+
+Items below `BELGIUM_SCORE_THRESHOLD` (default 25) never reach the inbox. A high score makes an item
+a **candidate**, not an incident.
+
+---
+
+## 7. Deduplication
+
+Five levels ([`src/lib/feeds/dedupe/index.ts`](./src/lib/feeds/dedupe/index.ts)):
+
+| Level | Signal | Effect |
+| --- | --- | --- |
+| 1 | source + external id | discard |
+| 2 | canonical URL | discard |
+| 3 | normalised-title hash | discard |
+| 4 | shared subject words within 3 days | flag `possibleDuplicate` |
+| 5 | headline similarity ≥ 60 % | flag `possibleDuplicate` |
+
+Levels 4 and 5 never discard anything: the inbox shows a **Compare** link and merging is a human
+decision. "Merge into an existing incident" attaches the item as an additional source rather than
+creating a second record.
+
+---
+
+## 8. Scheduled collection
+
+```bash
+POST /api/cron/ingest        # Authorization: Bearer $CRON_SECRET   (or ?secret=)
+POST /api/cron/ingest?force=1
+```
+
+`GET` is accepted too, for schedulers that only issue GET. Recommended interval: **30 minutes**.
+Each source is additionally throttled by its own `pollInterval`, so a frequent cron does not
+hammer a slow feed.
+
+The project depends on no particular scheduler. Any of these work:
+
+<details>
+<summary>Vercel Cron — <code>vercel.json</code></summary>
+
+```json
+{ "crons": [{ "path": "/api/cron/ingest", "schedule": "*/30 * * * *" }] }
+```
+</details>
+
+<details>
+<summary>GitHub Actions</summary>
+
+```yaml
+on:
+  schedule: [{ cron: '*/30 * * * *' }]
+jobs:
+  ingest:
+    runs-on: ubuntu-latest
+    steps:
+      - run: curl -fsS -X POST -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" ${{ secrets.SITE_URL }}/api/cron/ingest
+```
+</details>
+
+<details>
+<summary>Manually</summary>
+
+```bash
+npm run ingest                    # sources that are due
+npm run ingest -- --force         # every enabled source now
+npm run ingest -- --source=ccb-news
+npm run ingest:test               # full pipeline, writes nothing
+```
+</details>
+
+A visitor opening a page never triggers collection: public pages are cached and revalidated on a
+timer (5–15 minutes depending on the route).
+
+---
+
+## 9. Error handling
+
+Every source is polled in its own `try/catch`. A failure records the message, the HTTP status and
+the time on both the run and the source; the other sources keep going. After three consecutive
+failures a source is shown as **SOURCE DEGRADED** on the admin dashboard and on the public
+`/sources` page.
+
+---
+
+## 10. Security
+
+| Concern | Measure |
+| --- | --- |
+| SSRF | `lib/security/url-guard.ts` + `safe-fetch.ts` — http/https only, no credentials, no loopback / private / link-local / metadata addresses; named hosts are resolved and checked before every request and redirect |
+| Hostile feeds | `lib/security/safe-fetch.ts` — hard timeout, redirect cap, response truncated at `FEED_MAX_BYTES` |
+| XSS | feeds are never stored as HTML. `stripHtml` removes every tag (script/style bodies included) and runs twice so double-encoded payloads cannot survive |
+| Input validation | Zod on every server action and route handler; unknown enum values are dropped, not passed to SQL |
+| SQL injection | Drizzle parameterised queries only |
+| Admin access | signed HttpOnly session cookie, `requireAdmin()` re-checked in every page and action, no token reaches the browser |
+| Brute force | rate limits on login, search, the cron endpoint and the public error-report form |
+| Secrets | environment variables only; `/admin/settings` shows whether a secret is set, never its value |
+| Cron | constant-time secret comparison |
+| Headers | `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` |
+
+The resolved-address check closes the common hostname-to-private-network SSRF path. Connectors also
+read bounded, sanitised text only and never execute content returned by a source.
+
+---
+
+## 11. Content policy
+
+The platform does not, and must not:
+
+- host dumps, archives or exfiltrated files;
+- publish passwords, credentials or personal data taken from a breach;
+- distribute ransomware samples;
+- automatically download files from criminal infrastructure;
+- publish leak-site addresses or any link facilitating access to stolen data.
+
+Media follow a priority ladder — source image → OpenGraph → organisation logo → favicon →
+generated CSS visual. Images are **referenced by URL, never re-hosted**, and no screenshot is taken
+from a leak site.
+
+---
+
+## 12. Demonstration data
+
+[`data/fixtures/`](./data/fixtures/) holds a fictional dataset — 15 incidents, 10 organisations,
+5 groups, 20 inbox items — so the product is demonstrable when the live sources are unreachable.
+Every fixture incident is stored with `isFixture = true` and rendered with a `DEMO DATA` marker.
+Their Belgium scores and duplicate flags are produced by the **real** engines at seed time, so the
+numbers shown in the admin are genuine output rather than invented values.
+
+Threat-actor names (Qilin, LockBit, Akira, Cl0p, Black Basta) are real, publicly documented brands
+used as reference data; the claims attached to them in the fixtures are fictional.
+
+---
+
+## 13. Scripts
+
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | development server |
+| `npm run build` / `npm start` | production build and server |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit`, strict |
+| `npm test` | unit + integration (Vitest) |
+| `npm run test:smoke` | boots the build and checks 17 routes |
+| `npm run db:generate` / `db:seed` | D1 schema and seed migrations |
+| `npm run ingest` / `ingest:test` | collection |
+
+---
+
+## 14. Tests
+
+- **Unit** — RSS/Atom normalisation, HTML sanitisation, URL canonicalisation and the SSRF guard,
+  hashing, the Belgium scoring rules, all five deduplication levels, OpenGraph extraction.
+- **Integration** — a real isolated D1-compatible SQLite database: raw item → scoring → dedupe → inbox → promotion →
+  publication → statistics → merging a second outlet into an existing incident.
+- **Smoke** — boots the production build and asserts status and content on the homepage, the
+  listings, the feeds, the 404 path, that `/admin` is protected and that the cron endpoint rejects
+  a bad secret. It also exercises combined incident filters and a custom statistics period.
+
+```bash
+npm test && npm run build && npm run test:smoke
+```
+
+---
+
+## 15. Deployment
+
+1. Set `AUTH_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `CRON_SECRET` in Sites environment variables.
+2. Regenerate the seed migration with `npm run db:seed` when fixture data changes.
+3. Verify with `npm test && npm run typecheck && npm run build`.
+4. Save and deploy the built version with Sites; Sites provisions D1 and applies the migrations.
+5. Point a scheduler at `POST /api/cron/ingest` every 30 minutes.
+
+---
+
+## 16. Limitations of this version
+
+- Single editor role; `editor` exists in the session type but is not yet differentiated from `admin`.
+- Rate limiting is process-local, so it does not span multiple instances.
+- The map is a schematic projection, not a tiled basemap — no map provider is configured.
+- Sector, city and province are editorial attributions and may be approximate.
+- Severity is chosen by hand; there is no automatic scoring of impact.
+- The interface is English-only. The code is structured for FR/NL/EN (all labels live in
+  `src/types/labels.ts`) but no translation layer is wired up.
+- OpenGraph enrichment is capped per run and skipped entirely for leak-site sources.
+
+---
+
+## 17. Roadmap
+
+**V1.1** — email / Telegram / Discord / webhook notifications, shared
+rate-limit store.
+**V1.2** — user accounts, watchlists, followed organisations.
+**V1.3** — public API.
+**V2** — AI for classification, entity extraction, summarisation, correlation, better duplicate
+detection and translation.
+**V3** — enriched threat intelligence, automated reports, enterprise API, scoring, personalised
+alerting.
+
+The architecture is prepared for these — connectors are pluggable, the editorial state machine is
+explicit, and every figure is computed from the database — but none of them are implemented.
+
+---
+
+## 18. Editorial commitment
+
+BelgianBreaches documents incidents, their sources and their verification status. It does not
+republish stolen data. Corrections are handled by a human editor through
+[`/report-error`](http://localhost:3000/report-error) and every editorial change is written to an
+audit log.

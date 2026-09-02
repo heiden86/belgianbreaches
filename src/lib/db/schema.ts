@@ -1,0 +1,380 @@
+import { relations, sql } from 'drizzle-orm';
+import {
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+  uniqueIndex,
+} from 'drizzle-orm/sqlite-core';
+
+import {
+  INCIDENT_STATUSES,
+  INCIDENT_TYPES,
+  INGESTION_STATUSES,
+  RAW_ITEM_STATUSES,
+  SEVERITIES,
+  SOURCE_TYPES,
+  TRUST_LEVELS,
+  VERIFICATION_STATUSES,
+} from '@/types/enums';
+
+/* ------------------------------------------------------------------------ */
+/* Sources & ingestion                                                       */
+/* ------------------------------------------------------------------------ */
+
+export const sources = sqliteTable(
+  'sources',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    slug: text('slug').notNull(),
+    type: text('type', { enum: SOURCE_TYPES }).notNull(),
+    connector: text('connector').notNull(),
+    baseUrl: text('base_url'),
+    feedUrl: text('feed_url'),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    pollInterval: integer('poll_interval').notNull().default(30),
+    language: text('language'),
+    country: text('country'),
+    logoUrl: text('logo_url'),
+    trustLevel: text('trust_level', { enum: TRUST_LEVELS }).notNull().default('MEDIUM'),
+    config: text('config', { mode: 'json' }).$type<Record<string, unknown>>(),
+    description: text('description'),
+    consecutiveErrors: integer('consecutive_errors').notNull().default(0),
+    lastRunAt: integer('last_run_at', { mode: 'timestamp' }),
+    lastSuccessAt: integer('last_success_at', { mode: 'timestamp' }),
+    lastErrorMessage: text('last_error_message'),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  },
+  (table) => ({
+    slugIdx: uniqueIndex('sources_slug_idx').on(table.slug),
+    enabledIdx: index('sources_enabled_idx').on(table.enabled),
+  }),
+);
+
+export const ingestionRuns = sqliteTable(
+  'ingestion_runs',
+  {
+    id: text('id').primaryKey(),
+    sourceId: text('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    startedAt: integer('started_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    completedAt: integer('completed_at', { mode: 'timestamp' }),
+    status: text('status', { enum: INGESTION_STATUSES }).notNull().default('RUNNING'),
+    itemsFetched: integer('items_fetched').notNull().default(0),
+    itemsCreated: integer('items_created').notNull().default(0),
+    duplicates: integer('duplicates').notNull().default(0),
+    errors: integer('errors').notNull().default(0),
+    errorMessage: text('error_message'),
+    durationMs: integer('duration_ms'),
+  },
+  (table) => ({
+    sourceIdx: index('ingestion_runs_source_idx').on(table.sourceId),
+    startedIdx: index('ingestion_runs_started_idx').on(table.startedAt),
+  }),
+);
+
+/* ------------------------------------------------------------------------ */
+/* Raw inbox                                                                 */
+/* ------------------------------------------------------------------------ */
+
+export const rawFeedItems = sqliteTable(
+  'raw_feed_items',
+  {
+    id: text('id').primaryKey(),
+    sourceId: text('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    externalId: text('external_id').notNull(),
+    title: text('title').notNull(),
+    description: text('description'),
+    content: text('content'),
+    url: text('url').notNull(),
+    canonicalUrl: text('canonical_url').notNull(),
+    author: text('author'),
+    publishedAt: integer('published_at', { mode: 'timestamp' }),
+    discoveredAt: integer('discovered_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    imageUrl: text('image_url'),
+    domain: text('domain'),
+    language: text('language'),
+    countryCode: text('country_code'),
+    rawPayload: text('raw_payload', { mode: 'json' }).$type<Record<string, unknown>>(),
+    normalizedTitle: text('normalized_title').notNull(),
+    contentHash: text('content_hash').notNull(),
+    belgiumScore: integer('belgium_score').notNull().default(0),
+    scoreReasons: text('score_reasons', { mode: 'json' })
+      .$type<{ rule: string; points: number; detail: string }[]>()
+      .notNull()
+      .default([]),
+    matchedKeywords: text('matched_keywords', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    status: text('status', { enum: RAW_ITEM_STATUSES }).notNull().default('NEW'),
+    possibleDuplicate: integer('possible_duplicate', { mode: 'boolean' }).notNull().default(false),
+    duplicateOfId: text('duplicate_of_id'),
+    duplicateReason: text('duplicate_reason'),
+    incidentId: text('incident_id'),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  },
+  (table) => ({
+    externalIdx: uniqueIndex('raw_items_source_external_idx').on(table.sourceId, table.externalId),
+    canonicalIdx: index('raw_items_canonical_idx').on(table.canonicalUrl),
+    hashIdx: index('raw_items_hash_idx').on(table.contentHash),
+    statusIdx: index('raw_items_status_idx').on(table.status),
+    discoveredIdx: index('raw_items_discovered_idx').on(table.discoveredAt),
+  }),
+);
+
+/* ------------------------------------------------------------------------ */
+/* Entities                                                                  */
+/* ------------------------------------------------------------------------ */
+
+export const organizations = sqliteTable(
+  'organizations',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    slug: text('slug').notNull(),
+    legalName: text('legal_name'),
+    website: text('website'),
+    domain: text('domain'),
+    logoUrl: text('logo_url'),
+    sector: text('sector'),
+    country: text('country').notNull().default('BE'),
+    city: text('city'),
+    province: text('province'),
+    latitude: real('latitude'),
+    longitude: real('longitude'),
+    description: text('description'),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  },
+  (table) => ({
+    slugIdx: uniqueIndex('organizations_slug_idx').on(table.slug),
+    sectorIdx: index('organizations_sector_idx').on(table.sector),
+  }),
+);
+
+export const threatActors = sqliteTable(
+  'threat_actors',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    slug: text('slug').notNull(),
+    aliases: text('aliases', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    description: text('description'),
+    website: text('website'),
+    externalReferences: text('external_references', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    firstSeenAt: integer('first_seen_at', { mode: 'timestamp' }),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  },
+  (table) => ({
+    slugIdx: uniqueIndex('threat_actors_slug_idx').on(table.slug),
+  }),
+);
+
+export const incidents = sqliteTable(
+  'incidents',
+  {
+    id: text('id').primaryKey(),
+    slug: text('slug').notNull(),
+    title: text('title').notNull(),
+    shortDescription: text('short_description').notNull(),
+    description: text('description'),
+    incidentType: text('incident_type', { enum: INCIDENT_TYPES }).notNull(),
+    verificationStatus: text('verification_status', { enum: VERIFICATION_STATUSES }).notNull().default('REPORTED'),
+    severity: text('severity', { enum: SEVERITIES }).notNull().default('UNKNOWN'),
+    organizationId: text('organization_id').references(() => organizations.id, {
+      onDelete: 'set null',
+    }),
+    threatActorId: text('threat_actor_id').references(() => threatActors.id, {
+      onDelete: 'set null',
+    }),
+    country: text('country').notNull().default('BE'),
+    city: text('city'),
+    province: text('province'),
+    latitude: real('latitude'),
+    longitude: real('longitude'),
+    attackDate: integer('attack_date', { mode: 'timestamp' }),
+    discoveredDate: integer('discovered_date', { mode: 'timestamp' }),
+    publishedAt: integer('published_at', { mode: 'timestamp' }),
+    status: text('status', { enum: INCIDENT_STATUSES }).notNull().default('DRAFT'),
+    featured: integer('featured', { mode: 'boolean' }).notNull().default(false),
+    heroImageUrl: text('hero_image_url'),
+    dataClaimed: integer('data_claimed', { mode: 'boolean' }).notNull().default(false),
+    dataVolume: text('data_volume'),
+    servicesImpacted: text('services_impacted'),
+    isFixture: integer('is_fixture', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  },
+  (table) => ({
+    slugIdx: uniqueIndex('incidents_slug_idx').on(table.slug),
+    statusIdx: index('incidents_status_idx').on(table.status),
+    typeIdx: index('incidents_type_idx').on(table.incidentType),
+    publishedIdx: index('incidents_published_idx').on(table.publishedAt),
+    provinceIdx: index('incidents_province_idx').on(table.province),
+  }),
+);
+
+export const incidentSources = sqliteTable(
+  'incident_sources',
+  {
+    id: text('id').primaryKey(),
+    incidentId: text('incident_id')
+      .notNull()
+      .references(() => incidents.id, { onDelete: 'cascade' }),
+    rawFeedItemId: text('raw_feed_item_id'),
+    sourceId: text('source_id').references(() => sources.id, {
+      onDelete: 'set null',
+    }),
+    url: text('url').notNull(),
+    title: text('title').notNull(),
+    publishedAt: integer('published_at', { mode: 'timestamp' }),
+    sourceType: text('source_type', { enum: TRUST_LEVELS }).notNull().default('MEDIUM'),
+    isPrimary: integer('is_primary', { mode: 'boolean' }).notNull().default(false),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  },
+  (table) => ({
+    incidentIdx: index('incident_sources_incident_idx').on(table.incidentId),
+  }),
+);
+
+export const incidentMedia = sqliteTable(
+  'incident_media',
+  {
+    id: text('id').primaryKey(),
+    incidentId: text('incident_id')
+      .notNull()
+      .references(() => incidents.id, { onDelete: 'cascade' }),
+    type: text('type').notNull().default('image'),
+    url: text('url').notNull(),
+    thumbnailUrl: text('thumbnail_url'),
+    caption: text('caption'),
+    credit: text('credit'),
+    sourceUrl: text('source_url'),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  },
+  (table) => ({
+    incidentIdx: index('incident_media_incident_idx').on(table.incidentId),
+  }),
+);
+
+export const tags = sqliteTable(
+  'tags',
+  {
+    id: text('id').primaryKey(),
+    name: text('name').notNull(),
+    slug: text('slug').notNull(),
+  },
+  (table) => ({
+    slugIdx: uniqueIndex('tags_slug_idx').on(table.slug),
+  }),
+);
+
+export const incidentTags = sqliteTable(
+  'incident_tags',
+  {
+    incidentId: text('incident_id')
+      .notNull()
+      .references(() => incidents.id, { onDelete: 'cascade' }),
+    tagId: text('tag_id')
+      .notNull()
+      .references(() => tags.id, { onDelete: 'cascade' }),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.incidentId, table.tagId] }),
+  }),
+);
+
+export const auditLogs = sqliteTable(
+  'audit_logs',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    action: text('action').notNull(),
+    entityType: text('entity_type').notNull(),
+    entityId: text('entity_id').notNull(),
+    before: text('before', { mode: 'json' }).$type<Record<string, unknown>>(),
+    after: text('after', { mode: 'json' }).$type<Record<string, unknown>>(),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  },
+  (table) => ({
+    createdIdx: index('audit_logs_created_idx').on(table.createdAt),
+  }),
+);
+
+/* ------------------------------------------------------------------------ */
+/* Relations                                                                 */
+/* ------------------------------------------------------------------------ */
+
+export const sourcesRelations = relations(sources, ({ many }) => ({
+  rawItems: many(rawFeedItems),
+  runs: many(ingestionRuns),
+}));
+
+export const rawFeedItemsRelations = relations(rawFeedItems, ({ one }) => ({
+  source: one(sources, { fields: [rawFeedItems.sourceId], references: [sources.id] }),
+}));
+
+export const incidentsRelations = relations(incidents, ({ one, many }) => ({
+  organization: one(organizations, {
+    fields: [incidents.organizationId],
+    references: [organizations.id],
+  }),
+  threatActor: one(threatActors, {
+    fields: [incidents.threatActorId],
+    references: [threatActors.id],
+  }),
+  sources: many(incidentSources),
+  media: many(incidentMedia),
+  incidentTags: many(incidentTags),
+}));
+
+export const incidentSourcesRelations = relations(incidentSources, ({ one }) => ({
+  incident: one(incidents, { fields: [incidentSources.incidentId], references: [incidents.id] }),
+  source: one(sources, { fields: [incidentSources.sourceId], references: [sources.id] }),
+}));
+
+export const incidentMediaRelations = relations(incidentMedia, ({ one }) => ({
+  incident: one(incidents, { fields: [incidentMedia.incidentId], references: [incidents.id] }),
+}));
+
+export const incidentTagsRelations = relations(incidentTags, ({ one }) => ({
+  incident: one(incidents, { fields: [incidentTags.incidentId], references: [incidents.id] }),
+  tag: one(tags, { fields: [incidentTags.tagId], references: [tags.id] }),
+}));
+
+export const organizationsRelations = relations(organizations, ({ many }) => ({
+  incidents: many(incidents),
+}));
+
+export const threatActorsRelations = relations(threatActors, ({ many }) => ({
+  incidents: many(incidents),
+}));
+
+export const schema = {
+  sources,
+  ingestionRuns,
+  rawFeedItems,
+  organizations,
+  threatActors,
+  incidents,
+  incidentSources,
+  incidentMedia,
+  tags,
+  incidentTags,
+  auditLogs,
+  sourcesRelations,
+  rawFeedItemsRelations,
+  incidentsRelations,
+  incidentSourcesRelations,
+  incidentMediaRelations,
+  incidentTagsRelations,
+  organizationsRelations,
+  threatActorsRelations,
+};

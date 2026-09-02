@@ -1,0 +1,14 @@
+node_modules/
+.claude/
+.next/
+dist/
+.wrangler/
+out/
+build/
+.env
+.env.local
+.env*.local
+.data/
+*.tsbuildinfo
+coverage/
+.DS_Store

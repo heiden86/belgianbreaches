@@ -1,0 +1,195 @@
+@import 'tailwindcss';
+
+/* =========================================================================
+   BelgianBreaches design system (spec §5)
+
+   Near-black editorial surface, a single Belgian-yellow accent used sparingly,
+   and functional colours reserved for meaning: red = critical, orange = warning,
+   blue = information, green = confirmed/resolved, violet = intelligence.
+   ========================================================================= */
+
+@theme {
+  --color-ink-950: #07080a;
+  --color-ink-900: #0b0d10;
+  --color-ink-850: #101317;
+  --color-ink-800: #15181d;
+  --color-ink-700: #1d2127;
+  --color-ink-600: #2a2f37;
+  --color-ink-500: #3d444e;
+
+  --color-mist-500: #6d7480;
+  --color-mist-400: #8b929c;
+  --color-mist-300: #adb3bc;
+  --color-mist-200: #d2d6dc;
+  --color-mist-100: #eceef1;
+
+  --color-accent-500: #f5c518;
+  --color-accent-400: #ffd84d;
+  --color-accent-600: #c79c0a;
+
+  --color-critical-500: #ff4d4d;
+  --color-warning-500: #ff9f1c;
+  --color-info-500: #4c9dff;
+  --color-success-500: #2fd07a;
+  --color-intel-500: #a78bfa;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, 'SFMono-Regular', 'Roboto Mono', monospace;
+
+  --radius-card: 0.5rem;
+}
+
+:root {
+  color-scheme: dark;
+  --grid-line: rgba(255, 255, 255, 0.028);
+  --hairline: rgba(255, 255, 255, 0.08);
+  --hairline-strong: rgba(255, 255, 255, 0.14);
+}
+
+html {
+  background-color: var(--color-ink-950);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--color-ink-950);
+  color: var(--color-mist-100);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  min-height: 100vh;
+  position: relative;
+}
+
+/* Very subtle grid, per spec §5.4 — visible enough to read as a data surface,
+   faint enough never to compete with content. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: radial-gradient(ellipse 120% 80% at 50% 0%, #000 25%, transparent 78%);
+}
+
+/* Barely-there grain so large dark areas do not band on cheap panels. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.022;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* -------------------------------------------------------------------- */
+/* Primitives                                                            */
+/* -------------------------------------------------------------------- */
+
+@utility surface {
+  background-color: color-mix(in oklab, var(--color-ink-900) 82%, transparent);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-card);
+  backdrop-filter: blur(6px);
+}
+
+@utility hairline {
+  border-color: var(--hairline);
+}
+
+@utility label-xs {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-mist-500);
+}
+
+@utility numeric {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* -------------------------------------------------------------------- */
+/* Accessibility                                                         */
+/* -------------------------------------------------------------------- */
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+}
+.skip-link:focus {
+  left: 1rem;
+  top: 1rem;
+  padding: 0.5rem 0.875rem;
+  background: var(--color-accent-500);
+  color: var(--color-ink-950);
+  font-weight: 600;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-accent-500) 35%, transparent);
+  color: var(--color-mist-100);
+}
+
+/* Scrollbars kept dark so wide tables do not flash a light strip. */
+* {
+  scrollbar-color: var(--color-ink-600) transparent;
+  scrollbar-width: thin;
+}
+
+@keyframes bb-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+}
+
+.live-dot {
+  animation: bb-pulse 2.4s ease-in-out infinite;
+}
+
+@keyframes bb-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: bb-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

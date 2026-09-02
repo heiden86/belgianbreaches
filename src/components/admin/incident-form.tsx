@@ -1,0 +1,279 @@
+'use client';
+
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
+
+import { IDLE, type ActionState } from '@/app/admin/action-state';
+import { saveIncident } from '@/app/admin/actions';
+import { Button } from '@/components/ui/primitives';
+import {
+  INCIDENT_STATUSES,
+  INCIDENT_TYPES,
+  INCIDENT_TYPE_LABELS,
+  SEVERITIES,
+  SEVERITY_LABELS,
+  VERIFICATION_STATUSES,
+  VERIFICATION_STATUS_LABELS,
+  type IncidentWithRelations,
+  type Organization,
+  type ThreatActor,
+} from '@/types';
+
+const INPUT =
+  'w-full rounded border border-white/10 bg-ink-850 px-3 py-2 text-sm text-mist-100 placeholder:text-mist-500';
+
+/** Create/edit form shared by /admin/incidents/new and /admin/incidents/[id]. */
+export function IncidentForm({
+  incident,
+  organisations,
+  actors,
+}: {
+  incident?: IncidentWithRelations;
+  organisations: Organization[];
+  actors: ThreatActor[];
+}) {
+  const [state, formAction] = useActionState<ActionState, FormData>(saveIncident, IDLE);
+
+  const date = (value: Date | null | undefined): string =>
+    value ? new Date(value).toISOString().slice(0, 10) : '';
+
+  return (
+    <form action={formAction} className="space-y-5">
+      {incident ? <input type="hidden" name="id" value={incident.id} /> : null}
+
+      {state.status === 'error' ? (
+        <p
+          className="rounded border border-critical-500/35 bg-critical-500/[0.07] p-3 text-sm text-critical-500"
+          role="alert"
+        >
+          {state.message}
+        </p>
+      ) : null}
+
+      <Field label="Title">
+        <input name="title" required defaultValue={incident?.title} className={INPUT} />
+      </Field>
+
+      <Field label="Short description" hint="10–400 characters. Shown on cards and in the hero.">
+        <textarea
+          name="shortDescription"
+          rows={3}
+          required
+          minLength={10}
+          maxLength={400}
+          defaultValue={incident?.shortDescription}
+          className={INPUT}
+        />
+      </Field>
+
+      <Field label="Full description">
+        <textarea
+          name="description"
+          rows={6}
+          defaultValue={incident?.description ?? ''}
+          className={INPUT}
+        />
+      </Field>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Field label="Type">
+          <select name="incidentType" defaultValue={incident?.incidentType ?? 'OTHER'} className={INPUT}>
+            {INCIDENT_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {INCIDENT_TYPE_LABELS[type]}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Verification">
+          <select
+            name="verificationStatus"
+            defaultValue={incident?.verificationStatus ?? 'REPORTED'}
+            className={INPUT}
+          >
+            {VERIFICATION_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {VERIFICATION_STATUS_LABELS[status]}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Severity">
+          <select name="severity" defaultValue={incident?.severity ?? 'UNKNOWN'} className={INPUT}>
+            {SEVERITIES.map((severity) => (
+              <option key={severity} value={severity}>
+                {SEVERITY_LABELS[severity]}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Publication state">
+          <select name="status" defaultValue={incident?.status ?? 'DRAFT'} className={INPUT}>
+            {INCIDENT_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {status}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Organisation">
+          <select
+            name="organizationId"
+            defaultValue={incident?.organizationId ?? ''}
+            className={INPUT}
+          >
+            <option value="">— none —</option>
+            {organisations.map((org) => (
+              <option key={org.id} value={org.id}>
+                {org.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Threat actor">
+          <select name="threatActorId" defaultValue={incident?.threatActorId ?? ''} className={INPUT}>
+            <option value="">— none —</option>
+            {actors.map((actor) => (
+              <option key={actor.id} value={actor.id}>
+                {actor.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-4">
+        <Field label="City">
+          <input name="city" defaultValue={incident?.city ?? ''} className={INPUT} />
+        </Field>
+        <Field label="Province">
+          <input name="province" defaultValue={incident?.province ?? ''} className={INPUT} />
+        </Field>
+        <Field label="Latitude">
+          <input
+            name="latitude"
+            type="number"
+            step="any"
+            defaultValue={incident?.latitude ?? ''}
+            className={INPUT}
+          />
+        </Field>
+        <Field label="Longitude">
+          <input
+            name="longitude"
+            type="number"
+            step="any"
+            defaultValue={incident?.longitude ?? ''}
+            className={INPUT}
+          />
+        </Field>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Attack date">
+          <input
+            name="attackDate"
+            type="date"
+            defaultValue={date(incident?.attackDate)}
+            className={INPUT}
+          />
+        </Field>
+        <Field label="Discovered date">
+          <input
+            name="discoveredDate"
+            type="date"
+            defaultValue={date(incident?.discoveredDate)}
+            className={INPUT}
+          />
+        </Field>
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Claimed data volume">
+          <input name="dataVolume" defaultValue={incident?.dataVolume ?? ''} className={INPUT} />
+        </Field>
+        <Field label="Services impacted">
+          <input
+            name="servicesImpacted"
+            defaultValue={incident?.servicesImpacted ?? ''}
+            className={INPUT}
+          />
+        </Field>
+      </div>
+
+      <Field label="Tags" hint="Comma separated, 12 maximum.">
+        <input
+          name="tags"
+          defaultValue={incident?.tags.map((tag) => tag.name).join(', ') ?? ''}
+          className={INPUT}
+        />
+      </Field>
+
+      <Field label="Hero image URL" hint="HTTPS image referenced from its original host; never re-hosted.">
+        <input
+          name="heroImageUrl"
+          type="url"
+          defaultValue={incident?.heroImageUrl ?? ''}
+          className={INPUT}
+        />
+      </Field>
+
+      <div className="flex flex-wrap gap-5">
+        <label className="flex items-center gap-2.5 text-sm text-mist-300">
+          <input
+            type="checkbox"
+            name="featured"
+            defaultChecked={incident?.featured}
+            className="size-4 accent-[#f5c518]"
+          />
+          Featured
+        </label>
+        <label className="flex items-center gap-2.5 text-sm text-mist-300">
+          <input
+            type="checkbox"
+            name="dataClaimed"
+            defaultChecked={incident?.dataClaimed}
+            className="size-4 accent-[#f5c518]"
+          />
+          Data exfiltration claimed
+        </label>
+      </div>
+
+      <Submit isNew={!incident} />
+    </form>
+  );
+}
+
+function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <label className="block space-y-1.5">
+      <span className="label-xs block">{label}</span>
+      {children}
+      {hint ? <span className="block text-xs text-mist-500">{hint}</span> : null}
+    </label>
+  );
+}
+
+function Submit({ isNew }: { isNew: boolean }) {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" variant="primary" disabled={pending}>
+      {pending ? 'Saving…' : isNew ? 'Create incident' : 'Save changes'}
+    </Button>
+  );
+}
