@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next';
 import { listOrganizations, listThreatActors } from '@/lib/db/queries/entities';
 import { listIncidents } from '@/lib/db/queries/incidents';
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+const SITE_URL = process.env.SITE_URL ?? 'http://localhost:3000';
 
 const STATIC_PATHS = [
   '',

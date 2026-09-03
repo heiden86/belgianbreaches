@@ -3,7 +3,7 @@ import { INCIDENT_TYPE_LABELS, VERIFICATION_STATUS_LABELS } from '@/types';
 
 export const revalidate = 900;
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+const SITE_URL = process.env.SITE_URL ?? 'http://localhost:3000';
 
 /** Public RSS feed of published incidents (spec §39). */
 export async function GET(): Promise<Response> {
