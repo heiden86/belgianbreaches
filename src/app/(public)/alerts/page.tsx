@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/ui/states';
 import { listAlertItems } from '@/lib/db/queries/raw-items';
 import { formatDateShort } from '@/lib/utils/dates';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Alerts',

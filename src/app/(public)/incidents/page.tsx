@@ -10,7 +10,7 @@ import { listIncidents } from '@/lib/db/queries/incidents';
 import { getFacets } from '@/lib/db/queries/search';
 import { parseIncidentFilters, type RawSearchParams } from '@/lib/utils/search-params';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Incidents',

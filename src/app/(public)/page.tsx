@@ -16,9 +16,10 @@ import { listSources } from '@/lib/db/queries/sources';
 import { getHomepageKpis, getThreatPulse } from '@/lib/db/queries/stats';
 import { formatDateShort } from '@/lib/utils/dates';
 
-// Public pages are cached and revalidated on a timer: a visitor opening the
-// homepage must never trigger a collection run (spec §37).
-export const revalidate = 300;
+// The homepage only reads D1; collection remains scheduler-driven. Rendering
+// per request keeps newly reviewed records visible as soon as they are
+// published instead of serving a stale demonstration snapshot.
+export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const [kpis, latest, pulse, actors, sources, lastSync, timeline] = await Promise.all([
