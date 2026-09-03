@@ -47,12 +47,22 @@ export async function globalSearch(query: string, limit = 8): Promise<SearchResu
     db
       .select({ slug: organizations.slug, name: organizations.name, sector: organizations.sector })
       .from(organizations)
-      .where(like(organizations.name, needle))
+      .where(
+        and(
+          like(organizations.name, needle),
+          sql`exists (select 1 from ${incidents} where ${incidents.organizationId} = ${organizations.id} and ${incidents.status} = 'PUBLISHED')`,
+        ),
+      )
       .limit(limit),
     db
       .select({ slug: threatActors.slug, name: threatActors.name })
       .from(threatActors)
-      .where(like(threatActors.name, needle))
+      .where(
+        and(
+          like(threatActors.name, needle),
+          sql`exists (select 1 from ${incidents} where ${incidents.threatActorId} = ${threatActors.id} and ${incidents.status} = 'PUBLISHED')`,
+        ),
+      )
       .limit(limit),
     db.select({ slug: tags.slug, name: tags.name }).from(tags).where(like(tags.name, needle)).limit(limit),
     db
@@ -63,7 +73,12 @@ export async function globalSearch(query: string, limit = 8): Promise<SearchResu
     db
       .selectDistinct({ sector: organizations.sector })
       .from(organizations)
-      .where(like(organizations.sector, needle))
+      .where(
+        and(
+          like(organizations.sector, needle),
+          sql`exists (select 1 from ${incidents} where ${incidents.organizationId} = ${organizations.id} and ${incidents.status} = 'PUBLISHED')`,
+        ),
+      )
       .limit(limit),
   ]);
 
@@ -126,12 +141,19 @@ export async function getFacets(): Promise<{
     db
       .selectDistinct({ value: organizations.sector })
       .from(organizations)
-      .where(sql`${organizations.sector} is not null`),
+      .innerJoin(incidents, eq(incidents.organizationId, organizations.id))
+      .where(and(sql`${organizations.sector} is not null`, eq(incidents.status, 'PUBLISHED'))),
     db
       .selectDistinct({ value: incidents.province })
       .from(incidents)
-      .where(sql`${incidents.province} is not null`),
-    db.select({ slug: threatActors.slug, name: threatActors.name }).from(threatActors).orderBy(threatActors.name),
+      .where(and(sql`${incidents.province} is not null`, eq(incidents.status, 'PUBLISHED'))),
+    db
+      .select({ slug: threatActors.slug, name: threatActors.name })
+      .from(threatActors)
+      .innerJoin(incidents, eq(incidents.threatActorId, threatActors.id))
+      .where(eq(incidents.status, 'PUBLISHED'))
+      .groupBy(threatActors.id)
+      .orderBy(threatActors.name),
     db
       .selectDistinct({ slug: organizations.slug, name: organizations.name })
       .from(organizations)

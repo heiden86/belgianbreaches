@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function GroupsPage() {
-  const actors = await listThreatActors();
+  const actors = (await listThreatActors()).filter((actor) => actor.incidentCount > 0);
 
   return (
     <Container className="py-10">

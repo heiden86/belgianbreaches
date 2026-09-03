@@ -221,7 +221,12 @@ export async function listAlertItems(limit = 40): Promise<RawFeedItemWithSource[
     .select({ item: rawFeedItems, source: sources })
     .from(rawFeedItems)
     .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
-    .where(sql`${sources.config} ->> 'stream' = 'alerts'`)
+    .where(
+      and(
+        sql`${sources.config} ->> 'stream' = 'alerts'`,
+        sql`${rawFeedItems.externalId} not like 'demo-%'`,
+      ),
+    )
     .orderBy(desc(sql`coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt})`))
     .limit(limit);
   return rows.map((row) => ({

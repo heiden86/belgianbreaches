@@ -36,6 +36,7 @@ export default async function GroupPage({ params }: { params: Promise<{ slug: st
     { status: 'PUBLISHED', threatActorSlug: actor.slug },
     { page: 1, perPage: 30 },
   );
+  if (incidents.total === 0) notFound();
 
   const dates = incidents.items
     .map((incident) => incident.attackDate ?? incident.publishedAt)

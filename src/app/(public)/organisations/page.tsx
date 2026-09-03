@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 };
 
 export default async function OrganisationsPage() {
-  const organisations = await listOrganizations();
+  const organisations = (await listOrganizations()).filter((org) => org.incidentCount > 0);
 
   return (
     <Container className="py-10">

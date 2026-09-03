@@ -40,13 +40,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: 'weekly' as const,
       priority: 0.8,
     })),
-    ...organisations.map((org) => ({
+    ...organisations.filter((org) => org.incidentCount > 0).map((org) => ({
       url: `${SITE_URL}/organisations/${org.slug}`,
       lastModified: org.updatedAt,
       changeFrequency: 'weekly' as const,
       priority: 0.5,
     })),
-    ...actors.map((actor) => ({
+    ...actors.filter((actor) => actor.incidentCount > 0).map((actor) => ({
       url: `${SITE_URL}/groups/${actor.slug}`,
       lastModified: actor.updatedAt,
       changeFrequency: 'weekly' as const,

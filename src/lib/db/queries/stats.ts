@@ -134,8 +134,14 @@ export async function getStats(
       .from(incidents)
       .where(eq(incidents.status, 'PUBLISHED'))
       .groupBy(yearBucket()),
-    db.select({ value: sql<number>`count(*)` }).from(organizations),
-    db.select({ value: sql<number>`count(*)` }).from(threatActors),
+    db
+      .select({ value: sql<number>`count(distinct ${incidents.organizationId})` })
+      .from(incidents)
+      .where(and(eq(incidents.status, 'PUBLISHED'), sql`${incidents.organizationId} is not null`)),
+    db
+      .select({ value: sql<number>`count(distinct ${incidents.threatActorId})` })
+      .from(incidents)
+      .where(and(eq(incidents.status, 'PUBLISHED'), sql`${incidents.threatActorId} is not null`)),
   ]);
 
   const yearMap = new Map(yearRows.map((r) => [r.key, r.value]));
@@ -224,7 +230,10 @@ export async function getHomepageKpis(): Promise<HomepageKpis> {
     countFor(eq(incidents.incidentType, 'RANSOMWARE')),
     countFor(eq(incidents.incidentType, 'DATA_BREACH')),
     countFor(undefined, previousStart, yearStart),
-    db.select({ value: sql<number>`count(*)` }).from(organizations),
+    db
+      .select({ value: sql<number>`count(distinct ${incidents.organizationId})` })
+      .from(incidents)
+      .where(and(eq(incidents.status, 'PUBLISHED'), sql`${incidents.organizationId} is not null`)),
     db
       .select({
         key: monthBucket(),

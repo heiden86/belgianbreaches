@@ -41,6 +41,7 @@ export default async function OrganisationPage({
     { status: 'PUBLISHED', organisationSlug: org.slug },
     { page: 1, perPage: 30 },
   );
+  if (incidents.total === 0) notFound();
 
   const sources = incidents.items
     .flatMap((incident) => incident.sources)
