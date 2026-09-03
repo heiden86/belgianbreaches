@@ -3,6 +3,8 @@ node_modules/
 .next/
 dist/
 .wrangler/
+.vinext/
+.sites/
 out/
 build/
 .env
