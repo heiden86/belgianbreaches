@@ -26,7 +26,48 @@ interface ExecutionContext {
   passThroughOnException(): void;
 }
 
+interface ScheduledEvent {
+  cron: string;
+  scheduledTime: number;
+}
+
 const worker = {
+  /**
+   * Scheduled collection (spec §35).
+   *
+   * The cron trigger is declared in vite.config.ts. Each source is additionally
+   * throttled by its own `pollInterval`, so a frequent trigger does not hammer a
+   * slow feed — hence no `force` here.
+   *
+   * The ingestion pipeline is imported lazily so a request-path invocation never
+   * pays for loading the connectors.
+   */
+  async scheduled(event: ScheduledEvent, _env: Env, ctx: ExecutionContext): Promise<void> {
+    const { runIngestion } = await import('../src/lib/feeds/ingest');
+    const { log } = await import('../src/lib/feeds/logger');
+
+    ctx.waitUntil(
+      runIngestion()
+        .then((results) => {
+          log.info({
+            event: 'scheduled_ingestion',
+            cron: event.cron,
+            sources: results.length,
+            created: results.reduce((sum, r) => sum + r.created, 0),
+            duplicates: results.reduce((sum, r) => sum + r.duplicates, 0),
+            failed: results.filter((r) => r.status === 'ERROR').map((r) => r.sourceSlug),
+          });
+        })
+        .catch((error: unknown) => {
+          log.error({
+            event: 'scheduled_ingestion_failed',
+            cron: event.cron,
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }),
+    );
+  },
+
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     if (url.pathname === '/_vinext/image') {

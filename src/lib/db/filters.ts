@@ -52,10 +52,16 @@ export interface Paged<T> {
 
 export const DEFAULT_PAGE_SIZE = 20;
 
+/** Upper bound on a page, kept under D1's 100 bound-parameter limit. */
+export const MAX_PAGE_SIZE = 90;
+
 export function normalizePagination(input: Partial<Pagination> | undefined): Pagination {
   const page = Math.max(1, Math.floor(Number(input?.page) || 1));
   const raw = Math.floor(Number(input?.perPage) || DEFAULT_PAGE_SIZE);
-  const perPage = Math.min(100, Math.max(1, raw));
+  // A page of results is fanned out into follow-up queries that bind one
+  // parameter per row id, and D1 rejects a statement past 100 bound parameters.
+  // Capping the page below that ceiling keeps those joins within budget.
+  const perPage = Math.min(MAX_PAGE_SIZE, Math.max(1, raw));
   return { page, perPage };
 }
 

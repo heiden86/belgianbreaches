@@ -13,6 +13,20 @@ import type { RawFeedItem, RawFeedItemWithSource, RawItemStatus, Source } from '
 
 /** Raw inbox reads and writes (spec §11). */
 
+/**
+ * D1 rejects any statement carrying more than 100 bound parameters, so every
+ * query built from a variable-length list has to be split. Postgres had no such
+ * ceiling, which is why these were single statements before the migration —
+ * ransomware.live alone returns ~180 items per poll.
+ */
+const D1_MAX_BOUND_PARAMS = 100;
+
+function chunk<T>(items: T[], size: number): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
+}
+
 function buildConditions(filters: RawItemFilters): SQL[] {
   const conditions: SQL[] = [];
   if (filters.sourceSlug) conditions.push(eq(sources.slug, filters.sourceSlug));
@@ -97,12 +111,23 @@ export async function insertRawItems(items: RawItemInput[]): Promise<RawFeedItem
   if (items.length === 0) return [];
   const db = await getDb();
   const now = new Date();
-  const created = await db
-    .insert(rawFeedItems)
-    .values(items.map((item) => ({ ...item, createdAt: now, updatedAt: now })))
-    .onConflictDoNothing({ target: [rawFeedItems.sourceId, rawFeedItems.externalId] })
-    .returning();
-  return created as RawFeedItem[];
+  const rows = items.map((item) => ({ ...item, createdAt: now, updatedAt: now }));
+
+  // Each row binds one parameter per column, so the batch size follows from the
+  // column count rather than being a fixed number.
+  const columns = Math.max(1, Object.keys(rows[0] ?? {}).length);
+  const rowsPerStatement = Math.max(1, Math.floor(D1_MAX_BOUND_PARAMS / columns));
+
+  const created: RawFeedItem[] = [];
+  for (const batch of chunk(rows, rowsPerStatement)) {
+    const inserted = await db
+      .insert(rawFeedItems)
+      .values(batch)
+      .onConflictDoNothing({ target: [rawFeedItems.sourceId, rawFeedItems.externalId] })
+      .returning();
+    created.push(...(inserted as RawFeedItem[]));
+  }
+  return created;
 }
 
 export async function updateRawItem(
@@ -172,11 +197,18 @@ export async function findExistingExternalIds(
 ): Promise<Set<string>> {
   if (externalIds.length === 0) return new Set();
   const db = await getDb();
-  const rows = await db
-    .select({ externalId: rawFeedItems.externalId })
-    .from(rawFeedItems)
-    .where(and(eq(rawFeedItems.sourceId, sourceId), inArray(rawFeedItems.externalId, externalIds)));
-  return new Set(rows.map((r) => r.externalId));
+  const found = new Set<string>();
+
+  // One parameter is spent on the source id; the rest carry the list.
+  for (const batch of chunk(externalIds, D1_MAX_BOUND_PARAMS - 1)) {
+    const rows = await db
+      .select({ externalId: rawFeedItems.externalId })
+      .from(rawFeedItems)
+      .where(and(eq(rawFeedItems.sourceId, sourceId), inArray(rawFeedItems.externalId, batch)));
+    for (const row of rows) found.add(row.externalId);
+  }
+
+  return found;
 }
 
 /**

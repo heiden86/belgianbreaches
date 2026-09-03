@@ -212,7 +212,10 @@ POST /api/cron/ingest?force=1
 Each source is additionally throttled by its own `pollInterval`, so a frequent cron does not
 hammer a slow feed.
 
-The project depends on no particular scheduler. Any of these work:
+The worker also exports a `scheduled` handler, and vite.config.ts declares a
+30-minute cron trigger, so a Cloudflare deployment collects on its own without
+any external scheduler. The HTTP endpoint remains available for platforms that
+do not honour the trigger, and for manual runs:
 
 <details>
 <summary>Vercel Cron — <code>vercel.json</code></summary>
@@ -242,9 +245,14 @@ jobs:
 ```bash
 npm run ingest                    # sources that are due
 npm run ingest -- --force         # every enabled source now
-npm run ingest -- --source=ccb-news
 npm run ingest:test               # full pipeline, writes nothing
+npm run ingest -- --url=https://your-host   # against a deployed instance
 ```
+
+These drive the endpoint rather than running the pipeline in Node: the database
+is reached through the Cloudflare `DB` binding, which only exists inside the
+Workers runtime. A server therefore has to be running — `npm run dev` locally.
+`CRON_SECRET` is read from `.env.local`.
 </details>
 
 A visitor opening a page never triggers collection: public pages are cached and revalidated on a
@@ -319,7 +327,7 @@ used as reference data; the claims attached to them in the fixtures are fictiona
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit`, strict |
 | `npm test` | unit + integration (Vitest) |
-| `npm run test:smoke` | boots the build and checks 17 routes |
+| `npm run test:smoke` | boots the dev server and checks 19 routes |
 | `npm run db:generate` / `db:seed` | D1 schema and seed migrations |
 | `npm run db:local` | apply those migrations to the local dev database |
 | `npm run ingest` / `ingest:test` | collection |
@@ -354,6 +362,16 @@ npm test && npm run build && npm run test:smoke
 
 ## 16. Limitations of this version
 
+- `npm run start` does not work: `vinext start` runs the build under plain Node,
+  where the Cloudflare `DB` binding does not exist. There is no local production
+  preview either — `wrangler dev` needs a newer `workerd` than the one pinned by
+  @cloudflare/vite-plugin. Use `npm run dev`, and Sites for anything real.
+- The `headers()` block in next.config.mjs is compiled into the built worker but
+  is not applied by the dev server, so security headers are absent locally and
+  present in production.
+- D1 rejects statements with more than 100 bound parameters. Bulk reads and
+  writes are chunked and pages are capped at 90 rows; keep that ceiling in mind
+  when adding a query that binds a list.
 - Single editor role; `editor` exists in the session type but is not yet differentiated from `admin`.
 - Rate limiting is process-local, so it does not span multiple instances.
 - The map is a schematic projection, not a tiled basemap — no map provider is configured.

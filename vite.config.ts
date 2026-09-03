@@ -20,10 +20,18 @@ const COMPATIBILITY_DATE = '2026-08-01';
  */
 const DEV_COMPATIBILITY_DATE = '2026-05-22';
 
+/**
+ * Scheduled collection (spec §35). The worker's `scheduled` handler runs the
+ * ingestion pipeline; every source is still gated by its own poll interval, so
+ * a 30-minute trigger does not re-poll a hourly feed.
+ */
+const CRON_SCHEDULE = ['*/30 * * * *'];
+
 const bindingConfig = (compatibilityDate: string) => ({
   main: './worker/index.ts',
   compatibility_flags: ['nodejs_compat'],
   compatibility_date: compatibilityDate,
+  triggers: { crons: CRON_SCHEDULE },
   d1_databases: d1
     ? [{ binding: d1, database_name: 'belgianbreaches-local', database_id: SITE_CREATOR_PLACEHOLDER_DATABASE_ID }]
     : [],

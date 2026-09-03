@@ -17,6 +17,9 @@ export const maxDuration = 60;
  *
  *   curl -X POST -H "Authorization: Bearer $CRON_SECRET" \
  *        https://your-host/api/cron/ingest
+ *
+ * `?force=1` ignores each source's poll interval; `?dryRun=1` runs the whole
+ * pipeline without writing anything.
  */
 async function handle(request: Request): Promise<NextResponse> {
   const limit = rateLimit(clientKey(request, 'cron'), 12, 60_000);
@@ -38,11 +41,15 @@ async function handle(request: Request): Promise<NextResponse> {
   }
 
   const force = url.searchParams.get('force') === '1';
+  // A dry run exercises fetch, normalisation, scoring and dedupe but writes
+  // nothing, so `npm run ingest:test` is a safe connectivity check.
+  const dryRun = url.searchParams.get('dryRun') === '1';
   const started = Date.now();
-  const results = await runIngestion({ force });
+  const results = await runIngestion({ force: force || dryRun, dryRun, skipEnrichment: dryRun });
 
   return NextResponse.json({
     ok: true,
+    dryRun,
     durationMs: Date.now() - started,
     sources: results.length,
     created: results.reduce((sum, r) => sum + r.created, 0),

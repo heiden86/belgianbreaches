@@ -8,7 +8,8 @@
 import 'dotenv/config';
 
 import { spawn, type ChildProcess } from 'node:child_process';
-import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 interface Check {
   path: string;
@@ -50,7 +51,7 @@ const CHECKS: Check[] = [
   { path: '/incidents/does-not-exist', description: '404 for unknown slug', expectStatus: 404 },
 ];
 
-async function waitForServer(timeoutMs = 60_000): Promise<void> {
+async function waitForServer(timeoutMs = 180_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     try {
@@ -64,19 +65,54 @@ async function waitForServer(timeoutMs = 60_000): Promise<void> {
   throw new Error(`Server did not become reachable at ${BASE}`);
 }
 
+/**
+ * vinext ships no resolvable entry for `require.resolve` and does not export its
+ * manifest, so find the package on disk by walking up from the working
+ * directory and read `bin` straight off it.
+ */
+function resolveVinextCli(): string {
+  let dir = process.cwd();
+
+  for (let depth = 0; depth < 6; depth += 1) {
+    const pkgDir = join(dir, 'node_modules', 'vinext');
+    try {
+      const manifest = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8')) as {
+        bin?: Record<string, string>;
+      };
+      const bin = manifest.bin?.vinext;
+      if (bin) return join(pkgDir, bin);
+    } catch {
+      // Not installed at this level; try the parent.
+    }
+    const parent = dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  throw new Error('Could not locate the vinext CLI — is vinext installed?');
+}
+
 async function main(): Promise<void> {
   let server: ChildProcess | null = null;
 
   if (!process.env.SMOKE_BASE_URL) {
-    // Launch Next's own JS entrypoint with the current Node binary: no shell,
-    // no .cmd shim, identical behaviour on Windows and POSIX.
-    const require_ = createRequire(import.meta.url);
-    const nextBin = require_.resolve('next/dist/bin/next');
-    server = spawn(process.execPath, [nextBin, 'start', '--port', String(PORT)], {
-      stdio: 'ignore',
-      shell: false,
-      env: { ...process.env, PORT: String(PORT) },
-    });
+    // The dev server, not the built one: `vinext start` runs the build under
+    // plain Node, where the Cloudflare `DB` binding does not exist, so it cannot
+    // serve this app at all. `vinext dev` runs it in workerd through the
+    // Cloudflare vite plugin, which is the runtime production actually uses.
+    //
+    // Launched via vinext's own JS entrypoint with the current Node binary: no
+    // shell, no .cmd shim, identical behaviour on Windows and POSIX.
+    // Bind the loopback address the checks below use: vinext defaults to
+    // `localhost`, which on Windows resolves to ::1 and leaves 127.0.0.1 unbound.
+    server = spawn(
+      process.execPath,
+      [resolveVinextCli(), 'dev', '--port', String(PORT), '--hostname', '127.0.0.1'],
+      {
+        stdio: 'ignore',
+        shell: false,
+        env: { ...process.env, PORT: String(PORT) },
+      },
+    );
   }
 
   let failures = 0;

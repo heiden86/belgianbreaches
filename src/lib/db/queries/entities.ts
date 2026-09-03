@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, like, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
+import { MAX_PAGE_SIZE } from '@/lib/db/filters';
 import { incidentTags, incidents, organizations, tags, threatActors } from '@/lib/db/schema';
 import { slugify } from '@/lib/utils/slug';
 import { stableId } from '@/lib/utils/hash';
@@ -128,7 +129,7 @@ export interface ThreatActorWithCounts extends ThreatActor {
   trend: number | null;
 }
 
-export async function listThreatActors(limit = 100): Promise<ThreatActorWithCounts[]> {
+export async function listThreatActors(limit = MAX_PAGE_SIZE): Promise<ThreatActorWithCounts[]> {
   const db = await getDb();
   const recentStart = new Date(Date.now() - 30 * 86_400_000);
   const previousStart = new Date(Date.now() - 60 * 86_400_000);
