@@ -15,7 +15,8 @@
     "db:seed": "tsx scripts/generate-d1-seed.ts",
     "ingest": "tsx scripts/ingest.ts",
     "ingest:test": "tsx scripts/ingest.ts --dry-run",
-    "test:smoke": "tsx scripts/smoke.ts"
+    "test:smoke": "tsx scripts/smoke.ts",
+    "db:local": "tsx scripts/apply-local-d1.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

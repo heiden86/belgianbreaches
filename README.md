@@ -40,8 +40,16 @@ aggregator are stamped `CLAIMED` by the connector and can only be changed by a h
 npm install
 cp .env.example .env.local     # then set ADMIN_PASSWORD and AUTH_SECRET
 npm run db:seed                # regenerate the idempotent D1 seed migration
+
+npm run dev                    # first run: provisions an empty local D1, then Ctrl-C
+npm run db:local               # apply schema + seed to that local database
 npm run dev                    # http://localhost:3000
 ```
+
+> Sites applies `drizzle/*.sql` to the production D1 during deployment, but the
+> local runtime starts empty — without `npm run db:local` every page returns 500.
+> Stop the dev server before running it: miniflare holds the database file open.
+> `npm run db:local -- --reset` rebuilds the local database from scratch.
 
 Generate an `AUTH_SECRET`:
 
@@ -313,6 +321,7 @@ used as reference data; the claims attached to them in the fixtures are fictiona
 | `npm test` | unit + integration (Vitest) |
 | `npm run test:smoke` | boots the build and checks 17 routes |
 | `npm run db:generate` / `db:seed` | D1 schema and seed migrations |
+| `npm run db:local` | apply those migrations to the local dev database |
 | `npm run ingest` / `ingest:test` | collection |
 
 ---
