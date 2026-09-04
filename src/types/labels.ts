@@ -1,4 +1,4 @@
-import type { IncidentType, Severity, VerificationStatus } from './enums';
+import type { ImpactBasis, IncidentType, Severity, VerificationStatus } from './enums';
 
 /**
  * Human labels. Kept in one place so a future i18n layer (spec §46) only has to
@@ -54,4 +54,16 @@ export const SEVERITY_LABELS: Record<Severity, string> = {
   HIGH: 'High',
   CRITICAL: 'Critical',
   UNKNOWN: 'Unknown',
+};
+
+export const IMPACT_BASIS_LABELS: Record<ImpactBasis, string> = {
+  CLAIMED: 'Claimed by the attacker',
+  CONFIRMED: 'Confirmed by the organisation',
+  ESTIMATED: 'Estimated editorially',
+};
+
+export const IMPACT_BASIS_LABELS_FR: Record<ImpactBasis, string> = {
+  CLAIMED: "Revendiqué par l'attaquant",
+  CONFIRMED: "Confirmé par l'organisation",
+  ESTIMATED: 'Estimé par la rédaction',
 };

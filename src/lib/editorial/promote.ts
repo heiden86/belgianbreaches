@@ -1,10 +1,12 @@
 import { addIncidentMedia, addIncidentSource, createIncident, getIncidentById, listAllIncidentSlugs } from '@/lib/db/queries/incidents';
 import { ensureOrganization, ensureThreatActor } from '@/lib/db/queries/entities';
+import { setIncidentDataTypes } from '@/lib/db/queries/data-types';
 import { getRawItem, updateRawItem } from '@/lib/db/queries/raw-items';
 import { logAudit } from '@/lib/db/queries/audit';
 import { truncate } from '@/lib/utils/text';
 import { uniqueSlug } from '@/lib/utils/slug';
 import type {
+  ImpactBasis,
   Incident,
   IncidentType,
   RawFeedItemWithSource,
@@ -36,6 +38,10 @@ export interface PromoteInput {
   latitude?: number | null;
   longitude?: number | null;
   attackDate?: Date | null;
+  peopleImpacted?: number | null;
+  /** Defaults to CLAIMED when the figure comes with a leak-site listing. */
+  peopleImpactedBasis?: ImpactBasis | null;
+  dataTypeSlugs?: string[];
   publish?: boolean;
   userId: string;
 }
@@ -114,6 +120,13 @@ export async function promoteRawItem(input: PromoteInput): Promise<Incident> {
     dataClaimed: verificationStatus === 'CLAIMED',
     dataVolume: rawDataSize(item),
     servicesImpacted: null,
+    peopleImpacted: input.peopleImpacted ?? null,
+    // A figure lifted from a leak-site listing is the attacker's own number.
+    peopleImpactedBasis:
+      input.peopleImpacted === null || input.peopleImpacted === undefined
+        ? null
+        : (input.peopleImpactedBasis ??
+          (item.source?.trustLevel === 'CRIMINAL_CLAIM' ? 'CLAIMED' : 'ESTIMATED')),
     isFixture: false,
   });
 
@@ -138,6 +151,10 @@ export async function promoteRawItem(input: PromoteInput): Promise<Incident> {
       credit: item.source?.name ?? null,
       sourceUrl: item.url,
     });
+  }
+
+  if (input.dataTypeSlugs && input.dataTypeSlugs.length > 0) {
+    await setIncidentDataTypes(incident.id, input.dataTypeSlugs);
   }
 
   await updateRawItem(item.id, { status: 'ACCEPTED', incidentId: incident.id });

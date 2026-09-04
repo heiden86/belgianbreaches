@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
 
 import { KpiCard } from '@/components/charts/kpi-card';
+import { formatImpact } from '@/components/incidents/impact';
 import { CHART_COLORS } from '@/components/charts/chart-theme';
 import { IncidentCard } from '@/components/incidents/incident-card';
 import { IncidentTimeline } from '@/components/incidents/incident-timeline';
@@ -13,6 +14,7 @@ import { listIncidents } from '@/lib/db/queries/incidents';
 import { listThreatActors } from '@/lib/db/queries/entities';
 import { lastDiscoveredAt } from '@/lib/db/queries/raw-items';
 import { listSources } from '@/lib/db/queries/sources';
+import { getConfirmedImpactThisYear } from '@/lib/db/queries/impact';
 import { getHomepageKpis, getThreatPulse } from '@/lib/db/queries/stats';
 import { formatDateShort } from '@/lib/utils/dates';
 
@@ -22,15 +24,17 @@ import { formatDateShort } from '@/lib/utils/dates';
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
-  const [kpis, latest, pulse, actors, sources, lastSync, timeline] = await Promise.all([
-    getHomepageKpis(),
-    listIncidents({ status: 'PUBLISHED' }, { page: 1, perPage: 6 }),
-    getThreatPulse(30),
-    listThreatActors(6),
-    listSources({ enabledOnly: true }),
-    lastDiscoveredAt(),
-    listIncidents({ status: 'PUBLISHED' }, { page: 1, perPage: 8 }),
-  ]);
+  const [kpis, latest, pulse, actors, sources, lastSync, timeline, confirmedImpact] =
+    await Promise.all([
+      getHomepageKpis(),
+      listIncidents({ status: 'PUBLISHED' }, { page: 1, perPage: 6 }),
+      getThreatPulse(30),
+      listThreatActors(6),
+      listSources({ enabledOnly: true }),
+      lastDiscoveredAt(),
+      listIncidents({ status: 'PUBLISHED' }, { page: 1, perPage: 8 }),
+      getConfirmedImpactThisYear(),
+    ]);
 
   const activeActors = actors.filter((actor) => actor.incidentCount > 0);
   const pollingSources = sources.filter((source) => source.connector !== 'manual');
@@ -91,9 +95,14 @@ export default async function HomePage() {
             color={CHART_COLORS.accent}
           />
           <KpiCard
-            label="Organisations"
-            value={kpis.organisations}
-            deltaLabel="tracked in the database"
+            label="People impacted"
+            value={confirmedImpact > 0 ? formatImpact(confirmedImpact) : '—'}
+            deltaLabel={
+              confirmedImpact > 0
+                ? `confirmed figures only · ${kpis.organisations} organisations tracked`
+                : `no confirmed figure yet · ${kpis.organisations} organisations tracked`
+            }
+            color={CHART_COLORS.success}
           />
         </div>
       </Container>

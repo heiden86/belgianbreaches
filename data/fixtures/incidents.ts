@@ -1,4 +1,4 @@
-import type { IncidentType, Severity, VerificationStatus } from '@/types/enums';
+import type { ImpactBasis, IncidentType, Severity, VerificationStatus } from '@/types/enums';
 
 /**
  * DEMONSTRATION FIXTURES — fictional incidents.
@@ -35,6 +35,11 @@ export interface IncidentFixture {
   dataClaimed: boolean;
   dataVolume: string | null;
   servicesImpacted: string | null;
+  /** People whose data is affected; null when no figure was published. */
+  peopleImpacted: number | null;
+  peopleImpactedBasis: ImpactBasis | null;
+  /** Slugs from src/config/data-types.ts. */
+  dataTypes: string[];
   tags: string[];
   sources: IncidentSourceFixture[];
 }
@@ -64,6 +69,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: true,
     dataVolume: '240 GB',
     servicesImpacted: null,
+    peopleImpacted: null,
+    peopleImpactedBasis: null,
+    dataTypes: ['internal-document', 'contract', 'employer', 'invoice-data'],
     tags: ['port', 'logistics', 'double extortion'],
     sources: [
       { sourceSlug: 'ransomware-live', url: ex('claim-meridiaan'), title: 'Leak-site listing recorded', isPrimary: true },
@@ -92,6 +100,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: false,
     dataVolume: null,
     servicesImpacted: 'Electronic patient records, appointment scheduling',
+    peopleImpacted: null,
+    peopleImpactedBasis: null,
+    dataTypes: [],
     tags: ['healthcare', 'continuity'],
     sources: [
       { sourceSlug: 'manual', url: ex('statement-saint-remy'), title: 'Hospital press statement', isPrimary: true },
@@ -119,6 +130,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: true,
     dataVolume: '80 GB',
     servicesImpacted: 'Civil registry, permits, payroll',
+    peopleImpacted: 12400,
+    peopleImpactedBasis: 'CONFIRMED',
+    dataTypes: ['full-name', 'postal-address', 'national-register-number', 'salary-data', 'internal-org-data'],
     tags: ['local government', 'backup recovery'],
     sources: [
       { sourceSlug: 'manual', url: ex('varenbeek-statement'), title: 'Municipal statement', isPrimary: true },
@@ -148,6 +162,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: false,
     dataVolume: null,
     servicesImpacted: null,
+    peopleImpacted: 14000,
+    peopleImpactedBasis: 'CONFIRMED',
+    dataTypes: ['full-name', 'email-address', 'date-of-birth', 'postal-address', 'username'],
     tags: ['education', 'misconfiguration', 'gdpr'],
     sources: [
       { sourceSlug: 'manual', url: ex('deschelde-notice'), title: 'Institution notice', isPrimary: true },
@@ -175,6 +192,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: false,
     dataVolume: null,
     servicesImpacted: null,
+    peopleImpacted: null,
+    peopleImpactedBasis: null,
+    dataTypes: ['username', 'password-plaintext', 'payment-card'],
     tags: ['phishing', 'finance', 'smishing'],
     sources: [
       { sourceSlug: 'safeonweb', url: ex('ardenne-warning'), title: 'Public awareness warning', isPrimary: true },
@@ -202,6 +222,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: true,
     dataVolume: '35 GB',
     servicesImpacted: null,
+    peopleImpacted: null,
+    peopleImpactedBasis: null,
+    dataTypes: ['source-code', 'internal-document', 'contract'],
     tags: ['manufacturing', 'ip theft'],
     sources: [
       { sourceSlug: 'ransomware-live', url: ex('claim-novatek'), title: 'Leak-site listing recorded', isPrimary: true },
@@ -229,6 +252,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: false,
     dataVolume: null,
     servicesImpacted: 'Public website',
+    peopleImpacted: null,
+    peopleImpactedBasis: null,
+    dataTypes: [],
     tags: ['ddos', 'hacktivism'],
     sources: [
       { sourceSlug: 'ccb-news', url: ex('ddos-advisory'), title: 'National situational update', isPrimary: true },
@@ -257,6 +283,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: false,
     dataVolume: null,
     servicesImpacted: null,
+    peopleImpacted: null,
+    peopleImpactedBasis: null,
+    dataTypes: ['internal-org-data', 'infrastructure-data'],
     tags: ['energy', 'critical infrastructure', 'nis2'],
     sources: [
       { sourceSlug: 'manual', url: ex('energieweb-statement'), title: 'Operator statement', isPrimary: true },
@@ -284,6 +313,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: false,
     dataVolume: null,
     servicesImpacted: null,
+    peopleImpacted: 640,
+    peopleImpactedBasis: 'CONFIRMED',
+    dataTypes: ['full-name', 'postal-address', 'national-register-number', 'social-security', 'hr-file'],
     tags: ['public sector', 'gdpr'],
     sources: [
       { sourceSlug: 'manual', url: ex('cpas-notice'), title: 'Public notice', isPrimary: true },
@@ -311,6 +343,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: true,
     dataVolume: '12 GB',
     servicesImpacted: null,
+    peopleImpacted: 31000,
+    peopleImpactedBasis: 'CLAIMED',
+    dataTypes: ['full-name', 'email-address', 'purchase-history'],
     tags: ['retail', 'disputed claim'],
     sources: [
       { sourceSlug: 'ransomware-live', url: ex('claim-zeebries'), title: 'Leak-site listing recorded', isPrimary: true },
@@ -339,6 +374,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: false,
     dataVolume: null,
     servicesImpacted: 'Customs declaration workflow',
+    peopleImpacted: null,
+    peopleImpactedBasis: null,
+    dataTypes: ['invoice-data', 'company-number'],
     tags: ['supply chain', 'logistics'],
     sources: [
       { sourceSlug: 'ccb-advisories', url: ex('supplychain-advisory'), title: 'National advisory', isPrimary: true },
@@ -366,6 +404,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: false,
     dataVolume: null,
     servicesImpacted: null,
+    peopleImpacted: null,
+    peopleImpactedBasis: null,
+    dataTypes: ['professional-email', 'communications'],
     tags: ['finance', 'mfa'],
     sources: [
       { sourceSlug: 'manual', url: ex('ardenne-account'), title: 'Internal disclosure relayed by press', isPrimary: true },
@@ -393,6 +434,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: true,
     dataVolume: '4 GB',
     servicesImpacted: null,
+    peopleImpacted: 3800,
+    peopleImpactedBasis: 'ESTIMATED',
+    dataTypes: ['full-name', 'professional-email', 'internal-document', 'contract'],
     tags: ['education', 'mft', 'mass exploitation'],
     sources: [
       { sourceSlug: 'ccb-advisories', url: ex('mft-advisory'), title: 'National advisory on the vulnerability', isPrimary: true },
@@ -421,6 +465,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: false,
     dataVolume: null,
     servicesImpacted: null,
+    peopleImpacted: null,
+    peopleImpactedBasis: null,
+    dataTypes: ['username', 'password-plaintext', 'session-token'],
     tags: ['infostealer', 'credentials'],
     sources: [
       { sourceSlug: 'bleepingcomputer', url: ex('infostealer-report'), title: 'Vendor research report', isPrimary: true },
@@ -448,6 +495,9 @@ export const INCIDENT_FIXTURES: IncidentFixture[] = [
     dataClaimed: false,
     dataVolume: null,
     servicesImpacted: 'Public websites',
+    peopleImpacted: null,
+    peopleImpactedBasis: null,
+    dataTypes: [],
     tags: ['ddos', 'local government'],
     sources: [
       { sourceSlug: 'manual', url: ex('ddos-municipal'), title: 'Provincial press coverage', isPrimary: true },

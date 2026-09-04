@@ -1,4 +1,5 @@
 import type {
+  ImpactBasis,
   IncidentStatus,
   IncidentType,
   IngestionStatus,
@@ -143,6 +144,8 @@ export interface Incident extends Timestamped {
   dataClaimed: boolean;
   dataVolume: string | null;
   servicesImpacted: string | null;
+  peopleImpacted: number | null;
+  peopleImpactedBasis: ImpactBasis | null;
   /** Flags fixture records so demo data is never mistaken for real reporting. */
   isFixture: boolean;
 }
@@ -177,6 +180,17 @@ export interface IncidentMedia {
   createdAt: Date;
 }
 
+/** One entry of the compromised-data vocabulary (see config/data-types.ts). */
+export interface DataType {
+  id: string;
+  slug: string;
+  category: string;
+  labelEn: string;
+  labelFr: string;
+  labelNl: string;
+  special: boolean;
+}
+
 export interface Tag {
   id: string;
   name: string;
@@ -206,6 +220,7 @@ export interface IncidentWithRelations extends Incident {
   sources: IncidentSourceWithSource[];
   tags: Tag[];
   media: IncidentMedia[];
+  dataTypes: DataType[];
 }
 
 /** Raw inbox row joined with its source. */

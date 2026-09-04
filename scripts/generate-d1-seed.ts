@@ -7,6 +7,7 @@ import {
   RAW_ITEM_FIXTURES,
   THREAT_ACTOR_FIXTURES,
 } from '../data/fixtures';
+import { DATA_TYPES } from '../src/config/data-types';
 import { DEFAULT_SOURCES } from '../src/config/sources';
 import { detectDuplicate, toCandidate } from '../src/lib/feeds/dedupe';
 import { scoreBelgiumRelevance } from '../src/lib/feeds/scoring/belgium-score';
@@ -17,7 +18,17 @@ import { normalizeTitle } from '../src/lib/utils/text';
 import type { RawFeedItem } from '../src/types';
 
 const output = join(process.cwd(), 'drizzle', '0001_seed.sql');
+
+/**
+ * The compromised-data vocabulary and the impact figures land in a *later*
+ * migration than the main seed: the tables and columns they need are created by
+ * 0003, which runs after 0001. Migrations apply in filename order, so this file
+ * has to sort after the schema change that introduces them.
+ */
+const dataTypeOutput = join(process.cwd(), 'drizzle', '0004_data_types_seed.sql');
+
 const statements: string[] = [];
+const dataTypeStatements: string[] = [];
 const now = Math.floor(Date.now() / 1000);
 
 function value(input: unknown): string {
@@ -29,10 +40,18 @@ function value(input: unknown): string {
   return `'${text.replaceAll("'", "''")}'`;
 }
 
-function insert(table: string, row: Record<string, unknown>): void {
+function statementFor(table: string, row: Record<string, unknown>): string {
   const columns = Object.keys(row).map((key) => `\`${key}\``).join(', ');
   const values = Object.values(row).map(value).join(', ');
-  statements.push(`INSERT OR IGNORE INTO \`${table}\` (${columns}) VALUES (${values});`);
+  return `INSERT OR IGNORE INTO \`${table}\` (${columns}) VALUES (${values});`;
+}
+
+function insert(table: string, row: Record<string, unknown>): void {
+  statements.push(statementFor(table, row));
+}
+
+function insertLate(table: string, row: Record<string, unknown>): void {
+  dataTypeStatements.push(statementFor(table, row));
 }
 
 for (const source of DEFAULT_SOURCES) {
@@ -254,6 +273,46 @@ for (const fixture of RAW_ITEM_FIXTURES) {
   inserted.push(row);
 }
 
+for (const dataType of DATA_TYPES) {
+  insertLate('data_types', {
+    id: stableId('dt', dataType.slug),
+    slug: dataType.slug,
+    category: dataType.category,
+    label_en: dataType.labelEn,
+    label_fr: dataType.labelFr,
+    label_nl: dataType.labelNl,
+    special: dataType.special,
+  });
+}
+
+for (const fixture of INCIDENT_FIXTURES) {
+  const incidentId = stableId('inc', fixture.slug);
+
+  if (fixture.peopleImpacted !== null) {
+    dataTypeStatements.push(
+      `UPDATE \`incidents\` SET \`people_impacted\` = ${value(fixture.peopleImpacted)}, ` +
+        `\`people_impacted_basis\` = ${value(fixture.peopleImpactedBasis)} ` +
+        `WHERE \`id\` = ${value(incidentId)};`,
+    );
+  }
+
+  for (const slug of fixture.dataTypes) {
+    insertLate('incident_data_types', {
+      incident_id: incidentId,
+      data_type_id: stableId('dt', slug),
+    });
+  }
+}
+
 statements.push('PRAGMA optimize;');
 await writeFile(output, `${statements.join('\n--> statement-breakpoint\n')}\n`, 'utf8');
 console.log(`[seed] generated ${statements.length - 1} idempotent D1 inserts in ${output}`);
+
+await writeFile(
+  dataTypeOutput,
+  `${dataTypeStatements.join('\n--> statement-breakpoint\n')}\n`,
+  'utf8',
+);
+console.log(
+  `[seed] generated ${dataTypeStatements.length} data-type statements in ${dataTypeOutput}`,
+);

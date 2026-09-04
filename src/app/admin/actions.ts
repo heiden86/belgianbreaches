@@ -14,6 +14,7 @@ import {
   updateOrganization,
   updateThreatActor,
 } from '@/lib/db/queries/entities';
+import { setIncidentDataTypes } from '@/lib/db/queries/data-types';
 import {
   addIncidentSource,
   createIncident,
@@ -31,6 +32,7 @@ import { ingestSourceById, runIngestion } from '@/lib/feeds/ingest';
 import { safeUrlOrNull } from '@/lib/security/url-guard';
 import { uniqueSlug } from '@/lib/utils/slug';
 import {
+  IMPACT_BASES,
   INCIDENT_STATUSES,
   INCIDENT_TYPES,
   SEVERITIES,
@@ -59,6 +61,42 @@ const optionalDate = z
     if (!value) return null;
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? null : date;
+  });
+
+const COUNT_MULTIPLIERS: Record<string, number> = {
+  k: 1_000,
+  m: 1_000_000,
+  md: 1_000_000_000,
+  mrd: 1_000_000_000,
+  b: 1_000_000_000,
+};
+
+/**
+ * People-impacted figures as sources actually write them: "5 300", "5,300",
+ * "6,8 M", "1.2M", "80k". Stored as a plain integer so statistics can sum them.
+ * Anything unparseable becomes null rather than a wrong number.
+ */
+const optionalCount = z
+  .string()
+  .trim()
+  .optional()
+  .transform((value) => {
+    if (!value) return null;
+
+    const compact = value.replace(/\s/g, '');
+    const match = compact.match(/^([0-9]+(?:[.,][0-9]+)?)(k|m|md|mrd|b)?$/i);
+    if (!match) return null;
+
+    const [, rawNumber = '', suffix] = match;
+    // A comma is a decimal separator in French and Dutch, a thousands separator
+    // in English. Reading it as decimal is the safe choice: it can only
+    // under-count, never inflate the figure.
+    const base = Number(rawNumber.replace(',', '.'));
+    if (!Number.isFinite(base)) return null;
+
+    const multiplier = suffix ? (COUNT_MULTIPLIERS[suffix.toLowerCase()] ?? 1) : 1;
+    const total = Math.round(base * multiplier);
+    return total >= 0 && total <= 10_000_000_000 ? total : null;
   });
 
 const optionalNumber = z
@@ -204,6 +242,11 @@ const incidentSchema = z.object({
   discoveredDate: optionalDate,
   dataVolume: optionalString,
   servicesImpacted: optionalString,
+  peopleImpacted: optionalCount,
+  peopleImpactedBasis: z
+    .enum(IMPACT_BASES)
+    .optional()
+    .transform((value) => value ?? null),
   heroImageUrl: optionalString,
   tags: optionalString,
   featured: z.union([z.literal('on'), z.literal('')]).optional(),
@@ -283,6 +326,16 @@ export async function saveIncident(
     }
 
     await setIncidentTags(incidentId, tags);
+    // Repeated checkbox inputs: `Object.fromEntries` keeps only the last value,
+    // so the selection has to come off the FormData directly.
+    await setIncidentDataTypes(
+      incidentId,
+      formData
+        .getAll('dataType')
+        .filter((value): value is string => typeof value === 'string')
+        .map((value) => value.trim())
+        .filter(Boolean),
+    );
   } catch (error) {
     return fail(error);
   }

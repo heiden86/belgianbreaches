@@ -31,6 +31,14 @@ export const VERIFICATION_STATUSES = [
 ] as const;
 export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number];
 
+/**
+ * Where a "people impacted" figure comes from. The distinction matters: an
+ * attacker's own count is marketing, not measurement, and must never be
+ * presented with the same weight as a figure the organisation confirmed.
+ */
+export const IMPACT_BASES = ['CLAIMED', 'CONFIRMED', 'ESTIMATED'] as const;
+export type ImpactBasis = (typeof IMPACT_BASES)[number];
+
 export const SEVERITIES = ['INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'UNKNOWN'] as const;
 export type Severity = (typeof SEVERITIES)[number];
 

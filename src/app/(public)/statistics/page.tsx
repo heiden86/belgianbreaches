@@ -2,7 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { unstable_cache } from 'next/cache';
 
+import { Badge } from '@/components/ui/badge';
+import { formatImpact } from '@/components/incidents/impact';
 import {
+  CHART_COLORS,
   INCIDENT_TYPE_COLORS,
   SEVERITY_COLORS,
   VERIFICATION_COLORS,
@@ -10,13 +13,16 @@ import {
 import { MonthlyBarChart, TypeDonutChart } from '@/components/charts/charts';
 import { RankingBars } from '@/components/charts/ranking-bars';
 import { Card, Container, SectionHeading } from '@/components/ui/primitives';
-import { PERIOD_LABELS, isPeriodKey, type PeriodKey } from '@/lib/db/filters';
+import { PERIOD_LABELS, isPeriodKey, periodStart, type PeriodKey } from '@/lib/db/filters';
+import { getDataTypeExposure } from '@/lib/db/queries/data-types';
+import { getImpactStats } from '@/lib/db/queries/impact';
 import { getStats } from '@/lib/db/queries/stats';
 import { cn } from '@/lib/utils/cn';
 import { monthLabel } from '@/lib/utils/dates';
 import {
   INCIDENT_TYPE_LABELS,
   SEVERITY_LABELS,
+  IMPACT_BASIS_LABELS,
   VERIFICATION_STATUS_LABELS,
   type IncidentType,
   type Severity,
@@ -50,6 +56,17 @@ export default async function StatisticsPage({
     ['public-statistics', range ? 'custom' : period, fromRaw ?? '', toRaw ?? ''],
     { revalidate: 600 },
   )();
+  const periodStartDate = range?.from ?? periodStart(period) ?? undefined;
+  const [impact, exposure] = await Promise.all([
+    unstable_cache(
+      () => getImpactStats(periodStartDate),
+      ['public-impact', range ? 'custom' : period, fromRaw ?? '', toRaw ?? ''],
+      { revalidate: 600 },
+    )(),
+    unstable_cache(() => getDataTypeExposure(10), ['public-data-exposure'], {
+      revalidate: 600,
+    })(),
+  ]);
   const periodLabel = range ? `${fromRaw} – ${toRaw}` : PERIOD_LABELS[period];
 
   return (
@@ -116,6 +133,96 @@ export default async function StatisticsPage({
         <Metric label="Organisations" value={stats.organisationCount} />
         <Metric label="Threat actors" value={stats.actorCount} />
       </div>
+
+      <Card className="mb-4 p-5">
+        <SectionHeading
+          eyebrow="Human impact"
+          title="People affected"
+          action={
+            <span className="text-xs text-mist-500">
+              {impact.quantifiedIncidents} of {impact.quantifiedIncidents + impact.unquantifiedIncidents}{' '}
+              incidents carry a figure
+            </span>
+          }
+        />
+
+        {impact.byBasis.length === 0 ? (
+          <p className="py-6 text-sm text-mist-500">
+            No incident in this period carries a people-impacted figure yet.
+          </p>
+        ) : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-3">
+              {impact.byBasis.map((entry) => (
+                <div key={entry.basis} className="rounded border border-white/[0.08] p-4">
+                  <p className="label-xs">{IMPACT_BASIS_LABELS[entry.basis]}</p>
+                  <p className="numeric mt-2 text-2xl font-semibold text-mist-100">
+                    {formatImpact(entry.peopleImpacted)}
+                  </p>
+                  <p className="mt-1 text-xs text-mist-500">
+                    across {entry.incidentCount} {entry.incidentCount === 1 ? 'incident' : 'incidents'}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            <p className="mt-3 text-xs leading-relaxed text-mist-500">
+              These totals are deliberately kept apart. A figure published by an attacker is a
+              claim, not a measurement, and adding it to a confirmed count would produce a headline
+              nobody could defend.
+            </p>
+
+            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.06] pt-3 sm:grid-cols-4">
+              <div>
+                <dt className="label-xs">Median</dt>
+                <dd className="numeric text-sm text-mist-200">
+                  {impact.medianImpact === null ? '—' : formatImpact(impact.medianImpact)}
+                </dd>
+              </div>
+              <div>
+                <dt className="label-xs">95th percentile</dt>
+                <dd className="numeric text-sm text-mist-200">
+                  {impact.p95Impact === null ? '—' : formatImpact(impact.p95Impact)}
+                </dd>
+              </div>
+              <div>
+                <dt className="label-xs">Quantified</dt>
+                <dd className="numeric text-sm text-mist-200">{impact.quantifiedIncidents}</dd>
+              </div>
+              <div>
+                <dt className="label-xs">No figure</dt>
+                <dd className="numeric text-sm text-mist-200">{impact.unquantifiedIncidents}</dd>
+              </div>
+            </dl>
+
+            {impact.largest.length > 0 ? (
+              <div className="mt-5 border-t border-white/[0.06] pt-4">
+                <p className="label-xs mb-3">Largest recorded</p>
+                <ul className="space-y-2">
+                  {impact.largest.map((entry) => (
+                    <li key={entry.slug} className="flex items-center justify-between gap-4">
+                      <Link
+                        href={`/incidents/${entry.slug}`}
+                        className="min-w-0 truncate text-sm text-mist-300 hover:text-accent-500"
+                      >
+                        {entry.organisationName ?? entry.title}
+                      </Link>
+                      <span className="flex shrink-0 items-center gap-2">
+                        <span className="numeric text-sm text-mist-100">
+                          {formatImpact(entry.peopleImpacted)}
+                        </span>
+                        <Badge tone={entry.basis === 'CONFIRMED' ? 'success' : 'warning'}>
+                          {entry.basis}
+                        </Badge>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+          </>
+        )}
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">
@@ -192,6 +299,42 @@ export default async function StatisticsPage({
             }))}
             hrefFor={(datum) => `/incidents?status=${datum.key.toLowerCase()}`}
           />
+        </Card>
+
+        <Card className="p-5">
+          <SectionHeading eyebrow="Exposure" title="Most exposed data" />
+          {exposure.length === 0 ? (
+            <p className="py-6 text-sm text-mist-500">
+              No published incident declares a data category yet.
+            </p>
+          ) : (
+            <ul className="space-y-2.5">
+              {exposure.map((entry) => (
+                <li key={entry.slug} className="flex items-center gap-3 text-sm text-mist-300">
+                  <span className="w-40 shrink-0 truncate sm:w-52">
+                    {entry.label}
+                    {entry.special ? <span className="ml-1.5 text-warning-500">•</span> : null}
+                  </span>
+                  <span className="relative h-2 flex-1 overflow-hidden rounded-full bg-white/[0.05]">
+                    <span
+                      className="absolute inset-y-0 left-0 rounded-full"
+                      style={{
+                        width: `${entry.share}%`,
+                        background: entry.special ? CHART_COLORS.warning : CHART_COLORS.accent,
+                      }}
+                    />
+                  </span>
+                  <span className="numeric w-10 shrink-0 text-right text-mist-200">
+                    {entry.share}%
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-4 text-xs leading-relaxed text-mist-500">
+            Share of published incidents exposing each category. A dot marks data the GDPR treats
+            as special or otherwise high-risk.
+          </p>
         </Card>
 
         <Card className="p-5 lg:col-span-2">

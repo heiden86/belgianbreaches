@@ -10,6 +10,7 @@ import {
 } from 'drizzle-orm/sqlite-core';
 
 import {
+  IMPACT_BASES,
   INCIDENT_STATUSES,
   INCIDENT_TYPES,
   INGESTION_STATUSES,
@@ -208,6 +209,10 @@ export const incidents = sqliteTable(
     dataClaimed: integer('data_claimed', { mode: 'boolean' }).notNull().default(false),
     dataVolume: text('data_volume'),
     servicesImpacted: text('services_impacted'),
+    /** People whose data is affected. Null when no figure is available. */
+    peopleImpacted: integer('people_impacted'),
+    /** Where that figure comes from — never conflate a claim with a count. */
+    peopleImpactedBasis: text('people_impacted_basis', { enum: IMPACT_BASES }),
     isFixture: integer('is_fixture', { mode: 'boolean' }).notNull().default(false),
     createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
     updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
@@ -218,6 +223,7 @@ export const incidents = sqliteTable(
     typeIdx: index('incidents_type_idx').on(table.incidentType),
     publishedIdx: index('incidents_published_idx').on(table.publishedAt),
     provinceIdx: index('incidents_province_idx').on(table.province),
+    impactIdx: index('incidents_people_impacted_idx').on(table.peopleImpacted),
   }),
 );
 
@@ -261,6 +267,43 @@ export const incidentMedia = sqliteTable(
   },
   (table) => ({
     incidentIdx: index('incident_media_incident_idx').on(table.incidentId),
+  }),
+);
+
+/**
+ * Controlled vocabulary of compromised data categories, seeded from
+ * src/config/data-types.ts. Rows name a *kind* of data, never a value.
+ */
+export const dataTypes = sqliteTable(
+  'data_types',
+  {
+    id: text('id').primaryKey(),
+    slug: text('slug').notNull(),
+    category: text('category').notNull(),
+    labelEn: text('label_en').notNull(),
+    labelFr: text('label_fr').notNull(),
+    labelNl: text('label_nl').notNull(),
+    /** GDPR special category or otherwise high-risk. */
+    special: integer('special', { mode: 'boolean' }).notNull().default(false),
+  },
+  (table) => ({
+    slugIdx: uniqueIndex('data_types_slug_idx').on(table.slug),
+    categoryIdx: index('data_types_category_idx').on(table.category),
+  }),
+);
+
+export const incidentDataTypes = sqliteTable(
+  'incident_data_types',
+  {
+    incidentId: text('incident_id')
+      .notNull()
+      .references(() => incidents.id, { onDelete: 'cascade' }),
+    dataTypeId: text('data_type_id')
+      .notNull()
+      .references(() => dataTypes.id, { onDelete: 'cascade' }),
+  },
+  (table) => ({
+    pk: primaryKey({ columns: [table.incidentId, table.dataTypeId] }),
   }),
 );
 
@@ -331,6 +374,7 @@ export const incidentsRelations = relations(incidents, ({ one, many }) => ({
     references: [threatActors.id],
   }),
   sources: many(incidentSources),
+  incidentDataTypes: many(incidentDataTypes),
   media: many(incidentMedia),
   incidentTags: many(incidentTags),
 }));
@@ -347,6 +391,15 @@ export const incidentMediaRelations = relations(incidentMedia, ({ one }) => ({
 export const incidentTagsRelations = relations(incidentTags, ({ one }) => ({
   incident: one(incidents, { fields: [incidentTags.incidentId], references: [incidents.id] }),
   tag: one(tags, { fields: [incidentTags.tagId], references: [tags.id] }),
+}));
+
+export const dataTypesRelations = relations(dataTypes, ({ many }) => ({
+  incidentDataTypes: many(incidentDataTypes),
+}));
+
+export const incidentDataTypesRelations = relations(incidentDataTypes, ({ one }) => ({
+  incident: one(incidents, { fields: [incidentDataTypes.incidentId], references: [incidents.id] }),
+  dataType: one(dataTypes, { fields: [incidentDataTypes.dataTypeId], references: [dataTypes.id] }),
 }));
 
 export const organizationsRelations = relations(organizations, ({ many }) => ({
@@ -368,6 +421,8 @@ export const schema = {
   incidentMedia,
   tags,
   incidentTags,
+  dataTypes,
+  incidentDataTypes,
   auditLogs,
   sourcesRelations,
   rawFeedItemsRelations,
@@ -375,6 +430,8 @@ export const schema = {
   incidentSourcesRelations,
   incidentMediaRelations,
   incidentTagsRelations,
+  dataTypesRelations,
+  incidentDataTypesRelations,
   organizationsRelations,
   threatActorsRelations,
 };

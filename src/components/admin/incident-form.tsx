@@ -7,6 +7,14 @@ import { IDLE, type ActionState } from '@/app/admin/action-state';
 import { saveIncident } from '@/app/admin/actions';
 import { Button } from '@/components/ui/primitives';
 import {
+  DATA_TYPES,
+  DATA_TYPE_CATEGORY_LABELS,
+  type DataTypeCategory,
+  type DataTypeDefinition,
+} from '@/config/data-types';
+import {
+  IMPACT_BASES,
+  IMPACT_BASIS_LABELS,
   INCIDENT_STATUSES,
   INCIDENT_TYPES,
   INCIDENT_TYPE_LABELS,
@@ -18,6 +26,19 @@ import {
   type Organization,
   type ThreatActor,
 } from '@/types';
+
+/** Stable display order for the checkbox groups. */
+const CATEGORY_ORDER: DataTypeCategory[] = [
+  'IDENTITY',
+  'CONTACT',
+  'CREDENTIALS',
+  'OFFICIAL_ID',
+  'FINANCIAL',
+  'HEALTH',
+  'PROFESSIONAL',
+  'BEHAVIOURAL',
+  'TECHNICAL',
+];
 
 const INPUT =
   'w-full rounded border border-white/10 bg-ink-850 px-3 py-2 text-sm text-mist-100 placeholder:text-mist-500';
@@ -33,6 +54,14 @@ export function IncidentForm({
   actors: ThreatActor[];
 }) {
   const [state, formAction] = useActionState<ActionState, FormData>(saveIncident, IDLE);
+
+  const selected = new Set(incident?.dataTypes.map((type) => type.slug) ?? []);
+  const grouped = new Map<DataTypeCategory, DataTypeDefinition[]>();
+  for (const type of DATA_TYPES) {
+    const bucket = grouped.get(type.category) ?? [];
+    bucket.push(type);
+    grouped.set(type.category, bucket);
+  }
 
   const date = (value: Date | null | undefined): string =>
     value ? new Date(value).toISOString().slice(0, 10) : '';
@@ -207,6 +236,70 @@ export function IncidentForm({
           />
         </Field>
       </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field
+          label="People impacted"
+          hint="Accepts 5 300, 5,300, 6,8 M or 80k. Leave empty when no figure is published."
+        >
+          <input
+            name="peopleImpacted"
+            defaultValue={incident?.peopleImpacted ?? ''}
+            placeholder="e.g. 12 400"
+            className={INPUT}
+          />
+        </Field>
+        <Field label="Basis of that figure" hint="A number from a leak-site post is CLAIMED.">
+          <select
+            name="peopleImpactedBasis"
+            defaultValue={incident?.peopleImpactedBasis ?? ''}
+            className={INPUT}
+          >
+            <option value="">—</option>
+            {IMPACT_BASES.map((basis) => (
+              <option key={basis} value={basis}>
+                {IMPACT_BASIS_LABELS[basis]}
+              </option>
+            ))}
+          </select>
+        </Field>
+      </div>
+
+      <fieldset>
+        <legend className="label-xs mb-2">Compromised data</legend>
+        <p className="mb-3 text-xs text-mist-500">
+          Tick the categories reported as exposed. Names a kind of data, never a value.
+        </p>
+        <div className="max-h-64 space-y-3 overflow-y-auto rounded border border-white/10 bg-ink-850 p-3">
+          {CATEGORY_ORDER.filter((category) => grouped.has(category)).map((category) => (
+            <div key={category}>
+              <p className="label-xs mb-1.5">{DATA_TYPE_CATEGORY_LABELS[category]}</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                {(grouped.get(category) ?? []).map((type) => (
+                  <label
+                    key={type.slug}
+                    className="flex items-center gap-2 text-[13px] text-mist-300"
+                  >
+                    <input
+                      type="checkbox"
+                      name="dataType"
+                      value={type.slug}
+                      defaultChecked={selected.has(type.slug)}
+                      className="size-3.5 accent-[#f5c518]"
+                    />
+                    {type.labelEn}
+                    {type.special ? (
+                      <span className="text-warning-500" title="Special category">
+                        •
+                      </span>
+                    ) : null}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </fieldset>
 
       <Field label="Tags" hint="Comma separated, 12 maximum.">
         <input

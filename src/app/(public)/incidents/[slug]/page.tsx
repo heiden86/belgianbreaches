@@ -11,6 +11,11 @@ import {
   TRUST_LABELS,
 } from '@/components/incidents/status-badges';
 import { IncidentCard } from '@/components/incidents/incident-card';
+import {
+  CompromisedData,
+  ImpactBasisNote,
+  ImpactFigure,
+} from '@/components/incidents/impact';
 import { Badge } from '@/components/ui/badge';
 import { GeneratedVisual, OrganizationLogo } from '@/components/ui/media';
 import { Card, Container, FactRow, SectionHeading } from '@/components/ui/primitives';
@@ -308,6 +313,15 @@ export default async function IncidentPage({ params }: { params: Promise<{ slug:
                 {VERIFICATION_STATUS_LABELS[incident.verificationStatus]}
               </FactRow>
               <FactRow label="Severity">{SEVERITY_LABELS[incident.severity]}</FactRow>
+              {incident.peopleImpacted !== null ? (
+                <FactRow label="People impacted">
+                  <ImpactFigure
+                    peopleImpacted={incident.peopleImpacted}
+                    basis={incident.peopleImpactedBasis}
+                    className="justify-end"
+                  />
+                </FactRow>
+              ) : null}
               {incident.dataVolume ? (
                 <FactRow label="Claimed volume">{incident.dataVolume}</FactRow>
               ) : null}
@@ -316,6 +330,30 @@ export default async function IncidentPage({ params }: { params: Promise<{ slug:
               ) : null}
             </dl>
           </Card>
+
+          {incident.dataTypes.length > 0 ? (
+            <Card className="p-4">
+              <CompromisedData dataTypes={incident.dataTypes} />
+              <p className="mt-3 text-xs leading-relaxed text-mist-500">
+                Categories of data reported as exposed. BelgianBreaches names the kind of data
+                involved and never reproduces any value from a breach.
+              </p>
+            </Card>
+          ) : null}
+
+          {incident.peopleImpacted !== null && incident.peopleImpactedBasis ? (
+            <Card className="p-4">
+              <p className="label-xs mb-2">People impacted</p>
+              <ImpactFigure
+                peopleImpacted={incident.peopleImpacted}
+                basis={incident.peopleImpactedBasis}
+                size="lg"
+              />
+              <div className="mt-2">
+                <ImpactBasisNote basis={incident.peopleImpactedBasis} />
+              </div>
+            </Card>
+          ) : null}
 
           <Card className="p-4">
             <p className="label-xs mb-2">

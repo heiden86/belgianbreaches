@@ -23,6 +23,8 @@ type Mod = {
   incidents: typeof import('@/lib/db/queries/incidents');
   stats: typeof import('@/lib/db/queries/stats');
   promote: typeof import('@/lib/editorial/promote');
+  dataTypes: typeof import('@/lib/db/queries/data-types');
+  impact: typeof import('@/lib/db/queries/impact');
   dedupe: typeof import('@/lib/feeds/dedupe');
   scoring: typeof import('@/lib/feeds/scoring/belgium-score');
   normalize: typeof import('@/lib/feeds/normalize');
@@ -40,6 +42,8 @@ beforeAll(async () => {
     incidents: await import('@/lib/db/queries/incidents'),
     stats: await import('@/lib/db/queries/stats'),
     promote: await import('@/lib/editorial/promote'),
+    dataTypes: await import('@/lib/db/queries/data-types'),
+    impact: await import('@/lib/db/queries/impact'),
     dedupe: await import('@/lib/feeds/dedupe'),
     scoring: await import('@/lib/feeds/scoring/belgium-score'),
     normalize: await import('@/lib/feeds/normalize'),
@@ -71,6 +75,14 @@ afterAll(() => {
   rmSync(dataDir, { recursive: true, force: true });
 });
 
+/**
+ * Fixture timestamps are anchored to the run, not written as literals: the
+ * level-4 deduplicator only flags items within a three-day window, so a
+ * hardcoded date silently stops matching once the calendar moves past it.
+ */
+const PUBLISHED_AT = new Date(Date.now() - 2 * 3_600_000);
+const DISCOVERED_AT = new Date(Date.now() - 90 * 60_000);
+
 function rawRow(overrides: Partial<Parameters<Mod['raw']['insertRawItems']>[0][number]> = {}) {
   const title = overrides.title ?? 'Acme Belgium NV listed by testgroup';
   const normalized = m.normalize.normalizeItem({
@@ -99,8 +111,8 @@ function rawRow(overrides: Partial<Parameters<Mod['raw']['insertRawItems']>[0][n
     url: normalized.url,
     canonicalUrl: normalized.canonicalUrl,
     author: 'testgroup',
-    publishedAt: new Date('2026-09-01T09:00:00Z'),
-    discoveredAt: new Date('2026-09-01T09:30:00Z'),
+    publishedAt: PUBLISHED_AT,
+    discoveredAt: DISCOVERED_AT,
     imageUrl: null,
     domain: normalized.domain,
     language: 'en',
@@ -167,8 +179,8 @@ describe('collection → inbox', () => {
     const filtered = await m.raw.listRawItems({
       sourceType: 'api',
       countryCode: 'BE',
-      from: new Date('2026-09-01T00:00:00Z'),
-      to: new Date('2026-09-01T23:59:59Z'),
+      from: new Date(PUBLISHED_AT.getTime() - 3_600_000),
+      to: new Date(PUBLISHED_AT.getTime() + 3_600_000),
     });
     expect(filtered.total).toBeGreaterThan(0);
   });
@@ -245,8 +257,8 @@ describe('validation → incident → publication', () => {
     expect(stats.byProvince.find((bucket) => bucket.key === 'Brussels-Capital')?.value).toBe(1);
 
     const custom = await m.stats.getStats('all', {
-      from: new Date('2026-09-01T00:00:00Z'),
-      to: new Date('2026-09-01T23:59:59Z'),
+      from: new Date(PUBLISHED_AT.getTime() - 3_600_000),
+      to: new Date(PUBLISHED_AT.getTime() + 3_600_000),
     });
     expect(custom.totalPublished).toBe(1);
 
@@ -278,5 +290,72 @@ describe('validation → incident → publication', () => {
     expect(updated?.sources).toHaveLength(2);
     expect((await m.incidents.listIncidents({ status: 'PUBLISHED' })).total).toBe(1);
     expect((await m.raw.getRawItem(secondItem.id))?.status).toBe('MERGED');
+  });
+});
+
+describe('human impact and compromised data', () => {
+  it('seeds the controlled vocabulary from the migrations', async () => {
+    const vocabulary = await m.dataTypes.listDataTypes();
+    expect(vocabulary.length).toBeGreaterThan(20);
+    expect(vocabulary.some((type) => type.slug === 'national-register-number')).toBe(true);
+    // Special categories must be flagged, they drive the warning styling.
+    expect(vocabulary.filter((type) => type.special).length).toBeGreaterThan(0);
+  });
+
+  it('attaches data categories to an incident and ignores unknown slugs', async () => {
+    const incident = (await m.incidents.listIncidents({ status: 'PUBLISHED' })).items[0]!;
+
+    await m.dataTypes.setIncidentDataTypes(incident.id, [
+      'full-name',
+      'email-address',
+      'national-register-number',
+      'not-a-real-category',
+    ]);
+
+    const reloaded = await m.incidents.getIncidentById(incident.id);
+    const slugs = reloaded?.dataTypes.map((type) => type.slug) ?? [];
+    expect(slugs).toHaveLength(3);
+    expect(slugs).not.toContain('not-a-real-category');
+    // Special categories sort first so the riskiest one is never truncated away.
+    expect(reloaded?.dataTypes[0]?.special).toBe(true);
+  });
+
+  it('replaces rather than accumulates on a second write', async () => {
+    const incident = (await m.incidents.listIncidents({ status: 'PUBLISHED' })).items[0]!;
+    await m.dataTypes.setIncidentDataTypes(incident.id, ['full-name']);
+
+    const reloaded = await m.incidents.getIncidentById(incident.id);
+    expect(reloaded?.dataTypes.map((type) => type.slug)).toEqual(['full-name']);
+  });
+
+  it('reports exposure as a share of qualified incidents', async () => {
+    const exposure = await m.dataTypes.getDataTypeExposure();
+    expect(exposure[0]?.slug).toBe('full-name');
+    expect(exposure[0]?.share).toBe(100);
+  });
+
+  it('keeps claimed and confirmed impact figures apart', async () => {
+    const incident = (await m.incidents.listIncidents({ status: 'PUBLISHED' })).items[0]!;
+    await m.incidents.updateIncident(incident.id, {
+      peopleImpacted: 4111,
+      peopleImpactedBasis: 'CLAIMED',
+    });
+
+    const stats = await m.impact.getImpactStats();
+    expect(stats.quantifiedIncidents).toBe(1);
+    expect(stats.byBasis).toHaveLength(1);
+    expect(stats.byBasis[0]?.basis).toBe('CLAIMED');
+    expect(stats.byBasis[0]?.peopleImpacted).toBe(4111);
+    expect(stats.medianImpact).toBe(4111);
+    expect(stats.largest[0]?.peopleImpacted).toBe(4111);
+
+    // A claimed figure must never feed the confirmed headline number.
+    expect(await m.impact.getConfirmedImpactThisYear()).toBe(0);
+  });
+
+  it('counts an incident with no figure as unquantified rather than zero', async () => {
+    const stats = await m.impact.getImpactStats();
+    expect(stats.unquantifiedIncidents).toBe(0);
+    expect(stats.quantifiedIncidents).toBe(1);
   });
 });

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { MapPin, Link2 } from 'lucide-react';
 
 import { OrganizationLogo } from '@/components/ui/media';
+import { CompromisedData, ImpactFigure } from '@/components/incidents/impact';
 import {
   IncidentStatus,
   IncidentTypeBadge,
@@ -68,6 +69,15 @@ export function IncidentCard({
       </div>
 
       <p className="line-clamp-2 text-sm text-mist-400">{incident.shortDescription}</p>
+
+      {incident.peopleImpacted !== null ? (
+        <ImpactFigure
+          peopleImpacted={incident.peopleImpacted}
+          basis={incident.peopleImpactedBasis}
+        />
+      ) : null}
+
+      <CompromisedData dataTypes={incident.dataTypes} max={3} />
 
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
         <IncidentStatus status={incident.verificationStatus} />
