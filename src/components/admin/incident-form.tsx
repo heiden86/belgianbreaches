@@ -6,6 +6,7 @@ import { useFormStatus } from 'react-dom';
 import { IDLE, type ActionState } from '@/app/admin/action-state';
 import { saveIncident } from '@/app/admin/actions';
 import { Button } from '@/components/ui/primitives';
+import { CLAIM_SIGNALS, confidenceFor } from '@/config/claim-signals';
 import {
   DATA_TYPES,
   DATA_TYPE_CATEGORY_LABELS,
@@ -56,6 +57,7 @@ export function IncidentForm({
   const [state, formAction] = useActionState<ActionState, FormData>(saveIncident, IDLE);
 
   const selected = new Set(incident?.dataTypes.map((type) => type.slug) ?? []);
+  const recordedSignals = new Set(incident?.claimSignals ?? []);
   const grouped = new Map<DataTypeCategory, DataTypeDefinition[]>();
   for (const type of DATA_TYPES) {
     const bucket = grouped.get(type.category) ?? [];
@@ -299,6 +301,60 @@ export function IncidentForm({
             </div>
           ))}
         </div>
+      </fieldset>
+
+      <fieldset>
+        <legend className="label-xs mb-2">Claim signals</legend>
+        <p className="mb-3 text-xs text-mist-500">
+          Tick only what you observed yourself. The confidence level is computed from these
+          weights — it is not a field, and leaving every box unticked records the claim as{' '}
+          <span className="text-mist-300">not assessed</span>, which is the honest state for a
+          listing nobody has reviewed.
+        </p>
+        <div className="space-y-3 rounded border border-white/10 bg-ink-850 p-3">
+          {(['SUPPORTS', 'UNDERMINES'] as const).map((direction) => (
+            <div key={direction}>
+              <p className="label-xs mb-1.5">
+                {direction === 'SUPPORTS' ? 'Supports the claim' : 'Undermines it'}
+              </p>
+              <div className="space-y-1.5">
+                {CLAIM_SIGNALS.filter((signal) => signal.direction === direction).map((signal) => (
+                  <label
+                    key={signal.slug}
+                    className="flex items-start gap-2 text-[13px] text-mist-300"
+                    title={signal.criterionEn}
+                  >
+                    <input
+                      type="checkbox"
+                      name="claimSignal"
+                      value={signal.slug}
+                      defaultChecked={recordedSignals.has(signal.slug)}
+                      className="mt-[3px] size-3.5 shrink-0 accent-[#f5c518]"
+                    />
+                    <span>{signal.labelEn}</span>
+                    <span
+                      className={
+                        direction === 'SUPPORTS'
+                          ? 'numeric ml-auto shrink-0 text-xs text-success-500'
+                          : 'numeric ml-auto shrink-0 text-xs text-critical-500'
+                      }
+                    >
+                      {direction === 'SUPPORTS' ? '+' : '−'}
+                      {signal.weight}
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-mist-500">
+          Currently recorded:{' '}
+          <span className="text-mist-300">
+            {confidenceFor(incident?.claimSignals ?? []) ?? 'not assessed'}
+          </span>
+          . Saving recomputes it.
+        </p>
       </fieldset>
 
       <Field label="Tags" hint="Comma separated, 12 maximum.">

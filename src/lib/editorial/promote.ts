@@ -127,6 +127,10 @@ export async function promoteRawItem(input: PromoteInput): Promise<Incident> {
         ? null
         : (input.peopleImpactedBasis ??
           (item.source?.trustLevel === 'CRIMINAL_CLAIM' ? 'CLAIMED' : 'ESTIMATED')),
+    // Promotion never rates a claim. The signal grid records what an editor
+    // observed, and at this point nobody has observed anything yet.
+    claimConfidence: null,
+    claimSignals: [],
     isFixture: false,
   });
 

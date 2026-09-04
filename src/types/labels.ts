@@ -1,4 +1,10 @@
-import type { ImpactBasis, IncidentType, Severity, VerificationStatus } from './enums';
+import type {
+  ClaimConfidence,
+  ImpactBasis,
+  IncidentType,
+  Severity,
+  VerificationStatus,
+} from './enums';
 
 /**
  * Human labels. Kept in one place so a future i18n layer (spec §46) only has to
@@ -66,4 +72,26 @@ export const IMPACT_BASIS_LABELS_FR: Record<ImpactBasis, string> = {
   CLAIMED: "Revendiqué par l'attaquant",
   CONFIRMED: "Confirmé par l'organisation",
   ESTIMATED: 'Estimé par la rédaction',
+};
+
+export const CLAIM_CONFIDENCE_LABELS: Record<ClaimConfidence, string> = {
+  LOW: 'Low confidence',
+  MEDIUM: 'Medium confidence',
+  HIGH: 'High confidence',
+};
+
+export const CLAIM_CONFIDENCE_LABELS_FR: Record<ClaimConfidence, string> = {
+  LOW: 'Confiance faible',
+  MEDIUM: 'Confiance moyenne',
+  HIGH: 'Confiance élevée',
+};
+
+/**
+ * Each description names what the level does *not* mean, because that is where
+ * this kind of rating is usually misread.
+ */
+export const CLAIM_CONFIDENCE_DESCRIPTIONS: Record<ClaimConfidence, string> = {
+  LOW: 'The recorded signals mostly undermine this claim. It is kept on record because silence would be its own distortion, not because it is believed.',
+  MEDIUM: 'Some signals support the claim and nothing serious contradicts it. It has not been confirmed by the organisation or an authority.',
+  HIGH: 'The recorded signals consistently support the claim. High confidence is still not confirmation: only an official source moves a record to Confirmed.',
 };

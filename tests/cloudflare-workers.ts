@@ -25,6 +25,21 @@ const bindings = await miniflare.getBindings<{ DB: D1Like }>();
 export const env = { DB: bindings.DB };
 
 /**
+ * Releases the workerd child process miniflare keeps alive.
+ *
+ * The harness otherwise leaves it running until the vitest worker is killed.
+ * Every test file that imports this module should call it from `afterAll`.
+ *
+ * Note this does *not* cure the intermittent "Worker exited unexpectedly" that
+ * this suite shows on Windows — that was measured at 5 runs in 10 before any of
+ * this was added, and it kills the worker mid-file rather than at teardown. See
+ * README §16.
+ */
+export async function disposeTestDatabase(): Promise<void> {
+  await miniflare.dispose();
+}
+
+/**
  * Applies the schema from every migration, and only the schema.
  *
  * Statements are filtered by their leading keyword rather than the file being

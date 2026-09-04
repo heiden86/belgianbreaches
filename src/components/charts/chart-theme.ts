@@ -1,4 +1,4 @@
-import type { IncidentType, Severity, VerificationStatus } from '@/types';
+import type { ClaimConfidence, IncidentType, Severity, VerificationStatus } from '@/types';
 
 /** Shared chart palette so every visualisation reads as one system. */
 
@@ -42,6 +42,18 @@ export const VERIFICATION_COLORS: Record<VerificationStatus, string> = {
   REPORTED: CHART_COLORS.info,
   DISPUTED: CHART_COLORS.intel,
   RESOLVED: CHART_COLORS.neutral,
+};
+
+/**
+ * Confidence is graded in blues rather than the red-to-green of severity: it
+ * measures how well a claim stands up, not how bad the incident is, and the
+ * two must not read as the same scale. "Not assessed" is the flattest of all.
+ */
+export const CONFIDENCE_COLORS: Record<ClaimConfidence | 'UNASSESSED', string> = {
+  HIGH: CHART_COLORS.info,
+  MEDIUM: '#7f9cf5',
+  LOW: CHART_COLORS.neutral,
+  UNASSESSED: '#4a505a',
 };
 
 export const SEVERITY_COLORS: Record<Severity, string> = {

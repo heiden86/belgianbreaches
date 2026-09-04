@@ -39,6 +39,17 @@ export type VerificationStatus = (typeof VERIFICATION_STATUSES)[number];
 export const IMPACT_BASES = ['CLAIMED', 'CONFIRMED', 'ESTIMATED'] as const;
 export type ImpactBasis = (typeof IMPACT_BASES)[number];
 
+/**
+ * How well a claim holds up under the documented signal grid in
+ * src/config/claim-signals.ts. Derived from the signals an editor recorded,
+ * never typed in directly, and absent (null) while nobody has assessed it.
+ *
+ * This is a separate axis from VERIFICATION_STATUSES: a HIGH-confidence claim
+ * is still a claim until an official source confirms it.
+ */
+export const CLAIM_CONFIDENCES = ['LOW', 'MEDIUM', 'HIGH'] as const;
+export type ClaimConfidence = (typeof CLAIM_CONFIDENCES)[number];
+
 export const SEVERITIES = ['INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'UNKNOWN'] as const;
 export type Severity = (typeof SEVERITIES)[number];
 

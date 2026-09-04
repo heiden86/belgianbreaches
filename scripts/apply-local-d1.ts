@@ -65,9 +65,11 @@ async function main(): Promise<void> {
           count += 1;
         } catch (error) {
           const message = error instanceof Error ? error.message : String(error);
-          // Re-running the schema migration on an existing database is expected
-          // to hit "already exists"; anything else is a genuine failure.
-          if (/already exists/i.test(message)) continue;
+          // Re-running a schema migration on an existing database is expected
+          // to report the object already being there: "already exists" from
+          // CREATE, "duplicate column name" from ALTER TABLE ADD. Anything else
+          // is a genuine failure.
+          if (/already exists|duplicate column name/i.test(message)) continue;
           throw new Error(`${file}: ${message}\n  statement: ${trimmed.slice(0, 160)}`);
         }
       }

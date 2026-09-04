@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { formatImpact } from '@/components/incidents/impact';
 import {
   CHART_COLORS,
+  CONFIDENCE_COLORS,
   INCIDENT_TYPE_COLORS,
   SEVERITY_COLORS,
   VERIFICATION_COLORS,
@@ -20,10 +21,12 @@ import { getStats } from '@/lib/db/queries/stats';
 import { cn } from '@/lib/utils/cn';
 import { monthLabel } from '@/lib/utils/dates';
 import {
+  CLAIM_CONFIDENCE_LABELS,
   INCIDENT_TYPE_LABELS,
   SEVERITY_LABELS,
   IMPACT_BASIS_LABELS,
   VERIFICATION_STATUS_LABELS,
+  type ClaimConfidence,
   type IncidentType,
   type Severity,
   type VerificationStatus,
@@ -133,6 +136,83 @@ export default async function StatisticsPage({
         <Metric label="Organisations" value={stats.organisationCount} />
         <Metric label="Threat actors" value={stats.actorCount} />
       </div>
+
+      <Card className="mb-4 p-5">
+        <SectionHeading
+          eyebrow="Trend"
+          title="Annual variation"
+          action={<span className="text-xs text-mist-500">All published records</span>}
+        />
+        {stats.byYear.length === 0 ? (
+          <p className="py-6 text-sm text-mist-500">No published incident yet.</p>
+        ) : (
+          <>
+            <ol className="flex flex-wrap gap-3">
+              {stats.byYear.map((year, index) => {
+                const previous = index === 0 ? null : stats.byYear[index - 1];
+                const delta =
+                  previous && previous.value > 0
+                    ? Math.round(((year.value - previous.value) / previous.value) * 100)
+                    : null;
+                return (
+                  <li
+                    key={year.key}
+                    className="min-w-[104px] flex-1 rounded border border-white/[0.08] p-3"
+                  >
+                    <p className="label-xs">{year.label}</p>
+                    <p className="numeric mt-1.5 text-2xl font-semibold text-mist-100">
+                      {year.value}
+                    </p>
+                    <p
+                      className={cn(
+                        'numeric mt-1 text-xs',
+                        delta === null
+                          ? 'text-mist-600'
+                          : delta > 0
+                            ? 'text-critical-500'
+                            : delta < 0
+                              ? 'text-success-500'
+                              : 'text-mist-500',
+                      )}
+                    >
+                      {delta === null
+                        ? 'first year on record'
+                        : `${delta > 0 ? '+' : ''}${delta}% vs ${previous?.label}`}
+                    </p>
+                  </li>
+                );
+              })}
+            </ol>
+
+            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-white/[0.06] pt-3 sm:grid-cols-3">
+              <div>
+                <dt className="label-xs">Busiest month ({periodLabel})</dt>
+                <dd className="numeric text-sm text-mist-200">
+                  {stats.peakMonth
+                    ? `${monthLabel(stats.peakMonth.key)} — ${stats.peakMonth.value}`
+                    : '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="label-xs">Average per month</dt>
+                <dd className="numeric text-sm text-mist-200">{stats.monthlyAverage}</dd>
+              </div>
+              <div>
+                <dt className="label-xs">{stats.currentYear} vs {stats.currentYear - 1}</dt>
+                <dd className="numeric text-sm text-mist-200">
+                  {stats.countThisYear} / {stats.countPreviousYear}
+                </dd>
+              </div>
+            </dl>
+
+            <p className="mt-3 text-xs leading-relaxed text-mist-500">
+              A year-on-year rise measures what this platform recorded, not what happened in the
+              country. Adding a source, or an attacker group starting to publish victim names,
+              moves this curve without a single extra attack taking place.
+            </p>
+          </>
+        )}
+      </Card>
 
       <Card className="mb-4 p-5">
         <SectionHeading
@@ -299,6 +379,26 @@ export default async function StatisticsPage({
             }))}
             hrefFor={(datum) => `/incidents?status=${datum.key.toLowerCase()}`}
           />
+        </Card>
+
+        <Card className="p-5">
+          <SectionHeading eyebrow="Editorial" title="Claim confidence" />
+          <RankingBars
+            data={stats.byConfidence.map((bucket) => ({
+              key: bucket.key,
+              label:
+                CLAIM_CONFIDENCE_LABELS[bucket.key as ClaimConfidence] ?? 'Not assessed',
+              value: bucket.value,
+              color:
+                CONFIDENCE_COLORS[bucket.key as ClaimConfidence | 'UNASSESSED'] ??
+                CONFIDENCE_COLORS.UNASSESSED,
+            }))}
+          />
+          <p className="mt-4 text-xs leading-relaxed text-mist-500">
+            How the claims on record score against the published signal grid. &ldquo;Not
+            assessed&rdquo; means no editor has worked through the grid yet — it is not a low
+            rating. See the <Link href="/methodology#claim-confidence">methodology</Link>.
+          </p>
         </Card>
 
         <Card className="p-5">

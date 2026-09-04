@@ -28,7 +28,15 @@ export interface StatsBundle {
   bySector: CountBucket[];
   byProvince: CountBucket[];
   byActor: CountBucket[];
+  /** Confidence mix over the period; the null bucket is kept as "not assessed". */
+  byConfidence: CountBucket[];
   monthly: CountBucket[];
+  /** Every published year, oldest first — the annual variation series. */
+  byYear: CountBucket[];
+  /** Busiest month of the period. Null when the period holds no incident. */
+  peakMonth: CountBucket | null;
+  /** Mean incidents per month over the months the period actually covers. */
+  monthlyAverage: number;
   organisationCount: number;
   actorCount: number;
 }
@@ -72,6 +80,7 @@ export async function getStats(
     sectorRows,
     provinceRows,
     actorRows,
+    confidenceRows,
     monthlyRows,
     yearRows,
     orgCountRow,
@@ -118,6 +127,12 @@ export async function getStats(
       .orderBy(desc(sql`count(*)`))
       .limit(10),
     db
+      .select({ key: incidents.claimConfidence, value: sql<number>`count(*)` })
+      .from(incidents)
+      .where(where)
+      .groupBy(incidents.claimConfidence)
+      .orderBy(desc(sql`count(*)`)),
+    db
       .select({
         key: monthBucket(),
         value: sql<number>`count(*)`,
@@ -145,6 +160,11 @@ export async function getStats(
   ]);
 
   const yearMap = new Map(yearRows.map((r) => [r.key, r.value]));
+  const monthly = fillMonths(monthlyRows, from, to ?? now);
+  const peakMonth = monthly.reduce<CountBucket | null>(
+    (best, bucket) => (best === null || bucket.value > best.value ? bucket : best),
+    null,
+  );
 
   return {
     totalPublished: totalRow[0]?.value ?? 0,
@@ -161,7 +181,25 @@ export async function getStats(
       .filter((r) => r.key)
       .map((r) => ({ key: r.key as string, label: r.key as string, value: r.value })),
     byActor: actorRows.map((r) => ({ key: r.slug, label: r.key, value: r.value })),
-    monthly: fillMonths(monthlyRows, from, to ?? now),
+    // A record nobody has rated is reported as such rather than folded into
+    // LOW: "we have not looked" and "we looked and doubt it" are not the same.
+    byConfidence: confidenceRows.map((r) => ({
+      key: r.key ?? 'UNASSESSED',
+      label: r.key ?? 'Not assessed',
+      value: r.value,
+    })),
+    monthly,
+    byYear: yearRows
+      .slice()
+      .sort((a, b) => a.key.localeCompare(b.key))
+      .map((r) => ({ key: r.key, label: r.key, value: r.value })),
+    peakMonth: peakMonth && peakMonth.value > 0 ? peakMonth : null,
+    monthlyAverage:
+      monthly.length === 0
+        ? 0
+        : Math.round(
+            (monthly.reduce((total, bucket) => total + bucket.value, 0) / monthly.length) * 10,
+          ) / 10,
     organisationCount: orgCountRow[0]?.value ?? 0,
     actorCount: actorCountRow[0]?.value ?? 0,
   };

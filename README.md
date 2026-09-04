@@ -32,6 +32,31 @@ The editorial backbone is the distinction the whole platform rests on:
 A ransomware-group claim is **never** promoted to `CONFIRMED` automatically. Items from a leak-site
 aggregator are stamped `CLAIMED` by the connector and can only be changed by a human editor.
 
+### Claim confidence — a second, independent axis
+
+Verification status says what kind of statement a record rests on. It does not say how well a claim
+holds up, and most claims stay at `CLAIMED` indefinitely because organisations are not obliged to
+comment. `claimConfidence` (`LOW` / `MEDIUM` / `HIGH`) rates that, and three rules keep it honest:
+
+- **It is derived, never typed in.** An editor ticks the facts they observed from the published grid
+  in `src/config/claim-signals.ts`; each carries a fixed weight; `confidenceFor()` computes the level
+  and is the only path to it, in the admin form and in the seed alike.
+- **The grid is public.** Every incident page prints the signals that produced its rating and the net
+  score, so the reader — and the organisation named — can check it. Aggregators that print
+  "credible" without saying why are asking for trust this platform does not ask for.
+- **No signals means *not assessed*, not `LOW`.** Leak-site listings are ingested automatically and
+  most have never been read by a person. Rating those `LOW` would be a verdict nobody reached, so the
+  column stays `NULL` and the statistics report the bucket as such.
+
+A `HIGH` confidence claim is still a claim. Only an official source moves a record to `CONFIRMED`.
+
+### Human impact and compromised data
+
+`peopleImpacted` never travels without `peopleImpactedBasis` (`CLAIMED` / `CONFIRMED` / `ESTIMATED`),
+and the statistics **refuse to sum across bases** — adding an attacker's own victim count to a
+confirmed figure produces a headline nobody can defend. Exposed data is described through the curated
+44-entry vocabulary in `src/config/data-types.ts`, which names a *kind* of data and never a value.
+
 ---
 
 ## 2. Quick start
@@ -114,10 +139,14 @@ logical `DB` binding declared in `.openai/hosting.json`. Queries stay behind the
 
 ```bash
 npm run db:generate   # generate a D1/SQLite schema migration from src/lib/db/schema.ts
-npm run db:seed       # regenerate drizzle/0001_seed.sql (idempotent inserts)
+npm run db:seed       # regenerate the seed migrations (idempotent inserts)
+npm run db:local      # apply every checked-in migration to the local miniflare D1
 ```
 
-Sites applies the checked-in migrations to the production D1 database during deployment.
+Sites applies the checked-in migrations to the production D1 database during deployment, in the
+order of `drizzle/meta/_journal.json`. Seed data that depends on a schema change therefore has to
+sort *after* it: `0003` (columns and tables) is followed by `0004` (data vocabulary, impact figures),
+and `0005` (claim columns) by `0006` (claim signals).
 
 ---
 
@@ -337,7 +366,8 @@ used as reference data; the claims attached to them in the fixtures are fictiona
 ## 14. Tests
 
 - **Unit** — RSS/Atom normalisation, HTML sanitisation, URL canonicalisation and the SSRF guard,
-  hashing, the Belgium scoring rules, all five deduplication levels, OpenGraph extraction.
+  hashing, the Belgium scoring rules, all five deduplication levels, OpenGraph extraction, and the
+  claim-confidence grid (thresholds, unknown slugs, the not-assessed case).
 - **Integration** — a real isolated D1-compatible SQLite database: raw item → scoring → dedupe → inbox → promotion →
   publication → statistics → merging a second outlet into an existing incident.
 - **Smoke** — boots the production build and asserts status and content on the homepage, the
@@ -347,6 +377,13 @@ used as reference data; the claims attached to them in the fixtures are fictiona
 ```bash
 npm test && npm run build && npm run test:smoke
 ```
+
+> **Known flake.** On Windows the integration test's vitest worker exits mid-file roughly one run in
+> three, reported as `Worker exited unexpectedly` with no assertion failing. It was measured at 5/10
+> before any of the recent work, so it is not a regression, and it always dies at the same point —
+> after the statistics test, entering the merge test. Neither disposing miniflare, serialising the
+> files nor the `threads` pool removed it (the last one traded the crash for a hung process). Re-run
+> the suite; a run that reports `79 passed (79)` is a real pass.
 
 ---
 

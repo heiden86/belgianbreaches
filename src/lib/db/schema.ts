@@ -10,6 +10,7 @@ import {
 } from 'drizzle-orm/sqlite-core';
 
 import {
+  CLAIM_CONFIDENCES,
   IMPACT_BASES,
   INCIDENT_STATUSES,
   INCIDENT_TYPES,
@@ -213,6 +214,13 @@ export const incidents = sqliteTable(
     peopleImpacted: integer('people_impacted'),
     /** Where that figure comes from — never conflate a claim with a count. */
     peopleImpactedBasis: text('people_impacted_basis', { enum: IMPACT_BASES }),
+    /**
+     * Derived from `claimSignals` by confidenceFor(); materialised so the
+     * statistics can group on it in SQL. Never set by hand.
+     */
+    claimConfidence: text('claim_confidence', { enum: CLAIM_CONFIDENCES }),
+    /** Signal slugs from src/config/claim-signals.ts — the published reasons. */
+    claimSignals: text('claim_signals', { mode: 'json' }).$type<string[]>().notNull().default([]),
     isFixture: integer('is_fixture', { mode: 'boolean' }).notNull().default(false),
     createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
     updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
@@ -224,6 +232,7 @@ export const incidents = sqliteTable(
     publishedIdx: index('incidents_published_idx').on(table.publishedAt),
     provinceIdx: index('incidents_province_idx').on(table.province),
     impactIdx: index('incidents_people_impacted_idx').on(table.peopleImpacted),
+    confidenceIdx: index('incidents_claim_confidence_idx').on(table.claimConfidence),
   }),
 );
 

@@ -14,6 +14,7 @@ import {
   updateOrganization,
   updateThreatActor,
 } from '@/lib/db/queries/entities';
+import { CLAIM_SIGNAL_BY_SLUG, confidenceFor } from '@/config/claim-signals';
 import { setIncidentDataTypes } from '@/lib/db/queries/data-types';
 import {
   addIncidentSource,
@@ -277,6 +278,15 @@ export async function saveIncident(
     .filter(Boolean)
     .slice(0, 12);
 
+  // Repeated checkboxes again: read them off the FormData, keep only slugs that
+  // exist in the published grid, and *derive* the level. The confidence column
+  // is never taken from the form — that is what makes the rating checkable.
+  const claimSignals = formData
+    .getAll('claimSignal')
+    .filter((value): value is string => typeof value === 'string')
+    .filter((slug) => CLAIM_SIGNAL_BY_SLUG.has(slug));
+  const claimConfidence = confidenceFor(claimSignals);
+
   let incidentId: string;
 
   try {
@@ -289,6 +299,8 @@ export async function saveIncident(
         heroImageUrl,
         featured,
         dataClaimed,
+        claimSignals,
+        claimConfidence,
         publishedAt:
           data.status === 'PUBLISHED' ? (before.publishedAt ?? new Date()) : before.publishedAt,
       });
@@ -299,8 +311,16 @@ export async function saveIncident(
         action: 'update_incident',
         entityType: 'incident',
         entityId: id,
-        before: { status: before.status, verificationStatus: before.verificationStatus },
-        after: { status: data.status, verificationStatus: data.verificationStatus },
+        before: {
+          status: before.status,
+          verificationStatus: before.verificationStatus,
+          claimConfidence: before.claimConfidence,
+        },
+        after: {
+          status: data.status,
+          verificationStatus: data.verificationStatus,
+          claimConfidence,
+        },
       });
     } else {
       const slug = uniqueSlug(data.title, await listAllIncidentSlugs());
@@ -310,6 +330,8 @@ export async function saveIncident(
         country: 'BE',
         featured,
         dataClaimed,
+        claimSignals,
+        claimConfidence,
         heroImageUrl,
         publishedAt: data.status === 'PUBLISHED' ? new Date() : null,
         isFixture: false,

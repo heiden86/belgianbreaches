@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { MapPin, Link2 } from 'lucide-react';
 
 import { OrganizationLogo } from '@/components/ui/media';
+import { ClaimConfidenceBadge } from '@/components/incidents/claim-confidence';
 import { CompromisedData, ImpactFigure } from '@/components/incidents/impact';
 import {
   IncidentStatus,
@@ -81,6 +82,7 @@ export function IncidentCard({
 
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
         <IncidentStatus status={incident.verificationStatus} />
+        <ClaimConfidenceBadge confidence={incident.claimConfidence} />
         {incident.threatActor ? (
           <ThreatActorBadge name={`Claimed by ${incident.threatActor.name}`} />
         ) : null}

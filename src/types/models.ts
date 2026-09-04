@@ -1,4 +1,5 @@
 import type {
+  ClaimConfidence,
   ImpactBasis,
   IncidentStatus,
   IncidentType,
@@ -146,6 +147,10 @@ export interface Incident extends Timestamped {
   servicesImpacted: string | null;
   peopleImpacted: number | null;
   peopleImpactedBasis: ImpactBasis | null;
+  /** Derived from claimSignals; null while nobody has assessed the claim. */
+  claimConfidence: ClaimConfidence | null;
+  /** Signal slugs from src/config/claim-signals.ts. */
+  claimSignals: string[];
   /** Flags fixture records so demo data is never mistaken for real reporting. */
   isFixture: boolean;
 }

@@ -71,7 +71,10 @@ beforeAll(async () => {
   sourceId = source.id;
 }, 60_000);
 
-afterAll(() => {
+afterAll(async () => {
+  // Release workerd before the fork exits — see disposeTestDatabase().
+  const { disposeTestDatabase } = await import('./cloudflare-workers');
+  await disposeTestDatabase();
   rmSync(dataDir, { recursive: true, force: true });
 });
 

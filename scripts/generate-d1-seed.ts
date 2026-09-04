@@ -7,6 +7,7 @@ import {
   RAW_ITEM_FIXTURES,
   THREAT_ACTOR_FIXTURES,
 } from '../data/fixtures';
+import { confidenceFor } from '../src/config/claim-signals';
 import { DATA_TYPES } from '../src/config/data-types';
 import { DEFAULT_SOURCES } from '../src/config/sources';
 import { detectDuplicate, toCandidate } from '../src/lib/feeds/dedupe';
@@ -20,15 +21,20 @@ import type { RawFeedItem } from '../src/types';
 const output = join(process.cwd(), 'drizzle', '0001_seed.sql');
 
 /**
- * The compromised-data vocabulary and the impact figures land in a *later*
- * migration than the main seed: the tables and columns they need are created by
- * 0003, which runs after 0001. Migrations apply in filename order, so this file
- * has to sort after the schema change that introduces them.
+ * Seed data that depends on a schema change has to sort *after* it, because
+ * migrations apply in filename order. drizzle-kit numbers each schema change
+ * on its own, so every such change gets its own trailing seed file rather than
+ * one growing file that would sort before the next migration:
+ *
+ *   0003 (columns + tables) -> 0004 (vocabulary, impact figures)
+ *   0005 (claim columns)    -> 0006 (claim signals)
  */
 const dataTypeOutput = join(process.cwd(), 'drizzle', '0004_data_types_seed.sql');
+const claimSignalOutput = join(process.cwd(), 'drizzle', '0006_claim_signals_seed.sql');
 
 const statements: string[] = [];
 const dataTypeStatements: string[] = [];
+const claimSignalStatements: string[] = [];
 const now = Math.floor(Date.now() / 1000);
 
 function value(input: unknown): string {
@@ -288,6 +294,16 @@ for (const dataType of DATA_TYPES) {
 for (const fixture of INCIDENT_FIXTURES) {
   const incidentId = stableId('inc', fixture.slug);
 
+  // The level is computed here from the same function the admin form uses, so
+  // seeded records can never disagree with the published grid.
+  if (fixture.claimSignals.length > 0) {
+    claimSignalStatements.push(
+      `UPDATE \`incidents\` SET \`claim_signals\` = ${value(JSON.stringify(fixture.claimSignals))}, ` +
+        `\`claim_confidence\` = ${value(confidenceFor(fixture.claimSignals))} ` +
+        `WHERE \`id\` = ${value(incidentId)};`,
+    );
+  }
+
   if (fixture.peopleImpacted !== null) {
     dataTypeStatements.push(
       `UPDATE \`incidents\` SET \`people_impacted\` = ${value(fixture.peopleImpacted)}, ` +
@@ -315,4 +331,13 @@ await writeFile(
 );
 console.log(
   `[seed] generated ${dataTypeStatements.length} data-type statements in ${dataTypeOutput}`,
+);
+
+await writeFile(
+  claimSignalOutput,
+  `${claimSignalStatements.join('\n--> statement-breakpoint\n')}\n`,
+  'utf8',
+);
+console.log(
+  `[seed] generated ${claimSignalStatements.length} claim-signal statements in ${claimSignalOutput}`,
 );

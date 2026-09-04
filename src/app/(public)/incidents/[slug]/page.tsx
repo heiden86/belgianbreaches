@@ -12,6 +12,10 @@ import {
 } from '@/components/incidents/status-badges';
 import { IncidentCard } from '@/components/incidents/incident-card';
 import {
+  ClaimConfidenceBadge,
+  ClaimConfidenceBreakdown,
+} from '@/components/incidents/claim-confidence';
+import {
   CompromisedData,
   ImpactBasisNote,
   ImpactFigure,
@@ -72,6 +76,12 @@ export default async function IncidentPage({ params }: { params: Promise<{ slug:
   const actor = incident.threatActor;
   const image = resolveIncidentImage(incident);
   const isClaim = incident.verificationStatus === 'CLAIMED';
+  // The confidence grid only says something useful while a record still rests
+  // on a claim. Once an official source has confirmed or closed it, rating the
+  // claim would be arguing with a settled question.
+  const showsConfidence = ['CLAIMED', 'REPORTED', 'DISPUTED'].includes(
+    incident.verificationStatus,
+  );
 
   const related = await listIncidents(
     {
@@ -116,6 +126,9 @@ export default async function IncidentPage({ params }: { params: Promise<{ slug:
                 <IncidentTypeBadge type={incident.incidentType} />
                 <IncidentStatus status={incident.verificationStatus} size="md" />
                 <SeverityBadge severity={incident.severity} />
+                {showsConfidence ? (
+                  <ClaimConfidenceBadge confidence={incident.claimConfidence} />
+                ) : null}
                 {incident.isFixture ? <Badge tone="intel">Demo data</Badge> : null}
               </div>
 
@@ -352,6 +365,15 @@ export default async function IncidentPage({ params }: { params: Promise<{ slug:
               <div className="mt-2">
                 <ImpactBasisNote basis={incident.peopleImpactedBasis} />
               </div>
+            </Card>
+          ) : null}
+
+          {showsConfidence ? (
+            <Card className="p-4">
+              <ClaimConfidenceBreakdown
+                confidence={incident.claimConfidence}
+                signals={incident.claimSignals}
+              />
             </Card>
           ) : null}
 
