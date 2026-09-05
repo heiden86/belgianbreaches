@@ -6,6 +6,7 @@ import { Search } from 'lucide-react';
 
 import type { SearchResult } from '@/lib/db/queries/search';
 import { cn } from '@/lib/utils/cn';
+import { getDictionary, localePath, type Locale } from '@/i18n';
 
 /**
  * ⌘K / Ctrl-K command palette (spec §29).
@@ -13,8 +14,9 @@ import { cn } from '@/lib/utils/cn';
  * The only stateful client component on the public site: it fetches results
  * from /api/search on a debounce and keeps everything else server-rendered.
  */
-export function SearchCommand() {
+export function SearchCommand({ locale }: { locale: Locale }) {
   const router = useRouter();
+  const t = getDictionary(locale);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -66,9 +68,11 @@ export function SearchCommand() {
     };
   }, [query]);
 
+  // The search API returns application paths without a language prefix, so
+  // the palette adds the one the reader is currently in.
   const go = (href: string) => {
     setOpen(false);
-    router.push(href);
+    router.push(localePath(locale, href));
   };
 
   return (
@@ -77,10 +81,10 @@ export function SearchCommand() {
         type="button"
         onClick={() => setOpen(true)}
         className="flex items-center gap-2 rounded border border-white/10 bg-white/[0.03] px-2.5 py-1.5 text-xs text-mist-500 transition-colors hover:border-white/20 hover:text-mist-300"
-        aria-label="Open search"
+        aria-label={t.search.open}
       >
         <Search className="size-3.5" aria-hidden />
-        <span className="hidden sm:inline">Search</span>
+        <span className="hidden sm:inline">{t.search.buttonLabel}</span>
         <kbd className="hidden rounded border border-white/10 px-1 font-mono text-[10px] sm:inline">
           ⌘K
         </kbd>
@@ -91,7 +95,7 @@ export function SearchCommand() {
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/70 p-4 pt-[12vh] backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
-          aria-label="Search BelgianBreaches"
+          aria-label={t.search.dialogLabel}
           onClick={(event) => {
             if (event.target === event.currentTarget) setOpen(false);
           }}
@@ -117,9 +121,9 @@ export function SearchCommand() {
                     if (target) go(target.href);
                   }
                 }}
-                placeholder="Search incidents, organisations, groups, cities…"
+                placeholder={t.search.placeholder}
                 className="w-full bg-transparent py-4 text-sm text-mist-100 outline-none placeholder:text-mist-500"
-                aria-label="Search query"
+                aria-label={t.search.queryLabel}
               />
             </div>
 
@@ -153,10 +157,10 @@ export function SearchCommand() {
               {results.length === 0 ? (
                 <li className="px-4 py-6 text-center text-sm text-mist-500">
                   {loading
-                    ? 'Searching…'
+                    ? t.search.searching
                     : query.trim().length < 2
-                      ? 'Type at least two characters.'
-                      : 'No result.'}
+                      ? t.search.typeTwoChars
+                      : t.search.noResult}
                 </li>
               ) : null}
             </ul>

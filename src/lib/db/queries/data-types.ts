@@ -46,7 +46,10 @@ export async function setIncidentDataTypes(incidentId: string, slugs: string[]):
 
 export interface DataTypeExposure {
   slug: string;
-  label: string;
+  /** All three labels: the caller picks one with i18n/vocabulary#dataTypeLabel. */
+  labelEn: string;
+  labelFr: string;
+  labelNl: string;
   category: string;
   special: boolean;
   incidentCount: number;
@@ -74,7 +77,9 @@ export async function getDataTypeExposure(limit = 12): Promise<DataTypeExposure[
   const rows = await db
     .select({
       slug: dataTypes.slug,
-      label: dataTypes.labelEn,
+      labelEn: dataTypes.labelEn,
+      labelFr: dataTypes.labelFr,
+      labelNl: dataTypes.labelNl,
       category: dataTypes.category,
       special: dataTypes.special,
       incidentCount: sql<number>`count(distinct ${incidentDataTypes.incidentId})`,
@@ -83,7 +88,14 @@ export async function getDataTypeExposure(limit = 12): Promise<DataTypeExposure[
     .innerJoin(dataTypes, eq(dataTypes.id, incidentDataTypes.dataTypeId))
     .innerJoin(incidents, eq(incidents.id, incidentDataTypes.incidentId))
     .where(eq(incidents.status, 'PUBLISHED'))
-    .groupBy(dataTypes.slug, dataTypes.labelEn, dataTypes.category, dataTypes.special)
+    .groupBy(
+      dataTypes.slug,
+      dataTypes.labelEn,
+      dataTypes.labelFr,
+      dataTypes.labelNl,
+      dataTypes.category,
+      dataTypes.special,
+    )
     .orderBy(desc(sql`count(distinct ${incidentDataTypes.incidentId})`))
     .limit(limit);
 

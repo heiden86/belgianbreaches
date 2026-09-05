@@ -16,7 +16,9 @@ import { Card } from '@/components/ui/primitives';
 import { cn } from '@/lib/utils/cn';
 import { formatDateShort } from '@/lib/utils/dates';
 import type { MapPoint } from '@/lib/db/queries/stats';
-import { INCIDENT_TYPE_LABELS, INCIDENT_TYPES, type IncidentType, type Severity } from '@/types';
+import { INCIDENT_TYPES, type IncidentType, type Severity } from '@/types';
+import { DEFAULT_LOCALE, localePath, type Locale } from '@/i18n/config';
+import { INCIDENT_TYPE_LABELS_BY_LOCALE } from '@/i18n/vocabulary';
 
 /** BelgiumMap (spec §23): points, clustering, filters and a detail panel. */
 
@@ -44,7 +46,16 @@ interface Cluster {
   points: MapPoint[];
 }
 
-export function BelgiumMap({ points, sectors }: { points: MapPoint[]; sectors: string[] }) {
+export function BelgiumMap({
+  points,
+  sectors,
+  locale = DEFAULT_LOCALE,
+}: {
+  points: MapPoint[];
+  sectors: string[];
+  locale?: Locale;
+}) {
+  const typeLabels = INCIDENT_TYPE_LABELS_BY_LOCALE[locale];
   const [period, setPeriod] = useState<(typeof PERIODS)[number]['key']>('all');
   const [type, setType] = useState<IncidentType | 'ALL'>('ALL');
   const [sector, setSector] = useState<string>('ALL');
@@ -104,7 +115,7 @@ export function BelgiumMap({ points, sectors }: { points: MapPoint[]; sectors: s
               <option value="ALL">All types</option>
               {INCIDENT_TYPES.map((value) => (
                 <option key={value} value={value}>
-                  {INCIDENT_TYPE_LABELS[value]}
+                  {typeLabels[value]}
                 </option>
               ))}
             </select>
@@ -226,7 +237,7 @@ export function BelgiumMap({ points, sectors }: { points: MapPoint[]; sectors: s
                   style={{ background: INCIDENT_TYPE_COLORS[t] }}
                   aria-hidden
                 />
-                {INCIDENT_TYPE_LABELS[t]}
+                {typeLabels[t]}
               </li>
             ))}
           </ul>
@@ -253,16 +264,16 @@ export function BelgiumMap({ points, sectors }: { points: MapPoint[]; sectors: s
                 {selected.points.map((point) => (
                   <li key={point.id} className="border-t border-white/[0.06] pt-3 first:border-0 first:pt-0">
                     <Link
-                      href={`/incidents/${point.slug}`}
+                      href={localePath(locale, `/incidents/${point.slug}`)}
                       className="text-sm text-mist-100 hover:text-accent-500"
                     >
                       {point.organisationName ?? point.title}
                     </Link>
                     <p className="mt-1 text-xs text-mist-500">
-                      {INCIDENT_TYPE_LABELS[point.incidentType]} · {formatDateShort(point.date)}
+                      {typeLabels[point.incidentType]} · {formatDateShort(point.date, locale)}
                     </p>
                     <div className="mt-2">
-                      <IncidentStatus status={point.verificationStatus} showFrench={false} />
+                      <IncidentStatus status={point.verificationStatus} locale={locale} />
                     </div>
                   </li>
                 ))}

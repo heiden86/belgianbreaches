@@ -11,6 +11,7 @@ import {
 } from '@/components/incidents/status-badges';
 import { cn } from '@/lib/utils/cn';
 import { formatDateShort } from '@/lib/utils/dates';
+import { DEFAULT_LOCALE, getDictionary, localePath, type Locale } from '@/i18n';
 import type { IncidentWithRelations } from '@/types';
 
 /**
@@ -19,11 +20,14 @@ import type { IncidentWithRelations } from '@/types';
  */
 export function IncidentCard({
   incident,
+  locale = DEFAULT_LOCALE,
   className,
 }: {
   incident: IncidentWithRelations;
+  locale?: Locale;
   className?: string;
 }) {
+  const t = getDictionary(locale);
   const org = incident.organization;
   const date = incident.attackDate ?? incident.publishedAt ?? incident.discoveredDate;
   const location = [incident.city, org?.sector].filter(Boolean).join(' — ');
@@ -41,22 +45,25 @@ export function IncidentCard({
             className="numeric text-[11px] uppercase tracking-[0.12em] text-mist-500"
             dateTime={date ? new Date(date).toISOString() : undefined}
           >
-            {formatDateShort(date)}
+            {formatDateShort(date, locale)}
           </time>
           {incident.isFixture ? (
             <span className="rounded border border-intel-500/40 bg-intel-500/10 px-1.5 py-[2px] font-mono text-[9px] uppercase tracking-[0.12em] text-intel-500">
-              Demo
+              {t.incident.demoData}
             </span>
           ) : null}
         </div>
-        <IncidentTypeBadge type={incident.incidentType} className="shrink-0 text-right" />
+        <IncidentTypeBadge type={incident.incidentType} locale={locale} className="shrink-0 text-right" />
       </div>
 
       <div className="flex items-start gap-3">
         <OrganizationLogo name={org?.name ?? incident.title} logoUrl={org?.logoUrl} size={40} />
         <div className="min-w-0 flex-1">
           <h3 className="text-[15px] leading-snug font-medium text-mist-100">
-            <Link href={`/incidents/${incident.slug}`} className="after:absolute after:inset-0">
+            <Link
+              href={localePath(locale, `/incidents/${incident.slug}`)}
+              className="after:absolute after:inset-0"
+            >
               {org?.name ?? incident.title}
             </Link>
           </h3>
@@ -75,20 +82,22 @@ export function IncidentCard({
         <ImpactFigure
           peopleImpacted={incident.peopleImpacted}
           basis={incident.peopleImpactedBasis}
+          locale={locale}
         />
       ) : null}
 
-      <CompromisedData dataTypes={incident.dataTypes} max={3} />
+      <CompromisedData dataTypes={incident.dataTypes} locale={locale} max={3} />
 
       <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
-        <IncidentStatus status={incident.verificationStatus} />
-        <ClaimConfidenceBadge confidence={incident.claimConfidence} />
+        <IncidentStatus status={incident.verificationStatus} locale={locale} />
+        <ClaimConfidenceBadge confidence={incident.claimConfidence} locale={locale} />
         {incident.threatActor ? (
-          <ThreatActorBadge name={`Claimed by ${incident.threatActor.name}`} />
+          <ThreatActorBadge name={`${t.claims.claimedBy} ${incident.threatActor.name}`} />
         ) : null}
         <span className="ml-auto flex items-center gap-1.5 text-[11px] text-mist-500">
           <Link2 className="size-3" aria-hidden />
-          {incident.sources.length} {incident.sources.length === 1 ? 'source' : 'sources'}
+          {incident.sources.length}{' '}
+          {incident.sources.length === 1 ? t.common.source : t.common.sources}
         </span>
       </div>
     </article>

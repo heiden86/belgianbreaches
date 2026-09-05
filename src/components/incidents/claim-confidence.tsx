@@ -4,11 +4,9 @@ import Link from 'next/link';
 import { Badge, type BadgeTone } from '@/components/ui/badge';
 import { CLAIM_SIGNALS, knownSignals, scoreClaimSignals } from '@/config/claim-signals';
 import { cn } from '@/lib/utils/cn';
-import {
-  CLAIM_CONFIDENCE_DESCRIPTIONS,
-  CLAIM_CONFIDENCE_LABELS,
-  type ClaimConfidence,
-} from '@/types';
+import { DEFAULT_LOCALE, getDictionary, localePath, type Locale } from '@/i18n';
+import { CONFIDENCE_DESCRIPTIONS, CONFIDENCE_LABELS } from '@/i18n/vocabulary';
+import type { ClaimConfidence } from '@/types';
 
 /**
  * The confidence rating and, more importantly, the reasons behind it.
@@ -18,6 +16,24 @@ import {
  * is therefore the primary component, and the badge is only a pointer to it.
  */
 
+function signalLabel(
+  signal: { labelEn: string; labelFr: string; labelNl: string },
+  locale: Locale,
+): string {
+  if (locale === 'fr') return signal.labelFr;
+  if (locale === 'nl') return signal.labelNl;
+  return signal.labelEn;
+}
+
+function signalCriterion(
+  signal: { criterionEn: string; criterionFr: string; criterionNl: string },
+  locale: Locale,
+): string {
+  if (locale === 'fr') return signal.criterionFr;
+  if (locale === 'nl') return signal.criterionNl;
+  return signal.criterionEn;
+}
+
 const CONFIDENCE_TONES: Record<ClaimConfidence, BadgeTone> = {
   HIGH: 'info',
   MEDIUM: 'neutral',
@@ -26,9 +42,11 @@ const CONFIDENCE_TONES: Record<ClaimConfidence, BadgeTone> = {
 
 export function ClaimConfidenceBadge({
   confidence,
+  locale = DEFAULT_LOCALE,
   className,
 }: {
   confidence: ClaimConfidence | null;
+  locale?: Locale;
   className?: string;
 }) {
   if (!confidence) return null;
@@ -36,9 +54,9 @@ export function ClaimConfidenceBadge({
     <Badge
       tone={CONFIDENCE_TONES[confidence]}
       className={className}
-      title={CLAIM_CONFIDENCE_DESCRIPTIONS[confidence]}
+      title={CONFIDENCE_DESCRIPTIONS[locale][confidence]}
     >
-      {CLAIM_CONFIDENCE_LABELS[confidence]}
+      {CONFIDENCE_LABELS[locale][confidence]}
     </Badge>
   );
 }
@@ -50,23 +68,23 @@ export function ClaimConfidenceBadge({
 export function ClaimConfidenceBreakdown({
   confidence,
   signals,
+  locale = DEFAULT_LOCALE,
   className,
 }: {
   confidence: ClaimConfidence | null;
   signals: string[];
+  locale?: Locale;
   className?: string;
 }) {
   const recorded = knownSignals(signals);
+  const t = getDictionary(locale);
 
   if (recorded.length === 0) {
     return (
       <div className={className}>
-        <p className="label-xs mb-2">Claim confidence</p>
-        <p className="text-sm leading-relaxed text-mist-400">
-          Not assessed. No editor has yet worked through the signal grid for this claim — which is
-          a different statement from judging it weak.
-        </p>
-        <MethodologyLink />
+        <p className="label-xs mb-2">{t.confidence.heading}</p>
+        <p className="text-sm leading-relaxed text-mist-400">{t.confidence.notAssessedBody}</p>
+        <MethodologyLink locale={locale} />
       </div>
     );
   }
@@ -78,13 +96,13 @@ export function ClaimConfidenceBreakdown({
   return (
     <div className={className}>
       <div className="mb-3 flex items-center justify-between gap-3">
-        <p className="label-xs">Claim confidence</p>
-        <ClaimConfidenceBadge confidence={confidence} />
+        <p className="label-xs">{t.confidence.heading}</p>
+        <ClaimConfidenceBadge confidence={confidence} locale={locale} />
       </div>
 
       {confidence ? (
         <p className="mb-3 text-sm leading-relaxed text-mist-400">
-          {CLAIM_CONFIDENCE_DESCRIPTIONS[confidence]}
+          {CONFIDENCE_DESCRIPTIONS[locale][confidence]}
         </p>
       ) : null}
 
@@ -96,7 +114,7 @@ export function ClaimConfidenceBreakdown({
             ) : (
               <Minus className="mt-[3px] size-3 shrink-0 text-critical-500" aria-hidden />
             )}
-            <span className="text-mist-300">{signal.labelEn}</span>
+            <span className="text-mist-300">{signalLabel(signal, locale)}</span>
             <span
               className={cn(
                 'numeric ml-auto shrink-0 text-xs',
@@ -111,22 +129,21 @@ export function ClaimConfidenceBreakdown({
       </ul>
 
       <p className="mt-3 border-t border-white/[0.06] pt-2.5 text-xs text-mist-500">
-        Net score <span className="numeric text-mist-300">{score > 0 ? `+${score}` : score}</span>{' '}
-        over {recorded.length} recorded {recorded.length === 1 ? 'signal' : 'signals'}. The weights
-        are fixed and published, so this rating can be checked — and argued with.
+        {t.confidence.netScore(score > 0 ? `+${score}` : String(score), recorded.length)}{' '}
+        {t.confidence.weightsPublished}
       </p>
-      <MethodologyLink />
+      <MethodologyLink locale={locale} />
     </div>
   );
 }
 
-function MethodologyLink() {
+function MethodologyLink({ locale }: { locale: Locale }) {
   return (
     <Link
-      href="/methodology#claim-confidence"
+      href={localePath(locale, '/methodology#claim-confidence')}
       className="mt-3 inline-block text-xs text-accent-500 hover:underline"
     >
-      How this is scored →
+      {getDictionary(locale).confidence.howScored} →
     </Link>
   );
 }
@@ -139,13 +156,16 @@ function MethodologyLink() {
  * definition, and it keeps the block out of the list styling that /methodology
  * applies to its editorial prose.
  */
-export function ClaimSignalGrid() {
+export function ClaimSignalGrid({ locale = DEFAULT_LOCALE }: { locale?: Locale }) {
+  const t = getDictionary(locale);
   return (
     <div className="space-y-6">
       {(['SUPPORTS', 'UNDERMINES'] as const).map((direction) => (
         <div key={direction}>
           <p className="label-xs mb-3">
-            {direction === 'SUPPORTS' ? 'Signals that support a claim' : 'Signals that undermine it'}
+            {direction === 'SUPPORTS'
+              ? t.confidence.supportsHeading
+              : t.confidence.underminesHeading}
           </p>
           <dl className="space-y-3">
             {CLAIM_SIGNALS.filter((signal) => signal.direction === direction).map((signal) => (
@@ -160,12 +180,10 @@ export function ClaimSignalGrid() {
                     {direction === 'SUPPORTS' ? '+' : '−'}
                     {signal.weight}
                   </span>
-                  <span>
-                    {signal.labelEn} <span className="text-mist-500">/ {signal.labelFr}</span>
-                  </span>
+                  <span>{signalLabel(signal, locale)}</span>
                 </dt>
                 <dd className="mt-1 text-[13px] leading-relaxed text-mist-500">
-                  {signal.criterionEn}
+                  {signalCriterion(signal, locale)}
                 </dd>
               </div>
             ))}

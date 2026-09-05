@@ -15,20 +15,31 @@ import {
 } from 'recharts';
 
 import { CHART_COLORS, tooltipStyle, type ChartDatum } from '@/components/charts/chart-theme';
+import { DEFAULT_LOCALE, getDictionary, type Locale } from '@/i18n';
 
 /**
  * Chart primitives. Each one also renders a text alternative (a visually hidden
  * table or list) so the data is reachable without seeing the graphic (spec §41).
  */
 
-function DataTable({ caption, data }: { caption: string; data: ChartDatum[] }) {
+function DataTable({
+  caption,
+  columnLabel,
+  valueLabel,
+  data,
+}: {
+  caption: string;
+  columnLabel: string;
+  valueLabel: string;
+  data: ChartDatum[];
+}) {
   return (
     <table className="sr-only">
       <caption>{caption}</caption>
       <thead>
         <tr>
-          <th scope="col">Category</th>
-          <th scope="col">Count</th>
+          <th scope="col">{columnLabel}</th>
+          <th scope="col">{valueLabel}</th>
         </tr>
       </thead>
       <tbody>
@@ -46,12 +57,17 @@ function DataTable({ caption, data }: { caption: string; data: ChartDatum[] }) {
 export function MonthlyBarChart({
   data,
   height = 260,
-  caption = 'Incidents per month',
+  locale = DEFAULT_LOCALE,
+  caption,
 }: {
   data: ChartDatum[];
   height?: number;
+  locale?: Locale;
   caption?: string;
 }) {
+  const t = getDictionary(locale);
+  const columnLabel = t.charts.category;
+  const valueLabel = t.charts.count;
   return (
     <div>
       <div style={{ height }} aria-hidden>
@@ -72,7 +88,7 @@ export function MonthlyBarChart({
               width={38}
             />
             <Tooltip cursor={{ fill: 'rgba(255,255,255,0.04)' }} {...tooltipStyle} />
-            <Bar dataKey="value" name="Incidents" radius={[2, 2, 0, 0]}>
+            <Bar dataKey="value" name={t.charts.incidents} radius={[2, 2, 0, 0]}>
               {data.map((entry) => (
                 <Cell key={entry.key} fill={entry.color ?? CHART_COLORS.accent} />
               ))}
@@ -80,7 +96,12 @@ export function MonthlyBarChart({
           </BarChart>
         </ResponsiveContainer>
       </div>
-      <DataTable caption={caption} data={data} />
+      <DataTable
+        caption={caption ?? t.statistics.incidentsPerMonth}
+        columnLabel={columnLabel}
+        valueLabel={valueLabel}
+        data={data}
+      />
     </div>
   );
 }
@@ -88,12 +109,17 @@ export function MonthlyBarChart({
 export function TypeDonutChart({
   data,
   height = 260,
-  caption = 'Incidents by type',
+  locale = DEFAULT_LOCALE,
+  caption,
 }: {
   data: ChartDatum[];
   height?: number;
+  locale?: Locale;
   caption?: string;
 }) {
+  const t = getDictionary(locale);
+  const columnLabel = t.charts.category;
+  const valueLabel = t.charts.count;
   return (
     <div>
       <div style={{ height }} aria-hidden>
@@ -116,7 +142,12 @@ export function TypeDonutChart({
           </PieChart>
         </ResponsiveContainer>
       </div>
-      <DataTable caption={caption} data={data} />
+      <DataTable
+        caption={caption ?? t.statistics.byType}
+        columnLabel={columnLabel}
+        valueLabel={valueLabel}
+        data={data}
+      />
     </div>
   );
 }

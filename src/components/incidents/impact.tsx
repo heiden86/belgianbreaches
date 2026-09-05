@@ -2,7 +2,9 @@ import { AlertTriangle, Users } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils/cn';
-import { IMPACT_BASIS_LABELS, IMPACT_BASIS_LABELS_FR, type DataType, type ImpactBasis } from '@/types';
+import { DEFAULT_LOCALE, getDictionary, type Locale } from '@/i18n';
+import { dataTypeLabel, IMPACT_BASIS_LABELS_BY_LOCALE } from '@/i18n/vocabulary';
+import type { DataType, ImpactBasis } from '@/types';
 
 /**
  * People-impacted figure and compromised-data categories.
@@ -33,15 +35,18 @@ const BASIS_TONE: Record<ImpactBasis, 'success' | 'warning' | 'info'> = {
 export function ImpactFigure({
   peopleImpacted,
   basis,
+  locale = DEFAULT_LOCALE,
   size = 'sm',
   className,
 }: {
   peopleImpacted: number | null;
   basis: ImpactBasis | null;
+  locale?: Locale;
   size?: 'sm' | 'lg';
   className?: string;
 }) {
   if (peopleImpacted === null) return null;
+  const t = getDictionary(locale);
 
   return (
     <span className={cn('flex items-center gap-2', className)}>
@@ -55,25 +60,30 @@ export function ImpactFigure({
         {formatImpact(peopleImpacted)}
       </span>
       <span className={size === 'lg' ? 'text-sm text-mist-400' : 'text-xs text-mist-500'}>
-        {peopleImpacted === 1 ? 'person' : 'people'}
+        {peopleImpacted === 1 ? t.common.person : t.common.people}
       </span>
       {basis ? (
-        <Badge tone={BASIS_TONE[basis]} title={IMPACT_BASIS_LABELS[basis]}>
-          {basis}
+        <Badge tone={BASIS_TONE[basis]} title={IMPACT_BASIS_LABELS_BY_LOCALE[locale][basis]}>
+          {IMPACT_BASIS_LABELS_BY_LOCALE[locale][basis]}
         </Badge>
       ) : null}
     </span>
   );
 }
 
-/** One-line explanation of where the figure comes from, EN + FR. */
-export function ImpactBasisNote({ basis }: { basis: ImpactBasis }) {
+/** One-line explanation of where the figure comes from. */
+export function ImpactBasisNote({
+  basis,
+  locale = DEFAULT_LOCALE,
+}: {
+  basis: ImpactBasis;
+  locale?: Locale;
+}) {
+  const t = getDictionary(locale);
   return (
     <p className="text-xs leading-relaxed text-mist-500">
-      {IMPACT_BASIS_LABELS[basis]} · {IMPACT_BASIS_LABELS_FR[basis]}
-      {basis === 'CLAIMED'
-        ? ' — this number comes from the attacker and has not been verified.'
-        : null}
+      {IMPACT_BASIS_LABELS_BY_LOCALE[locale][basis]}
+      {basis === 'CLAIMED' ? ` — ${t.impact.basisNoteClaimed}` : null}
     </p>
   );
 }
@@ -84,14 +94,17 @@ export function ImpactBasisNote({ basis }: { basis: ImpactBasis }) {
  */
 export function CompromisedData({
   dataTypes,
+  locale = DEFAULT_LOCALE,
   className,
   max,
 }: {
   dataTypes: DataType[];
+  locale?: Locale;
   className?: string;
   max?: number;
 }) {
   if (dataTypes.length === 0) return null;
+  const t = getDictionary(locale);
 
   const shown = max ? dataTypes.slice(0, max) : dataTypes;
   const hidden = dataTypes.length - shown.length;
@@ -103,12 +116,12 @@ export function CompromisedData({
         {hasSpecial ? (
           <AlertTriangle className="size-3 text-warning-500" aria-hidden />
         ) : null}
-        Compromised data
+        {t.incident.compromisedData}
       </p>
       <ul className="flex flex-wrap gap-1.5">
         {shown.map((type) => (
           <li key={type.id}>
-            <Badge tone={type.special ? 'warning' : 'neutral'}>{type.labelEn}</Badge>
+            <Badge tone={type.special ? 'warning' : 'neutral'}>{dataTypeLabel(type, locale)}</Badge>
           </li>
         ))}
         {hidden > 0 ? (

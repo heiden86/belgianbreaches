@@ -6,6 +6,7 @@ import type {
   SourceType,
   VerificationStatus,
 } from '@/types';
+import { getDictionary, type Locale } from '@/i18n';
 
 /** Query filters shared by the public listing, the admin table and the API. */
 export interface IncidentFilters {
@@ -86,6 +87,10 @@ export const PERIODS = {
 
 export type PeriodKey = keyof typeof PERIODS;
 
+/**
+ * English fallback kept for non-UI callers (logs, admin). The public site uses
+ * `periodLabels(locale)` so the buttons speak the reader's language.
+ */
 export const PERIOD_LABELS: Record<PeriodKey, string> = {
   '7d': '7 days',
   '30d': '30 days',
@@ -93,6 +98,17 @@ export const PERIOD_LABELS: Record<PeriodKey, string> = {
   '365d': '12 months',
   all: 'All time',
 };
+
+export function periodLabels(locale: Locale): Record<PeriodKey, string> {
+  const t = getDictionary(locale).filters;
+  return {
+    '7d': t.days7,
+    '30d': t.days30,
+    '90d': t.days90,
+    '365d': t.months12,
+    all: t.allTime,
+  };
+}
 
 export function isPeriodKey(value: string | undefined | null): value is PeriodKey {
   return value !== null && value !== undefined && value in PERIODS;

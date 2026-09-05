@@ -5,14 +5,13 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { X } from 'lucide-react';
 
 import { cn } from '@/lib/utils/cn';
+import { DEFAULT_LOCALE, getDictionary, type Locale } from '@/i18n';
 import {
-  INCIDENT_TYPES,
-  INCIDENT_TYPE_LABELS,
-  SEVERITIES,
-  SEVERITY_LABELS,
-  VERIFICATION_STATUSES,
-  VERIFICATION_STATUS_LABELS,
-} from '@/types';
+  INCIDENT_TYPE_LABELS_BY_LOCALE,
+  SEVERITY_LABELS_BY_LOCALE,
+  VERIFICATION_LABELS,
+} from '@/i18n/vocabulary';
+import { INCIDENT_TYPES, SEVERITIES, VERIFICATION_STATUSES } from '@/types';
 
 /**
  * FilterBar (spec §30). Every control writes to the query string, so a filtered
@@ -27,15 +26,21 @@ export interface FilterFacets {
   sources: { slug: string; name: string }[];
 }
 
-const PERIODS = [
-  { value: '', label: 'All time' },
-  { value: '7d', label: '7 days' },
-  { value: '30d', label: '30 days' },
-  { value: '90d', label: '90 days' },
-  { value: '365d', label: '12 months' },
-];
-
-export function FilterBar({ facets }: { facets: FilterFacets }) {
+export function FilterBar({
+  facets,
+  locale = DEFAULT_LOCALE,
+}: {
+  facets: FilterFacets;
+  locale?: Locale;
+}) {
+  const t = getDictionary(locale);
+  const periods = [
+    { value: '', label: t.filters.allTime },
+    { value: '7d', label: t.filters.days7 },
+    { value: '30d', label: t.filters.days30 },
+    { value: '90d', label: t.filters.days90 },
+    { value: '365d', label: t.filters.months12 },
+  ];
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -57,11 +62,11 @@ export function FilterBar({ facets }: { facets: FilterFacets }) {
   return (
     <div className={cn('surface mb-4 p-4', pending && 'opacity-70')}>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
-        <Field label="Search">
+        <Field label={t.filters.search}>
           <input
             type="search"
             defaultValue={searchParams.get('q') ?? ''}
-            placeholder="Organisation, city…"
+            placeholder={t.filters.searchPlaceholder}
             onKeyDown={(event) => {
               if (event.key === 'Enter') setParam('q', event.currentTarget.value.trim());
             }}
@@ -70,9 +75,9 @@ export function FilterBar({ facets }: { facets: FilterFacets }) {
           />
         </Field>
 
-        <Field label="Period">
+        <Field label={t.filters.period}>
           <Select value={searchParams.get('period') ?? ''} onChange={(v) => setParam('period', v)}>
-            {PERIODS.map((p) => (
+            {periods.map((p) => (
               <option key={p.value} value={p.value}>
                 {p.label}
               </option>
@@ -80,42 +85,42 @@ export function FilterBar({ facets }: { facets: FilterFacets }) {
           </Select>
         </Field>
 
-        <Field label="Type">
+        <Field label={t.filters.type}>
           <Select value={searchParams.get('type') ?? ''} onChange={(v) => setParam('type', v)}>
-            <option value="">All types</option>
+            <option value="">{t.filters.allTypes}</option>
             {INCIDENT_TYPES.map((type) => (
               <option key={type} value={type.toLowerCase()}>
-                {INCIDENT_TYPE_LABELS[type]}
+                {INCIDENT_TYPE_LABELS_BY_LOCALE[locale][type]}
               </option>
             ))}
           </Select>
         </Field>
 
-        <Field label="Status">
+        <Field label={t.filters.status}>
           <Select value={searchParams.get('status') ?? ''} onChange={(v) => setParam('status', v)}>
-            <option value="">All statuses</option>
+            <option value="">{t.filters.allStatuses}</option>
             {VERIFICATION_STATUSES.map((status) => (
               <option key={status} value={status.toLowerCase()}>
-                {VERIFICATION_STATUS_LABELS[status]}
+                {VERIFICATION_LABELS[locale][status]}
               </option>
             ))}
           </Select>
         </Field>
 
-        <Field label="Severity">
+        <Field label={t.filters.severity}>
           <Select value={searchParams.get('severity') ?? ''} onChange={(v) => setParam('severity', v)}>
-            <option value="">All severities</option>
+            <option value="">{t.filters.allSeverities}</option>
             {SEVERITIES.map((severity) => (
               <option key={severity} value={severity.toLowerCase()}>
-                {SEVERITY_LABELS[severity]}
+                {SEVERITY_LABELS_BY_LOCALE[locale][severity]}
               </option>
             ))}
           </Select>
         </Field>
 
-        <Field label="Threat actor">
+        <Field label={t.filters.threatActor}>
           <Select value={searchParams.get('actor') ?? ''} onChange={(v) => setParam('actor', v)}>
-            <option value="">All actors</option>
+            <option value="">{t.filters.allActors}</option>
             {facets.actors.map((actor) => (
               <option key={actor.slug} value={actor.slug}>
                 {actor.name}
@@ -124,12 +129,12 @@ export function FilterBar({ facets }: { facets: FilterFacets }) {
           </Select>
         </Field>
 
-        <Field label="Organisation">
+        <Field label={t.filters.organisation}>
           <Select
             value={searchParams.get('organisation') ?? ''}
             onChange={(v) => setParam('organisation', v)}
           >
-            <option value="">All organisations</option>
+            <option value="">{t.filters.allOrganisations}</option>
             {facets.organisations.map((organisation) => (
               <option key={organisation.slug} value={organisation.slug}>
                 {organisation.name}
@@ -138,9 +143,9 @@ export function FilterBar({ facets }: { facets: FilterFacets }) {
           </Select>
         </Field>
 
-        <Field label="Sector">
+        <Field label={t.filters.sector}>
           <Select value={searchParams.get('sector') ?? ''} onChange={(v) => setParam('sector', v)}>
-            <option value="">All sectors</option>
+            <option value="">{t.filters.allSectors}</option>
             {facets.sectors.map((sector) => (
               <option key={sector} value={sector}>
                 {sector}
@@ -149,9 +154,9 @@ export function FilterBar({ facets }: { facets: FilterFacets }) {
           </Select>
         </Field>
 
-        <Field label="Province">
+        <Field label={t.filters.province}>
           <Select value={searchParams.get('province') ?? ''} onChange={(v) => setParam('province', v)}>
-            <option value="">All provinces</option>
+            <option value="">{t.filters.allProvinces}</option>
             {facets.provinces.map((province) => (
               <option key={province} value={province}>
                 {province}
@@ -160,9 +165,9 @@ export function FilterBar({ facets }: { facets: FilterFacets }) {
           </Select>
         </Field>
 
-        <Field label="Source">
+        <Field label={t.filters.source}>
           <Select value={searchParams.get('source') ?? ''} onChange={(v) => setParam('source', v)}>
-            <option value="">All sources</option>
+            <option value="">{t.filters.allSources}</option>
             {facets.sources.map((source) => (
               <option key={source.slug} value={source.slug}>
                 {source.name}
@@ -190,7 +195,7 @@ export function FilterBar({ facets }: { facets: FilterFacets }) {
             onClick={() => startTransition(() => router.push(pathname, { scroll: false }))}
             className="text-[11px] text-mist-500 underline underline-offset-2 hover:text-mist-200"
           >
-            Clear all
+            {t.filters.clearAll}
           </button>
         </div>
       ) : null}

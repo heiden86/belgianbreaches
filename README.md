@@ -367,7 +367,8 @@ used as reference data; the claims attached to them in the fixtures are fictiona
 
 - **Unit** — RSS/Atom normalisation, HTML sanitisation, URL canonicalisation and the SSRF guard,
   hashing, the Belgium scoring rules, all five deduplication levels, OpenGraph extraction, and the
-  claim-confidence grid (thresholds, unknown slugs, the not-assessed case).
+  claim-confidence grid (thresholds, unknown slugs, the not-assessed case), and the i18n layer
+  (locale paths, Accept-Language negotiation, dictionary completeness and shape).
 - **Integration** — a real isolated D1-compatible SQLite database: raw item → scoring → dedupe → inbox → promotion →
   publication → statistics → merging a second outlet into an existing incident.
 - **Smoke** — boots the production build and asserts status and content on the homepage, the
@@ -420,7 +421,86 @@ npm test && npm run build && npm run test:smoke
 
 ---
 
-## 17. Roadmap
+## 17. Languages
+
+The public site is published in **French, Dutch and English**. Belgium has three official
+languages, and a platform that names Belgian organisations cannot reasonably address them in one.
+
+Each language has its own path prefix — `/fr/incidents`, `/nl/incidents`, `/en/incidents` — rather
+than a cookie or a query flag, so that a record can be linked and cited in the language it was read
+in, search engines can cross-reference the three versions with `hreflang`, and **ISR keeps working**
+because the locale is part of the cache key. A cookie-driven UI would serve whichever language
+rendered first to everyone who hit the cache.
+
+```
+src/i18n/config.ts            locales, path helpers, Accept-Language negotiation
+src/i18n/dictionaries/*.ts    en.ts is the source of truth; fr.ts and nl.ts are typed against it
+src/i18n/vocabulary.ts        the domain vocabulary (claimed / reported / confirmed …)
+src/i18n/metadata.ts          canonical + hreflang per page
+src/middleware.ts             negotiates and redirects unprefixed paths
+```
+
+Three properties are enforced rather than hoped for:
+
+- **A missing translation is a compile error.** `Dictionary` is derived from `en.ts`, and `fr.ts`
+  and `nl.ts` are annotated with it. A test also fails on any empty string and on any shape
+  divergence, because TypeScript cannot see a translator's leftover placeholder.
+- **The locale is a prop, never ambient state.** This runs on Workers, where one isolate serves many
+  requests at once; a request-scoped store that turned out not to be request-scoped would serve one
+  visitor's language to another, and nothing would throw.
+- **The domain vocabulary is separate from interface copy.** "Revendiqué" and "geclaimd" must mean
+  exactly what "claimed" means — a record cannot read as more or less certain depending on the
+  language chosen.
+
+Negotiation order is: the `NEXT_LOCALE` cookie the switcher writes, then `Accept-Language`, then
+English as a neutral fallback. Unprefixed paths redirect with **307**, not 308: the mapping depends
+on who is asking and must not be cached as permanent.
+
+**Not translated, by design:** incident titles and descriptions are editorial content written by an
+editor in the language of the source, and are shown as written rather than machine-translated. The
+admin is English-only — one newsroom, one working language.
+
+**Known gap:** `<html lang>` stays at the fallback value. The root layout sits above the `[locale]`
+segment and cannot read it, and reaching for `headers()` there would opt every page out of ISR.
+`lang` is set instead on the content wrapper, which is valid HTML and governs the whole subtree for
+assistive technology; search engines get the mapping from the `hreflang` alternates each page
+declares. Fixing it properly needs multiple root layouts.
+
+---
+
+## 18. The raw claims stream
+
+`/{locale}/claims` publishes leak-site listings that **no editor has reviewed**, as collected.
+
+Publishing them is a deliberate editorial decision: the listings are already public on the
+attackers' own infrastructure, so withholding them protects nobody and leaves the people whose data
+may be involved with no way to know. Presenting them as raw, labelled, unreviewed claims — rather
+than dressing them up as incidents — is the honest middle.
+
+The guardrails live in `src/lib/db/queries/claims.ts` rather than in the page, so they cannot be
+lost in a redesign:
+
+- only sources whose trust level is `CRIMINAL_CLAIM`;
+- only `NEW` and `REVIEWING` — an item an editor marked `IGNORED` was reviewed and rejected, and
+  republishing it as an open claim would misrepresent a decision that was actually made;
+- flagged duplicates excluded, so the same accusation is not counted twice;
+- **no outbound link and no description**. The row's `url` points at the named organisation's own
+  site, which is a non-sequitur beside an unverified accusation; the aggregator's `description` is
+  sometimes the group's post text and sometimes the victim's own marketing copy scraped from their
+  homepage, with nothing to distinguish the two. The leak-site address is dropped at ingestion and
+  never stored at all.
+
+The page sends `noindex` **and** is disallowed in `robots.txt`, and it is absent from the sitemap.
+The reasoning is asymmetric: an organisation wrongly named in an unreviewed claim carries the cost
+in search results for years, while a reader who wants the stream reaches it from the homepage or the
+methodology. Publication is the transparent choice; indexation would be a careless one.
+
+A "reviewed" section lists claims that became incidents, so the stream reads as a queue with an
+outlet rather than a dumping ground.
+
+---
+
+## 19. Roadmap
 
 **V1.1** — email / Telegram / Discord / webhook notifications, shared
 rate-limit store.
@@ -436,7 +516,7 @@ explicit, and every figure is computed from the database — but none of them ar
 
 ---
 
-## 18. Editorial commitment
+## 20. Editorial commitment
 
 BelgianBreaches documents incidents, their sources and their verification status. It does not
 republish stolen data. Corrections are handled by a human editor through

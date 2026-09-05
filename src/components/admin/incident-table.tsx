@@ -55,7 +55,7 @@ export function IncidentTable({ incidents }: { incidents: IncidentWithRelations[
                 </span>
               </Td>
               <Td>
-                <IncidentStatus status={incident.verificationStatus} showFrench={false} />
+                <IncidentStatus status={incident.verificationStatus} />
               </Td>
               <Td>
                 <SeverityBadge severity={incident.severity} />
