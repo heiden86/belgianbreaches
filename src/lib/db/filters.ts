@@ -17,6 +17,11 @@ export interface IncidentFilters {
   threatActorSlug?: string;
   organisationSlug?: string;
   sector?: string;
+  /**
+   * A slug from config/sectors.ts. Expands to every stored spelling of that
+   * sector, unlike `sector` which matches one exact string.
+   */
+  sectorSlug?: string;
   province?: string;
   sourceSlug?: string;
   tagSlug?: string;

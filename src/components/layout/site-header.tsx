@@ -14,6 +14,7 @@ import { getDictionary, localePath, type Locale } from '@/i18n';
 const NAV = [
   { path: '/incidents', key: 'incidents' },
   { path: '/claims', key: 'claims' },
+  { path: '/sectors', key: 'sectors' },
   { path: '/organisations', key: 'organisations' },
   { path: '/groups', key: 'groups' },
   { path: '/statistics', key: 'statistics' },

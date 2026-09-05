@@ -7,6 +7,7 @@ import {
   type Severity,
   type VerificationStatus,
 } from '@/types';
+import { sectorBySlug, sectorFromLabel } from '@/config/sectors';
 
 /**
  * Turns the incident listing query string into typed, validated filters.
@@ -53,7 +54,20 @@ export function parseIncidentFilters(params: RawSearchParams): {
   if (organisation) filters.organisationSlug = organisation;
 
   const sector = first(params, 'sector');
-  if (sector) filters.sector = sector;
+  if (sector) {
+    /**
+     * `?sector=` accepts either a slug from config/sectors.ts or a stored label,
+     * and both resolve to the sector's full set of spellings. Matching the one
+     * exact string the caller happened to send would under-count every sector
+     * the database holds under more than one wording — which is most of them,
+     * and the reason the vocabulary exists. Only a value the vocabulary does not
+     * recognise falls back to an exact match, so an editor's new wording still
+     * filters to itself instead of to nothing.
+     */
+    const slug = sectorBySlug(sector) ? sector : sectorFromLabel(sector);
+    if (slug) filters.sectorSlug = slug;
+    else filters.sector = sector;
+  }
 
   const province = first(params, 'province');
   if (province) filters.province = province;

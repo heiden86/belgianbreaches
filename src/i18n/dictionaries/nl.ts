@@ -113,6 +113,8 @@ export const nl: Dictionary = {
   },
 
   nav: {
+    sectors: 'Sectoren',
+    afterBreach: 'Na een lek',
     incidents: 'Incidenten',
     claims: 'Claims',
     organisations: 'Organisaties',
@@ -562,6 +564,52 @@ export const nl: Dictionary = {
     externalSource: 'Externe bron',
     caveat:
       'Aanwezigheid in dit register betekent niet dat de organisatie gecompromitteerd is. Lees de verificatiestatus op elke fiche.',
+  },
+
+  sectors: {
+    metaTitle: 'Sectoren',
+    metaDescription:
+      'Welke delen van de Belgische economie het vaakst in geregistreerde incidenten opduiken, en wat er tegen elk wordt geclaimd.',
+    eyebrow: 'Doelwitten',
+    title: 'Sectoren',
+    lede: 'Welke delen van de Belgische economie in de fiches voorkomen, en hoe vaak. De sector is een redactionele toewijzing over de organisatie, geen uitspraak over het incident.',
+    emptyTitle: 'Nog geen sector met een gepubliceerd incident',
+    incidents: 'Incidenten',
+    organisations: 'Organisaties',
+    lastYear: 'Laatste 12 maanden',
+    caveat:
+      'Deze tellingen vergelijken wat dit platform registreerde, niet hoe blootgesteld een sector werkelijk is. Een sector met meer berichtgeving, of waar een aanvallersgroep zich net doorheen werkt, lijkt drukker dan een stillere buur die niet veiliger is.',
+    notFound: 'Sector niet gevonden',
+    detailDescription: (name: string) =>
+      `Geregistreerde cyberincidenten in de sector ${name} in België.`,
+    breadcrumb: 'Sectoren',
+    incidentsIn: (name: string) => `Incidenten in ${name}`,
+    mostTargeted: 'Meest getroffen organisaties',
+    activeActors: 'Groepen actief in deze sector',
+    perMonth: 'Incidenten per maand',
+    verificationMix: 'Verificatiestatus',
+    typeMix: 'Per type',
+    allIncidents: 'Alle incidenten in deze sector',
+    noIncidents: 'Geen gepubliceerd incident in deze sector',
+  },
+
+  afterBreach: {
+    metaTitle: 'Wat te doen na een datalek',
+    metaDescription:
+      'Concrete stappen in België nadat uw gegevens zijn blootgesteld: Fraud Stop, Docstop, de politie, de Gegevensbeschermingsautoriteit.',
+    eyebrow: 'Praktisch',
+    title: 'Wat te doen na een datalek',
+    lede: 'De Belgische nummers en formulieren die echt tellen, in de volgorde waarin ze tellen. Begin bovenaan.',
+    scopeTitle: 'Hier genoemd worden betekent niet dat uw gegevens gelekt zijn',
+    scopeBody:
+      'De meeste fiches op dit platform zijn claims van een criminele groep over een organisatie. Een claim bewijst niet dat er iets is weggenomen, en zegt niets over de vraag of uw eigen gegevens erbij zaten. Gebruik deze pagina als een organisatie u heeft laten weten dat u betrokken bent, als u een melding kreeg op grond van de AVG, of als u fraude op uw rekeningen vaststelt — niet omdat er een bekende naam in de lijst staat.',
+    urgentLabel: 'Doe dit eerst',
+    verifiedOn: (date: string) =>
+      `Nummers en adressen geverifieerd op ${date} bij de officiële bronnen.`,
+    verifiedNote:
+      'Deze pagina is een samenvatting, geen juridisch advies, en ze kan verouderen. Wijkt ze af van de instantie waarnaar ze verwijst, dan heeft die instantie gelijk.',
+    relatedTitle: 'Ook lezen',
+    readMethodology: 'Hoe fiches hier worden gekwalificeerd',
   },
 
   methodology: {

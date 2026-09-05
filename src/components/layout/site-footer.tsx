@@ -14,6 +14,7 @@ function columns(t: Dictionary) {
       links: [
         { path: '/incidents', label: t.nav.incidents, localized: true },
         { path: '/claims', label: t.nav.claims, localized: true },
+        { path: '/sectors', label: t.nav.sectors, localized: true },
         { path: '/organisations', label: t.nav.organisations, localized: true },
         { path: '/groups', label: t.footer.threatActors, localized: true },
         { path: '/statistics', label: t.nav.statistics, localized: true },
@@ -23,6 +24,7 @@ function columns(t: Dictionary) {
     {
       title: t.footer.transparency,
       links: [
+        { path: '/after-a-breach', label: t.nav.afterBreach, localized: true },
         { path: '/methodology', label: t.nav.methodology, localized: true },
         { path: '/sources', label: t.footer.sources, localized: true },
         { path: '/report-error', label: t.footer.reportAnError, localized: true },

@@ -12,6 +12,7 @@ import {
 import { cn } from '@/lib/utils/cn';
 import { formatDateShort } from '@/lib/utils/dates';
 import { DEFAULT_LOCALE, getDictionary, localePath, type Locale } from '@/i18n';
+import { labelForStoredSector } from '@/config/sectors';
 import type { IncidentWithRelations } from '@/types';
 
 /**
@@ -30,7 +31,9 @@ export function IncidentCard({
   const t = getDictionary(locale);
   const org = incident.organization;
   const date = incident.attackDate ?? incident.publishedAt ?? incident.discoveredDate;
-  const location = [incident.city, org?.sector].filter(Boolean).join(' — ');
+  const location = [incident.city, labelForStoredSector(org?.sector ?? null, locale)]
+    .filter(Boolean)
+    .join(' — ');
 
   return (
     <article

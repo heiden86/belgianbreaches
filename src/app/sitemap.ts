@@ -1,8 +1,10 @@
 import type { MetadataRoute } from 'next';
 
 import { DEFAULT_LOCALE, LOCALES, LOCALE_TAGS, localePath } from '@/i18n/config';
+import { SECTOR_DEFINITIONS } from '@/config/sectors';
 import { listOrganizations, listThreatActors } from '@/lib/db/queries/entities';
 import { listIncidents } from '@/lib/db/queries/incidents';
+import { listSectorSummaries } from '@/lib/db/queries/sectors';
 
 const SITE_URL = process.env.SITE_URL ?? 'http://localhost:3000';
 
@@ -15,12 +17,14 @@ const SITE_URL = process.env.SITE_URL ?? 'http://localhost:3000';
 const STATIC_PATHS = [
   '/',
   '/incidents',
+  '/sectors',
   '/organisations',
   '/groups',
   '/statistics',
   '/map',
   '/alerts',
   '/sources',
+  '/after-a-breach',
   '/methodology',
   '/about',
   '/legal',
@@ -63,6 +67,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const now = new Date();
+  const withIncidents = new Set(
+    (await listSectorSummaries()).map((summary) => summary.slug),
+  );
+  const sectorSlugs = SECTOR_DEFINITIONS.map((sector) => sector.slug).filter((slug) =>
+    withIncidents.has(slug),
+  );
 
   return [
     ...STATIC_PATHS.flatMap((path) =>
@@ -77,5 +87,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...actors
       .filter((actor) => actor.incidentCount > 0)
       .flatMap((actor) => entriesFor(`/groups/${actor.slug}`, actor.updatedAt, 'weekly', 0.5)),
+    // Sector pages 404 when the sector has no published incident, so only the
+    // ones the data actually supports are listed.
+    ...sectorSlugs.flatMap((slug) => entriesFor(`/sectors/${slug}`, now, 'weekly', 0.6)),
   ];
 }

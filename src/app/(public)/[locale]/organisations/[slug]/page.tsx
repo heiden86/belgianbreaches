@@ -11,6 +11,7 @@ import { getOrganizationBySlug } from '@/lib/db/queries/entities';
 import { listIncidents } from '@/lib/db/queries/incidents';
 import { formatDateShort } from '@/lib/utils/dates';
 import { getDictionary, localePath, resolveLocale } from '@/i18n';
+import { labelForStoredSector, sectorFromLabel } from '@/config/sectors';
 import { alternatesFor } from '@/i18n/metadata';
 
 export const revalidate = 600;
@@ -43,6 +44,9 @@ export default async function OrganisationPage({
   const org = await getOrganizationBySlug(slug);
   if (!org) notFound();
 
+  const sectorSlug = sectorFromLabel(org.sector);
+  const sectorName = labelForStoredSector(org.sector, locale);
+
   const incidents = await listIncidents(
     { status: 'PUBLISHED', organisationSlug: org.slug },
     { page: 1, perPage: 30 },
@@ -69,7 +73,7 @@ export default async function OrganisationPage({
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-semibold tracking-tight text-mist-100">{org.name}</h1>
           <p className="mt-2 text-sm text-mist-400">
-            {[org.sector, org.city, org.province].filter(Boolean).join(' · ') || t.common.belgium}
+            {[sectorName, org.city, org.province].filter(Boolean).join(' · ') || t.common.belgium}
           </p>
           {org.description ? (
             <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist-400">
@@ -100,7 +104,20 @@ export default async function OrganisationPage({
           <Card className="p-4">
             <p className="label-xs mb-3">{t.organisation.profile}</p>
             <dl>
-              <FactRow label={t.organisation.sector}>{org.sector ?? t.common.none}</FactRow>
+              <FactRow label={t.organisation.sector}>
+                {sectorName === null ? (
+                  t.common.none
+                ) : sectorSlug ? (
+                  <Link
+                    href={localePath(locale, `/sectors/${sectorSlug}`)}
+                    className="hover:text-accent-500"
+                  >
+                    {sectorName}
+                  </Link>
+                ) : (
+                  sectorName
+                )}
+              </FactRow>
               <FactRow label={t.organisation.city}>{org.city ?? t.common.none}</FactRow>
               <FactRow label={t.organisation.province}>{org.province ?? t.common.none}</FactRow>
               <FactRow label={t.organisation.domain}>{org.domain ?? t.common.none}</FactRow>

@@ -114,6 +114,8 @@ export const en = {
   },
 
   nav: {
+    sectors: 'Sectors',
+    afterBreach: 'After a breach',
     incidents: 'Incidents',
     claims: 'Claims',
     organisations: 'Organisations',
@@ -553,6 +555,50 @@ export const en = {
     externalSource: 'External source',
     caveat:
       'Presence in this directory is not a statement that the organisation was compromised. Read the verification status on each record.',
+  },
+
+  sectors: {
+    metaTitle: 'Sectors',
+    metaDescription:
+      'Which parts of the Belgian economy appear most often in recorded incidents, and what is claimed against each.',
+    eyebrow: 'Targets',
+    title: 'Sectors',
+    lede: 'Which parts of the Belgian economy appear in the records, and how often. A sector is an editorial attribution about the organisation, not a statement about the incident.',
+    emptyTitle: 'No sector has a published incident yet',
+    incidents: 'Incidents',
+    organisations: 'Organisations',
+    lastYear: 'Last 12 months',
+    caveat:
+      'These counts compare what this platform recorded, not how exposed a sector actually is. A sector with more public reporting, or one an attacker group happens to be working through, will look busier than a quieter neighbour that is no safer.',
+    notFound: 'Sector not found',
+    detailDescription: (name: string) => `Recorded cyber incidents affecting the ${name} sector in Belgium.`,
+    breadcrumb: 'Sectors',
+    incidentsIn: (name: string) => `Incidents in ${name}`,
+    mostTargeted: 'Most affected organisations',
+    activeActors: 'Groups active in this sector',
+    perMonth: 'Incidents per month',
+    verificationMix: 'Verification status',
+    typeMix: 'By type',
+    allIncidents: 'All incidents in this sector',
+    noIncidents: 'No published incident in this sector',
+  },
+
+  afterBreach: {
+    metaTitle: 'What to do after a breach',
+    metaDescription:
+      'Concrete steps in Belgium after your data is exposed: Fraud Stop, Docstop, the police, the Data Protection Authority.',
+    eyebrow: 'Practical',
+    title: 'What to do after a breach',
+    lede: 'The Belgian numbers and forms that actually matter, in the order they matter. Start at the top.',
+    scopeTitle: 'Being named here does not mean your data leaked',
+    scopeBody:
+      'Most records on this platform are claims a criminal group made about an organisation. A claim is not proof that anything was taken, and it says nothing about whether your own data was among it. Use this page if an organisation has told you that you are affected, if you were notified under the GDPR, or if you have seen fraud on your accounts — not because a name you recognise appears in the list.',
+    urgentLabel: 'Do this first',
+    verifiedOn: (date: string) => `Numbers and addresses verified on ${date} against the official sources.`,
+    verifiedNote:
+      'This page is a summary, not legal advice, and it can go out of date. Where it disagrees with the authority it links to, the authority is right.',
+    relatedTitle: 'Related',
+    readMethodology: 'How records here are qualified',
   },
 
   methodology: {

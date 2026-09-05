@@ -28,6 +28,7 @@ import { resolveIncidentImage } from '@/lib/media/image-priority';
 import { formatDateNumeric, formatDateShort } from '@/lib/utils/dates';
 import { jsonLdText } from '@/lib/utils/json-ld';
 import { getDictionary, localePath, resolveLocale, LOCALE_TAGS } from '@/i18n';
+import { labelForStoredSector, sectorFromLabel } from '@/config/sectors';
 import { alternatesFor } from '@/i18n/metadata';
 import {
   INCIDENT_TYPE_LABELS_BY_LOCALE,
@@ -85,6 +86,8 @@ export default async function IncidentPage({
   if (!incident || incident.status !== 'PUBLISHED') notFound();
 
   const org = incident.organization;
+  const sectorSlug = sectorFromLabel(org?.sector);
+  const sectorName = labelForStoredSector(org?.sector ?? null, locale);
   const actor = incident.threatActor;
   const image = resolveIncidentImage(incident);
   const isClaim = incident.verificationStatus === 'CLAIMED';
@@ -167,7 +170,7 @@ export default async function IncidentPage({
                     {[incident.city, incident.province].filter(Boolean).join(', ')}
                   </span>
                 ) : null}
-                {org?.sector ? <span>{org.sector}</span> : null}
+                {sectorName ? <span>{sectorName}</span> : null}
                 <time
                   className="numeric"
                   dateTime={(incident.attackDate ?? incident.publishedAt)?.toISOString()}
@@ -340,7 +343,20 @@ export default async function IncidentPage({
                   t.common.none
                 )}
               </FactRow>
-              <FactRow label={t.incident.sector}>{org?.sector ?? t.common.none}</FactRow>
+              <FactRow label={t.incident.sector}>
+                {sectorName === null ? (
+                  t.common.none
+                ) : sectorSlug ? (
+                  <Link
+                    href={localePath(locale, `/sectors/${sectorSlug}`)}
+                    className="hover:text-accent-500"
+                  >
+                    {sectorName}
+                  </Link>
+                ) : (
+                  sectorName
+                )}
+              </FactRow>
               <FactRow label={t.incident.location}>
                 {[incident.city, incident.province].filter(Boolean).join(', ') || t.common.belgium}
               </FactRow>
@@ -381,6 +397,12 @@ export default async function IncidentPage({
               <p className="mt-3 text-xs leading-relaxed text-mist-500">
                 {t.incident.compromisedDataNote}
               </p>
+              <Link
+                href={localePath(locale, '/after-a-breach')}
+                className="mt-3 inline-block text-xs text-accent-500 hover:underline"
+              >
+                {t.nav.afterBreach} →
+              </Link>
             </Card>
           ) : null}
 

@@ -113,6 +113,8 @@ export const fr: Dictionary = {
   },
 
   nav: {
+    sectors: 'Secteurs',
+    afterBreach: 'Après une fuite',
     incidents: 'Incidents',
     claims: 'Revendications',
     organisations: 'Organisations',
@@ -564,6 +566,52 @@ export const fr: Dictionary = {
     externalSource: 'Source externe',
     caveat:
       "La présence dans ce répertoire n'affirme pas que l'organisation a été compromise. Lisez le statut de vérification sur chaque fiche.",
+  },
+
+  sectors: {
+    metaTitle: 'Secteurs',
+    metaDescription:
+      "Quelles parties de l'économie belge reviennent le plus souvent dans les fiches, et ce qui est revendiqué contre chacune.",
+    eyebrow: 'Cibles',
+    title: 'Secteurs',
+    lede: "Quelles parties de l'économie belge apparaissent dans les fiches, et à quelle fréquence. Le secteur est une attribution éditoriale portant sur l'organisation, pas une affirmation sur l'incident.",
+    emptyTitle: 'Aucun secteur ne compte encore un incident publié',
+    incidents: 'Incidents',
+    organisations: 'Organisations',
+    lastYear: '12 derniers mois',
+    caveat:
+      "Ces décomptes comparent ce que la plateforme a enregistré, pas l'exposition réelle d'un secteur. Un secteur davantage couvert par la presse, ou qu'un groupe d'attaquants est en train de parcourir, paraîtra plus agité qu'un voisin plus discret qui n'est pas plus sûr pour autant.",
+    notFound: 'Secteur introuvable',
+    detailDescription: (name: string) =>
+      `Cyberincidents enregistrés touchant le secteur ${name} en Belgique.`,
+    breadcrumb: 'Secteurs',
+    incidentsIn: (name: string) => `Incidents dans le secteur ${name}`,
+    mostTargeted: 'Organisations les plus touchées',
+    activeActors: 'Groupes actifs dans ce secteur',
+    perMonth: 'Incidents par mois',
+    verificationMix: 'Statut de vérification',
+    typeMix: 'Par type',
+    allIncidents: 'Tous les incidents de ce secteur',
+    noIncidents: 'Aucun incident publié dans ce secteur',
+  },
+
+  afterBreach: {
+    metaTitle: 'Que faire après une fuite',
+    metaDescription:
+      "Les démarches concrètes en Belgique après l'exposition de vos données : Fraud Stop, Docstop, la police, l'Autorité de protection des données.",
+    eyebrow: 'Pratique',
+    title: 'Que faire après une fuite',
+    lede: "Les numéros et formulaires belges qui comptent vraiment, dans l'ordre où ils comptent. Commencez par le haut.",
+    scopeTitle: "Être nommé ici ne signifie pas que vos données ont fuité",
+    scopeBody:
+      "La plupart des fiches de cette plateforme sont des revendications d'un groupe criminel visant une organisation. Une revendication ne prouve pas qu'il y a eu vol, et ne dit rien sur la présence de vos propres données. Utilisez cette page si une organisation vous a informé que vous êtes concerné, si vous avez reçu une notification au titre du RGPD, ou si vous constatez une fraude sur vos comptes — pas parce qu'un nom familier figure dans la liste.",
+    urgentLabel: "À faire en premier",
+    verifiedOn: (date: string) =>
+      `Numéros et adresses vérifiés le ${date} auprès des sources officielles.`,
+    verifiedNote:
+      "Cette page est un résumé, pas un avis juridique, et elle peut se périmer. En cas de divergence avec l'autorité vers laquelle elle renvoie, c'est l'autorité qui a raison.",
+    relatedTitle: 'À lire aussi',
+    readMethodology: 'Comment les fiches sont qualifiées ici',
   },
 
   methodology: {

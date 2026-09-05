@@ -1,5 +1,6 @@
 import { and, desc, eq, gte, inArray, like, lte, or, sql, type SQL } from 'drizzle-orm';
 
+import { labelsForSector } from '@/config/sectors';
 import { getDb } from '@/lib/db/client';
 import {
   normalizePagination,
@@ -62,6 +63,15 @@ function buildConditions(filters: IncidentFilters): SQL[] {
   if (filters.threatActorSlug) conditions.push(eq(threatActors.slug, filters.threatActorSlug));
   if (filters.organisationSlug) conditions.push(eq(organizations.slug, filters.organisationSlug));
   if (filters.sector) conditions.push(eq(organizations.sector, filters.sector));
+  if (filters.sectorSlug) {
+    const labels = labelsForSector(filters.sectorSlug);
+    // An unknown slug must return nothing rather than everything: `inArray`
+    // with an empty list is a SQL error in some dialects and a no-op in others,
+    // and "no filter" would show every incident on a sector page.
+    conditions.push(
+      labels.length > 0 ? inArray(organizations.sector, labels) : sql`1 = 0`,
+    );
+  }
 
   if (filters.search) {
     const needle = `%${filters.search.trim()}%`;

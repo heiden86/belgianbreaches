@@ -368,7 +368,8 @@ used as reference data; the claims attached to them in the fixtures are fictiona
 - **Unit** — RSS/Atom normalisation, HTML sanitisation, URL canonicalisation and the SSRF guard,
   hashing, the Belgium scoring rules, all five deduplication levels, OpenGraph extraction, and the
   claim-confidence grid (thresholds, unknown slugs, the not-assessed case), and the i18n layer
-  (locale paths, Accept-Language negotiation, dictionary completeness and shape).
+  (locale paths, Accept-Language negotiation, dictionary completeness and shape), and the sector
+  vocabulary (alias folding, no alias claimed twice, unknown slugs matching nothing).
 - **Integration** — a real isolated D1-compatible SQLite database: raw item → scoring → dedupe → inbox → promotion →
   publication → statistics → merging a second outlet into an existing incident.
 - **Smoke** — boots the production build and asserts status and content on the homepage, the
@@ -500,7 +501,58 @@ outlet rather than a dumping ground.
 
 ---
 
-## 19. Roadmap
+## 19. Sectors
+
+`/{locale}/sectors` and `/{locale}/sectors/{slug}`: which parts of the Belgian economy appear in
+the records, and what is claimed against each.
+
+`organizations.sector` is free text and had already drifted before these pages existed — the
+database holds `Legal services` and `Professional services` where the vocabulary declares one
+`Legal & Professional services`, and the ransomware.live connector supplies its own wording again.
+Harmless while a sector was a filter chip; **not** harmless once a sector is a URL and a page
+claiming to show every incident in it, because two spellings silently become two half-empty pages.
+
+`src/config/sectors.ts` gives each sector a stable slug, its three labels and the aliases seen in
+real data. `sectorFromLabel()` folds a stored value onto a slug, `labelsForSector()` expands a slug
+back to every spelling for the SQL `in (…)`. Nothing is rewritten in the database: an alias list is
+reversible, a migration that guesses is not.
+
+`?sector=` accepts a slug **or** a stored label and resolves both through the vocabulary, so a link
+built from either form returns the whole sector. An unrecognised value still falls back to an exact
+match, so an editor's new wording filters to itself rather than to nothing. A sector with no
+published incident 404s instead of rendering an empty page that would read as "nothing happens
+here".
+
+---
+
+## 20. What to do after a breach
+
+`/{locale}/after-a-breach` is the only page here that tells a reader to *do* something, which
+changes what it owes them.
+
+Two things are load-bearing:
+
+- **The scope note comes first.** Most records on this platform are claims. Someone arriving from an
+  incident page has to be told plainly that a claim about an organisation is not evidence their own
+  data moved — sending people to block cards over an unverified listing would be its own harm.
+- **Every number was read off the official source, not recalled.** `src/config/breach-response.ts`
+  records which source and when, and the page prints that verification date. An emergency number
+  that has silently changed is worse than no number.
+
+Verified against Safeonweb/CCB, checkdoc.be, my.police.be and the APD on 2026-09-05: Fraud Stop /
+Card Stop **078 170 170**; Docstop **00800 2123 2123** with **+32 2 488 2123** as the fallback when
+the freephone is unreachable; `fraud.safeonweb.be` for reporting a scam; Police on Web
+(`my.police.be`) for a non-urgent declaration, Belgian eID required, with a dedicated phishing form;
+101 / 112 for emergencies; and the APD's three routes — information request, mediation, complaint —
+noting that since 1 March 2026 a complaint may be handled as mediation first.
+
+`suspicious@safeonweb.be` is deliberately **absent**. It is widely repeated online and may well
+still work, but it is not on the CCB's current pages, and this file does not publish a channel it
+could not confirm.
+
+---
+
+## 21. Roadmap
 
 **V1.1** — email / Telegram / Discord / webhook notifications, shared
 rate-limit store.
@@ -516,7 +568,7 @@ explicit, and every figure is computed from the database — but none of them ar
 
 ---
 
-## 20. Editorial commitment
+## 22. Editorial commitment
 
 BelgianBreaches documents incidents, their sources and their verification status. It does not
 republish stolen data. Corrections are handled by a human editor through
