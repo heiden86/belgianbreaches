@@ -643,6 +643,102 @@ export const fr: Dictionary = {
     sourceNote:
       "Collecté depuis la liste de publications de l'autorité. Les documents sont liés à leur source et jamais réhébergés ; l'autorité les publie dans la langue de la procédure d'origine.",
     yearUnknown: 'Sans date',
+    linksHeading: 'Suites réglementaires',
+    linksLede: "Publications de l'Autorité de protection des données rattachées à cette fiche par la rédaction.",
+    relationSameCase: 'Porte sur cet incident',
+    relationSameOrganisation: 'Même organisation, autre affaire',
+    relationRelated: 'À lire à côté',
+    linksCaveat:
+      "Rattachées à la main, jamais déduites. L'autorité pseudonymise l'essentiel de ce qu'elle publie et les notifications qui lui sont faites ne sont pas publiques : une fiche sans rattachement n'est donc pas une fiche pour laquelle rien n'a été notifié, décidé ou instruit.",
+    linksAdminHeading: 'Publications du régulateur',
+    linksAdminHint:
+      "Les suggestions viennent d'une comparaison du nom de l'organisation avec les titres et résumés des publications. La plupart des décisions désignent les parties par X et Y : l'absence de suggestion est le cas normal. Rattacher est un acte éditorial — ne choisissez « Porte sur cet incident » que si la décision porte réellement dessus.",
+    linksAdminSuggested: "Publications nommant cette organisation",
+    linksAdminNoSuggestions:
+      "Aucune publication ne nomme cette organisation. C'est le résultat habituel et cela ne signifie rien.",
+    linksAdminNoOrganisation: "Rattachez une organisation à la fiche pour obtenir des suggestions.",
+    linksAdminRelation: 'Relation',
+    linksAdminNote: 'Note affichée aux lecteurs',
+    linksAdminAttach: 'Rattacher',
+    linksAdminNone: 'Rien de rattaché.',
+    linksAdminManual: "Rattacher n'importe quelle publication",
+    linksAdminManualHint:
+      "L'autorité pseudonymisant la plupart des décisions, un rédacteur qui en reconnaît une doit pouvoir la rattacher sans correspondance de nom. Publications récentes, les plus récentes d'abord.",
+    linksAdminPick: 'Publication',
+    linksAdminMatchedTitle: 'nom dans le titre',
+    linksAdminMatchedDescription: 'nom dans le résumé',
+  },
+
+  redaction: {
+    metaTitle: 'Fiche retirée',
+    badge: 'Retirée',
+    title: 'Cette fiche a été retirée',
+    lede: "Une fiche a été publiée à cette adresse et a depuis été retirée. La page répond toujours afin que quiconque arrive par un lien, une citation ou un résultat de recherche apprenne ce qu'elle est devenue, plutôt que de ne rien trouver.",
+    whyHeading: "Ce qui s'est passé",
+    reasonLabel: 'Motif',
+    dateLabel: 'Retirée le',
+    originallyPublished: 'Publiée initialement le',
+    urlKept:
+      "Le contenu de la fiche n'est pas affiché ici, pas plus que les notes qui y avaient été ajoutées : ces notes décrivent ce qui a été retiré. L'adresse est conservée délibérément — la casser disperserait précisément les lecteurs qui ont le plus besoin de voir ceci, ceux qui détiennent encore un lien vers la version erronée.",
+    backToIncidents: 'Toutes les fiches',
+    readMethodology: 'Comment les fiches sont qualifiées ici',
+    adminHeading: 'Retirer cette fiche',
+    adminHint:
+      "La fiche conserve son URL et répond 200 avec le motif ci-dessous. Elle quitte toutes les listes, statistiques, recherches, flux et digests, puisque tous filtrent sur PUBLISHED. La suppression est un autre bouton et ne laisse aucune trace pour les lecteurs.",
+    adminReason: 'Motif',
+    adminNote: 'Note publique',
+    adminNoteHint:
+      "Affichée sur la page de retrait. Dites ce qui s'est passé sans redire ce qui a été retiré — ne renommez pas l'organisation ici. 10 à 2000 caractères.",
+    adminSubmit: 'Retirer',
+    adminRestore: 'Repasser en brouillon',
+    adminRestoreHint:
+      "Remet la fiche en DRAFT et efface le retrait. Le journal d'audit conserve les deux actes.",
+    adminCurrent: 'Cette fiche est retirée.',
+  },
+
+  nis2: {
+    metaTitle: 'NIS2',
+    metaDescription:
+      "Quels secteurs suivis ici figurent aux annexes de NIS2, ce que ces annexes nomment réellement, et ce qu'une étiquette sectorielle ne dit pas d'une organisation.",
+    eyebrow: 'Réglementation',
+    title: 'NIS2 et les secteurs de ce site',
+    lede: "Les fiches portent une note lorsque le secteur auquel elles se rattachent figure à une annexe de la directive NIS2. C'est une note sur le secteur. Ce n'est pas une affirmation sur l'organisation.",
+    annexI: 'NIS2 annexe I',
+    annexII: 'NIS2 annexe II',
+    annexIFull: 'Annexe I — secteurs hautement critiques',
+    annexIIFull: 'Annexe II — autres secteurs critiques',
+    noteHeading: 'Cadre réglementaire',
+    sectorAppears: (heading: string) =>
+      `Le secteur enregistré ici figure à l'annexe sous « ${heading} ».`,
+    notAStatus:
+      "Ceci dit quelque chose du secteur, pas de l'organisation. L'application de NIS2 à une entité dépend de sa taille et de son activité, et le registre des entités enregistrées auprès du CCB n'est pas public — rien ici n'affirme donc que cette organisation est une entité réglementée.",
+    whatThisMeans: 'Ce que couvre NIS2',
+    coverageMapped: 'Figure à l’annexe',
+    coveragePartial: 'Partiellement visé',
+    outOfScope: 'Absent des annexes',
+    tableSector: 'Secteur',
+    tableAnnex: 'Annexe',
+    tableScope: "Ce que l'annexe nomme",
+    tableRecords: 'Fiches',
+    breakdownTitle: 'Fiches publiées par annexe',
+    breakdownNote:
+      "Compté à partir du secteur enregistré sur chaque fiche, qui est notre propre classification et non une qualification réglementaire. Une fiche comptée sous l'annexe I est une fiche portant sur une organisation d'un secteur listé — rien de plus. Une fiche dont l'organisation n'a pas de secteur enregistré n'est pas comptée du tout.",
+    whatItIsTitle: "Ce qu'est NIS2",
+    whatItIsBody:
+      "La directive (UE) 2022/2555 impose un socle d'obligations de sécurité et des délais de notification d'incident aux organisations des secteurs que ses deux annexes énumèrent. L'annexe I vise les secteurs hautement critiques — énergie, transports, secteur bancaire, santé, eau, infrastructure numérique, administration publique, espace. L'annexe II vise d'autres secteurs critiques — services postaux, déchets, produits chimiques, denrées alimentaires, une partie de la fabrication, fournisseurs numériques, recherche.",
+    belgiumTitle: 'En Belgique',
+    belgiumBody:
+      "La directive a été transposée par la loi du 26 avril 2024, en vigueur depuis le 18 octobre 2024. Le Centre pour la Cybersécurité Belgique est l'autorité nationale et opère le CSIRT national ; les entités concernées devaient s'y enregistrer, et le référentiel CyberFundamentals est le cadre d'assurance qu'il publie.",
+    deadlinesTitle: 'Le compte à rebours de notification',
+    deadlinesBody:
+      "Pour un incident important, une entité concernée doit au CSIRT une alerte précoce dans les 24 heures, une notification plus complète dans les 72 heures, et un rapport final dans le mois. Ces délais expliquent en partie qu'une trace publique puisse apparaître bien avant que l'organisation ne dise quoi que ce soit : l'obligation de notifier vise l'autorité, pas le public.",
+    limitsTitle: 'Ce que cette page ne peut pas vous dire',
+    limitsBody:
+      "Trois choses, toutes assumées. Elle ne peut pas dire si une organisation nommée relève de NIS2, car cela dépend d'effectifs et d'un chiffre d'affaires que nous n'avons pas. Elle ne peut pas dire si un incident a été notifié, car les notifications au CCB ne sont pas publiées. Et elle ne peut pas dire qu'une organisation a respecté ou non ses obligations — c'est un constat de supervision, et aucune étiquette de ce site n'en repose sur un.",
+    listedTitle: 'Secteurs figurant à une annexe',
+    unlistedTitle: 'Secteurs absents des annexes',
+    unlistedNote:
+      "Listés ici plutôt qu'omis, pour qu'il soit visible qu'ils ont été examinés. Un secteur hors annexes n'est pas un secteur où rien n'arrive : c'est un secteur que NIS2 ne nomme pas.",
   },
 
   updates: {

@@ -1,5 +1,12 @@
 import type { Locale } from './config';
-import type { ClaimConfidence, ImpactBasis, IncidentType, Severity, VerificationStatus } from '@/types/enums';
+import type {
+  ClaimConfidence,
+  ImpactBasis,
+  IncidentType,
+  RedactionReason,
+  Severity,
+  VerificationStatus,
+} from '@/types/enums';
 
 /**
  * The domain vocabulary, in the three languages.
@@ -224,3 +231,41 @@ export function dataTypeLabel(
   if (locale === 'nl') return type.labelNl;
   return type.labelEn;
 }
+
+/**
+ * Why a record was withdrawn.
+ *
+ * Here rather than in the page dictionaries for the same reason as the
+ * verification states: these six phrases are assertions about a named
+ * organisation and about us, not interface copy. "We got it wrong" and
+ * "withdrawn following a legal request" say very different things about who was
+ * at fault, and they must say the same thing in all three languages.
+ */
+export const REDACTION_REASON_LABELS: ByLocale<RedactionReason> = {
+  en: {
+    FACTUAL_ERROR: 'We got it wrong',
+    UNSUBSTANTIATED_CLAIM: 'The claim was never substantiated',
+    SOURCE_WITHDRAWN: 'The source withdrew its report',
+    LEGAL_REQUEST: 'Withdrawn following a legal request',
+    DISPROPORTIONATE_HARM: 'Naming caused harm out of proportion to the public interest',
+    DUPLICATE: 'The record duplicated another one',
+  },
+  fr: {
+    FACTUAL_ERROR: 'Nous nous sommes trompés',
+    UNSUBSTANTIATED_CLAIM: "La revendication n'a jamais été étayée",
+    SOURCE_WITHDRAWN: 'La source a retiré son signalement',
+    LEGAL_REQUEST: "Retirée à la suite d'une demande juridique",
+    DISPROPORTIONATE_HARM:
+      "La mise en cause causait un préjudice disproportionné au regard de l'intérêt public",
+    DUPLICATE: 'La fiche faisait doublon',
+  },
+  nl: {
+    FACTUAL_ERROR: 'Wij hadden het mis',
+    UNSUBSTANTIATED_CLAIM: 'De claim is nooit onderbouwd',
+    SOURCE_WITHDRAWN: 'De bron heeft haar melding ingetrokken',
+    LEGAL_REQUEST: 'Ingetrokken na een juridisch verzoek',
+    DISPROPORTIONATE_HARM:
+      'Het noemen veroorzaakte schade die niet in verhouding stond tot het publieke belang',
+    DUPLICATE: 'Het record was een duplicaat',
+  },
+};

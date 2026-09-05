@@ -8,6 +8,8 @@ import type {
   IncidentType,
   IngestionStatus,
   RawItemStatus,
+  RedactionReason,
+  RegulatorLinkRelation,
   Severity,
   SourceType,
   TrustLevel,
@@ -156,6 +158,10 @@ export interface Incident extends Timestamped {
   claimSignals: string[];
   /** Flags fixture records so demo data is never mistaken for real reporting. */
   isFixture: boolean;
+  /** Set together with status REDACTED; all three are null otherwise. */
+  redactedAt: Date | null;
+  redactionReason: RedactionReason | null;
+  redactionNote: string | null;
 }
 
 export interface IncidentSource {
@@ -258,6 +264,27 @@ export interface IncidentWithRelations extends Incident {
 }
 
 /** Raw inbox row joined with its source. */
+/**
+ * An editor's link between a record and a regulator publication.
+ *
+ * `relation` is what stops the link from over-claiming: SAME_ORGANISATION is
+ * the usual, honest reading of a name match, and SAME_CASE is a separate,
+ * deliberate assertion that the decision is about this incident.
+ */
+export interface RegulatorLink {
+  id: string;
+  incidentId: string;
+  rawFeedItemId: string;
+  relation: RegulatorLinkRelation;
+  /** The editor's reason, in their words, shown beside the link. */
+  note: string | null;
+  createdAt: Date;
+}
+
+export interface RegulatorLinkWithItem extends RegulatorLink {
+  item: RawFeedItemWithSource;
+}
+
 export interface RawFeedItemWithSource extends RawFeedItem {
   source: Source | null;
 }

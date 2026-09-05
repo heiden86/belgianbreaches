@@ -12,11 +12,21 @@ import {
 import { updateKindLabel } from '@/components/incidents/editorial-trail';
 import { INCIDENT_UPDATE_KINDS } from '@/types';
 import { IncidentForm } from '@/components/admin/incident-form';
+import { RedactionPanel } from '@/components/admin/redaction-panel';
+import {
+  RegulatorLinkPanel,
+  type SuggestedPublication,
+} from '@/components/admin/regulator-link-panel';
 import { SourceBadge } from '@/components/incidents/status-badges';
 import { Button, Card, SectionHeading } from '@/components/ui/primitives';
 import { requireAdmin } from '@/lib/auth/guard';
 import { listOrganizations, listThreatActors } from '@/lib/db/queries/entities';
 import { getIncidentById } from '@/lib/db/queries/incidents';
+import {
+  listRegulatorCandidates,
+  listRegulatorLinks,
+} from '@/lib/db/queries/regulator-links';
+import { nameVariants, suggestRegulatorLinks } from '@/lib/editorial/regulator-match';
 import { formatDateShort } from '@/lib/utils/dates';
 import { TRUST_LEVELS } from '@/types';
 
@@ -36,12 +46,30 @@ export default async function EditIncidentPage({
   const { id } = await params;
   const query = await searchParams;
 
-  const [incident, organisations, actors] = await Promise.all([
+  const [incident, organisations, actors, regulatorLinks, regulatorCandidates] = await Promise.all([
     getIncidentById(id),
     listOrganizations(),
     listThreatActors(),
+    listRegulatorLinks(id),
+    listRegulatorCandidates(),
   ]);
   if (!incident) notFound();
+
+  // Name matching only, and only against publications not already attached.
+  // Both spellings are tried because the authority writes "Acme SA" in one
+  // decision and "Acme" in the next.
+  const linkedIds = new Set(regulatorLinks.map((link) => link.rawFeedItemId));
+  const byId = new Map(regulatorCandidates.map((candidate) => [candidate.id, candidate]));
+  const suggestions: SuggestedPublication[] = suggestRegulatorLinks(
+    nameVariants([incident.organization?.name, incident.organization?.legalName]),
+    regulatorCandidates.filter((candidate) => !linkedIds.has(candidate.id)),
+  )
+    .map((suggestion) => {
+      const candidate = byId.get(suggestion.candidateId);
+      return candidate ? { ...suggestion, candidate } : null;
+    })
+    .filter((entry): entry is SuggestedPublication => entry !== null)
+    .slice(0, 8);
 
   return (
     <>
@@ -55,12 +83,13 @@ export default async function EditIncidentPage({
 
       <header className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-2xl font-semibold tracking-tight text-mist-100">Edit incident</h1>
-        {incident.status === 'PUBLISHED' ? (
+        {incident.status === 'PUBLISHED' || incident.status === 'REDACTED' ? (
           <Link
             href={`/incidents/${incident.slug}`}
             className="flex items-center gap-1 text-sm text-accent-500 hover:underline"
           >
-            View public page <ExternalLink className="size-3.5" aria-hidden />
+            {incident.status === 'REDACTED' ? 'View the tombstone' : 'View public page'}{' '}
+            <ExternalLink className="size-3.5" aria-hidden />
           </Link>
         ) : null}
       </header>
@@ -220,6 +249,22 @@ export default async function EditIncidentPage({
                 Append entry
               </Button>
             </form>
+          </Card>
+
+          <Card className="p-4">
+            <RegulatorLinkPanel
+              incidentId={incident.id}
+              hasOrganisation={incident.organization !== null}
+              links={regulatorLinks}
+              suggestions={suggestions}
+              attachable={regulatorCandidates
+                .filter((candidate) => !linkedIds.has(candidate.id))
+                .slice(0, 60)}
+            />
+          </Card>
+
+          <Card className="p-4">
+            <RedactionPanel id={incident.id} status={incident.status} />
           </Card>
 
           <Card className="p-4">

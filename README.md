@@ -371,7 +371,9 @@ used as reference data; the claims attached to them in the fixtures are fictiona
   (locale paths, Accept-Language negotiation, dictionary completeness and shape), and the sector
   vocabulary (alias folding, no alias claimed twice, unknown slugs matching nothing), the APD
   parser against a verbatim markup fixture, and the alert layer (HMAC tokens, digest filtering,
-  the first-digest window).
+  the first-digest window), the NIS2 mapping (every sector decided about, in all three
+  languages), the regulator matcher (accents, legal forms, word boundaries, pseudonymised
+  decisions) and the withdrawn state.
 - **Integration** — a real isolated D1-compatible SQLite database: raw item → scoring → dedupe → inbox → promotion →
   publication → statistics → merging a second outlet into an existing incident.
 - **Smoke** — boots the production build and asserts status and content on the homepage, the
@@ -632,7 +634,98 @@ syndicated copy shows the record actually moved.
 
 ---
 
-## 24. Roadmap
+## 24. NIS2
+
+`/{locale}/nis2`, plus a note on every incident and sector page whose sector is
+listed in an annex of Directive (EU) 2022/2555.
+
+The tag is about the **sector**, and every label says so. It cannot be about the
+organisation: scope is decided per entity by the size-cap rule (Article 2 §1
+with Recommendation 2003/361/EC) plus a set of exceptions that catch small
+entities anyway, and Belgium's register of entities registered with the CCB is
+not public. We know the sector we recorded. We do not know an organisation's
+headcount, its turnover, or whether the CCB has it on a list — so the caveat
+travels with the badge rather than living one click away.
+
+`coverage` carries the second problem. Annex II "Manufacturing" is not all
+manufacturing but a handful of named divisions; Annex II "Research" is research
+organisations and, by Recital 36, explicitly not education as such. `PARTIAL`
+says the annex names sub-activities narrower than the sector we store, and the
+page prints which ones.
+
+Sectors that are **not** in an annex are listed too, each with its reason, and
+`tests/nis2.test.ts` fails if any sector appears in neither list. A sector
+nobody looked at must not be able to answer "not covered by NIS2" — that answer
+is a claim, and an accidental one is exactly the kind this platform cannot make.
+
+The page also carries what Belgium added: transposition by the law of 26 April
+2024, in force since 18 October 2024, the CCB as national authority, and the
+24 h / 72 h / one-month reporting clock — which is itself part of why a public
+record can appear long before an organisation says anything.
+
+---
+
+## 25. Regulator publications on a record
+
+Records can carry decisions of the Data Protection Authority, attached by an
+editor. Three properties matter more than the feature:
+
+- **Nothing is inferred.** `lib/editorial/regulator-match.ts` proposes
+  candidates by matching the organisation's name — with and without its legal
+  form, accent-folded, on word boundaries so "Acme" never matches "Acmecorp" —
+  and stops there. Names under four characters are dropped, because a
+  three-letter acronym appears inside ordinary legal prose often enough to
+  suggest a link for nearly every record.
+- **The relation is part of the claim.** `SAME_ORGANISATION` is the default and
+  the honest reading of a name match: a data-protection decision is usually
+  about a marketing list or a refused access request, not about the breach we
+  recorded. `SAME_CASE` is a separate, deliberate assertion. There is no
+  "notified" relation, because Article 33 notifications are not published and
+  nothing in a public feed could support that claim.
+- **Absence means nothing, and the page says so.** Run against the live corpus,
+  the matcher returned **0 suggestions across 15 organisations and 24 real
+  publications** — the authority pseudonymises almost everything it publishes.
+  That is why the back office also offers a plain manual attach: a panel that
+  only offered suggestions would be a feature that never fires.
+
+---
+
+## 26. Withdrawing a record
+
+`REDACTED` is a publication status, and it is not deletion.
+
+A record that named an organisation and turned out to be wrong, or that a court
+told us to take down, cannot simply vanish: the page has been linked, quoted and
+cached, and a 404 tells a reader arriving from one of those links only that we
+would rather they had not come. So the URL survives and answers **200** with a
+tombstone that gives the reason, the date, and a public note.
+
+What it stops being is findable. Every query on this platform filters
+`status = 'PUBLISHED'`, so a withdrawn record leaves listings, statistics,
+search, the map, the sitemap, the feed and the mail digests at once, without any
+of them needing to know the state exists. Verified locally: 200 on its own
+address, 404 on a genuinely missing one, `noindex, nofollow`, and the
+organisation's name absent from the tombstone, the listing, the home page, the
+sitemap, the RSS feed, the map, the statistics and the search API.
+
+Three details are deliberate:
+
+- **The reason is required.** `REDACTED` is unreachable from the status
+  dropdown — `EDITABLE_INCIDENT_STATUSES` excludes it and the save schema
+  rejects it — so the only path is the action that demands a reason and a note.
+  A tombstone that announces a withdrawal and declines to explain it reads
+  exactly like a withdrawal made to please whoever complained loudest.
+- **No withdrawn content is shown.** Not the title, not the summary, not the
+  organisation, not the sources, and not the editorial trail: the trail is our
+  own words *about* the record and can restate precisely what was taken down.
+  It stays in the database, where accountability lives.
+- **Restoring lands in DRAFT.** Putting text back on the public site in one
+  click, when somebody judged it wrong enough to remove, is not a thing this
+  admin can do.
+
+---
+
+## 27. Roadmap
 
 **V1.1** — email / Telegram / Discord / webhook notifications, shared
 rate-limit store.
@@ -648,7 +741,7 @@ explicit, and every figure is computed from the database — but none of them ar
 
 ---
 
-## 25. Editorial commitment
+## 28. Editorial commitment
 
 BelgianBreaches documents incidents, their sources and their verification status. It does not
 republish stolen data. Corrections are handled by a human editor through

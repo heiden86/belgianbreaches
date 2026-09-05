@@ -641,6 +641,102 @@ export const nl: Dictionary = {
     sourceNote:
       'Verzameld uit de publicatielijst van de toezichthouder. Documenten worden bij de bron gelinkt en nooit opnieuw gehost; de toezichthouder publiceert ze in de taal van de oorspronkelijke procedure.',
     yearUnknown: 'Zonder datum',
+    linksHeading: 'Regelgevend vervolg',
+    linksLede: 'Publicaties van de Gegevensbeschermingsautoriteit die de redactie aan dit record heeft gekoppeld.',
+    relationSameCase: 'Gaat over dit incident',
+    relationSameOrganisation: 'Zelfde organisatie, andere zaak',
+    relationRelated: 'Ernaast te lezen',
+    linksCaveat:
+      'Met de hand gekoppeld, nooit afgeleid. De autoriteit pseudonimiseert het meeste van wat zij publiceert en meldingen aan haar zijn niet openbaar: een record zonder koppeling is dus geen record waarover niets is gemeld, beslist of onderzocht.',
+    linksAdminHeading: 'Publicaties van de toezichthouder',
+    linksAdminHint:
+      'Suggesties komen uit een vergelijking van de organisatienaam met titels en samenvattingen van publicaties. De meeste beslissingen noemen de partijen X en Y, dus geen suggestie is het normale geval. Koppelen is een redactionele handeling: kies “Gaat over dit incident” alleen als de beslissing daar werkelijk over gaat.',
+    linksAdminSuggested: 'Publicaties die deze organisatie noemen',
+    linksAdminNoSuggestions:
+      'Geen enkele publicatie noemt deze organisatie. Dat is de gewone uitkomst en betekent niets.',
+    linksAdminNoOrganisation: 'Koppel een organisatie aan het record om suggesties te krijgen.',
+    linksAdminRelation: 'Relatie',
+    linksAdminNote: 'Noot die lezers te zien krijgen',
+    linksAdminAttach: 'Koppelen',
+    linksAdminNone: 'Niets gekoppeld.',
+    linksAdminManual: 'Een willekeurige publicatie koppelen',
+    linksAdminManualHint:
+      'Omdat de autoriteit de meeste beslissingen pseudonimiseert, moet een redacteur die er een herkent haar kunnen koppelen zonder naamovereenkomst. Recente publicaties, nieuwste eerst.',
+    linksAdminPick: 'Publicatie',
+    linksAdminMatchedTitle: 'naam in de titel',
+    linksAdminMatchedDescription: 'naam in de samenvatting',
+  },
+
+  redaction: {
+    metaTitle: 'Record ingetrokken',
+    badge: 'Ingetrokken',
+    title: 'Dit record is ingetrokken',
+    lede: 'Op dit adres stond een record dat sindsdien is ingetrokken. De pagina antwoordt nog steeds, zodat wie via een link, een citaat of een zoekresultaat aankomt te weten komt wat ermee gebeurd is, in plaats van niets te vinden.',
+    whyHeading: 'Wat er gebeurd is',
+    reasonLabel: 'Reden',
+    dateLabel: 'Ingetrokken op',
+    originallyPublished: 'Oorspronkelijk gepubliceerd op',
+    urlKept:
+      'De inhoud van het record wordt hier niet getoond, en evenmin de noten die eraan waren toegevoegd: die noten beschrijven wat is ingetrokken. Het adres blijft bewust bestaan — het breken ervan zou juist de lezers verspreiden die dit het hardst nodig hebben, zij die nog een link naar de foute versie hebben.',
+    backToIncidents: 'Alle records',
+    readMethodology: 'Hoe records hier worden gekwalificeerd',
+    adminHeading: 'Dit record intrekken',
+    adminHint:
+      'Het record behoudt zijn URL en antwoordt 200 met onderstaande reden. Het verdwijnt uit elke lijst, statistiek, zoekopdracht, feed en digest, want die filteren allemaal op PUBLISHED. Verwijderen is een andere knop en laat voor lezers geen spoor na.',
+    adminReason: 'Reden',
+    adminNote: 'Publieke noot',
+    adminNoteHint:
+      'Wordt op de intrekkingspagina getoond. Zeg wat er gebeurd is zonder te herhalen wat is ingetrokken — noem de organisatie hier niet opnieuw. 10 tot 2000 tekens.',
+    adminSubmit: 'Intrekken',
+    adminRestore: 'Terug naar concept',
+    adminRestoreHint:
+      'Zet het record terug op DRAFT en wist de intrekking. Het auditlogboek bewaart beide handelingen.',
+    adminCurrent: 'Dit record is ingetrokken.',
+  },
+
+  nis2: {
+    metaTitle: 'NIS2',
+    metaDescription:
+      'Welke sectoren die hier gevolgd worden in de NIS2-bijlagen staan, wat die bijlagen werkelijk noemen, en wat een sectorlabel niet zegt over een organisatie.',
+    eyebrow: 'Regelgeving',
+    title: 'NIS2 en de sectoren op deze site',
+    lede: 'Records krijgen een noot wanneer de sector waartoe zij behoren in een bijlage bij de NIS2-richtlijn staat. Dat is een noot over de sector. Het is geen uitspraak over de organisatie.',
+    annexI: 'NIS2 bijlage I',
+    annexII: 'NIS2 bijlage II',
+    annexIFull: 'Bijlage I — sectoren van bijzonder kritiek belang',
+    annexIIFull: 'Bijlage II — andere kritieke sectoren',
+    noteHeading: 'Regelgevend kader',
+    sectorAppears: (heading: string) =>
+      `De hier vastgelegde sector staat in de bijlage onder “${heading}”.`,
+    notAStatus:
+      'Dit zegt iets over de sector, niet over de organisatie. Of NIS2 op een entiteit van toepassing is, hangt af van haar omvang en activiteit, en het register van bij het CCB geregistreerde entiteiten is niet openbaar — niets hier zegt dus dat deze organisatie een gereguleerde entiteit is.',
+    whatThisMeans: 'Wat NIS2 dekt',
+    coverageMapped: 'Staat in de bijlage',
+    coveragePartial: 'Gedeeltelijk genoemd',
+    outOfScope: 'Niet in de bijlagen',
+    tableSector: 'Sector',
+    tableAnnex: 'Bijlage',
+    tableScope: 'Wat de bijlage noemt',
+    tableRecords: 'Records',
+    breakdownTitle: 'Gepubliceerde records per bijlage',
+    breakdownNote:
+      'Geteld op basis van de sector die bij elk record is vastgelegd — onze eigen classificatie, geen regelgevende kwalificatie. Een record dat onder bijlage I telt, is een record over een organisatie in een genoemde sector, niet meer dan dat. Een record waarvan de organisatie geen vastgelegde sector heeft, wordt helemaal niet meegeteld.',
+    whatItIsTitle: 'Wat NIS2 is',
+    whatItIsBody:
+      'Richtlijn (EU) 2022/2555 legt basisverplichtingen inzake beveiliging en meldingstermijnen op aan organisaties in de sectoren die haar twee bijlagen opsommen. Bijlage I dekt sectoren van bijzonder kritiek belang — energie, vervoer, bankwezen, gezondheidszorg, water, digitale infrastructuur, overheidsdiensten, ruimtevaart. Bijlage II dekt andere kritieke sectoren — postdiensten, afval, chemie, voeding, een deel van de vervaardiging, digitale aanbieders, onderzoek.',
+    belgiumTitle: 'In België',
+    belgiumBody:
+      'De richtlijn is omgezet bij de wet van 26 april 2024, van kracht sinds 18 oktober 2024. Het Centrum voor Cybersecurity België is de nationale autoriteit en beheert het nationale CSIRT; entiteiten binnen het toepassingsgebied moesten zich daar registreren, en het CyberFundamentals-kader is het assurancekader dat het publiceert.',
+    deadlinesTitle: 'De meldingsklok',
+    deadlinesBody:
+      'Bij een significant incident is een entiteit binnen het toepassingsgebied het CSIRT een vroegtijdige waarschuwing binnen 24 uur verschuldigd, een vollediger melding binnen 72 uur en een eindverslag binnen één maand. Die termijnen verklaren mee waarom een publiek spoor lang vóór enige mededeling van de organisatie kan opduiken: de meldingsplicht loopt naar de autoriteit, niet naar het publiek.',
+    limitsTitle: 'Wat deze pagina niet kan zeggen',
+    limitsBody:
+      'Drie dingen, alle drie bewust. Zij kan niet zeggen of een genoemde organisatie binnen het toepassingsgebied valt, want dat hangt af van personeelsaantal en omzet die wij niet hebben. Zij kan niet zeggen of een incident is gemeld, want meldingen aan het CCB worden niet gepubliceerd. En zij kan niet zeggen dat een organisatie haar verplichtingen wel of niet is nagekomen — dat is een toezichtsbevinding, en geen enkel label op deze site berust daarop.',
+    listedTitle: 'Sectoren die in een bijlage staan',
+    unlistedTitle: 'Sectoren buiten de bijlagen',
+    unlistedNote:
+      'Hier opgesomd in plaats van weggelaten, zodat zichtbaar is dat ze zijn onderzocht. Een sector buiten de bijlagen is geen sector waar niets gebeurt: het is een sector die NIS2 niet noemt.',
   },
 
   updates: {

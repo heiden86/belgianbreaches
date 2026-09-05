@@ -12,6 +12,9 @@ import {
 } from '@/components/incidents/status-badges';
 import { IncidentCard } from '@/components/incidents/incident-card';
 import { EditorialTrail } from '@/components/incidents/editorial-trail';
+import { Nis2Note } from '@/components/incidents/nis2-note';
+import { RedactedRecord } from '@/components/incidents/redaction-notice';
+import { RegulatorLinks } from '@/components/incidents/regulator-links';
 import {
   ClaimConfidenceBadge,
   ClaimConfidenceBreakdown,
@@ -25,6 +28,7 @@ import { Badge } from '@/components/ui/badge';
 import { GeneratedVisual, OrganizationLogo } from '@/components/ui/media';
 import { Card, Container, FactRow, SectionHeading } from '@/components/ui/primitives';
 import { getIncidentBySlug, listIncidents } from '@/lib/db/queries/incidents';
+import { listRegulatorLinks } from '@/lib/db/queries/regulator-links';
 import { resolveIncidentImage } from '@/lib/media/image-priority';
 import { formatDateNumeric, formatDateShort } from '@/lib/utils/dates';
 import { jsonLdText } from '@/lib/utils/json-ld';
@@ -48,6 +52,17 @@ export async function generateMetadata({
   const { locale: rawLocale, slug } = await params;
   const locale = resolveLocale(rawLocale);
   const incident = await getIncidentBySlug(slug);
+
+  // A withdrawn record keeps its address and answers 200, but it must not keep
+  // its place in an index: the title and description that made it findable are
+  // the very things the withdrawal removed.
+  if (incident?.status === 'REDACTED') {
+    return {
+      title: getDictionary(locale).redaction.metaTitle,
+      robots: { index: false, follow: false },
+    };
+  }
+
   if (!incident || incident.status !== 'PUBLISHED') {
     return {
       title: getDictionary(locale).incident.notFound,
@@ -84,7 +99,15 @@ export default async function IncidentPage({
   const locale = resolveLocale(rawLocale);
   const t = getDictionary(locale);
   const incident = await getIncidentBySlug(slug);
-  if (!incident || incident.status !== 'PUBLISHED') notFound();
+  if (!incident) notFound();
+
+  // Withdrawn, not deleted. Returning 404 here would tell a reader arriving
+  // from a link or a citation only that we would rather they had not come.
+  if (incident.status === 'REDACTED') {
+    return <RedactedRecord incident={incident} locale={locale} />;
+  }
+
+  if (incident.status !== 'PUBLISHED') notFound();
 
   const org = incident.organization;
   const sectorSlug = sectorFromLabel(org?.sector);
@@ -99,13 +122,18 @@ export default async function IncidentPage({
     incident.verificationStatus,
   );
 
-  const related = await listIncidents(
-    {
-      status: 'PUBLISHED',
-      ...(org ? { organisationSlug: org.slug } : { types: [incident.incidentType] }),
-    },
-    { page: 1, perPage: 4 },
-  );
+  const [related, regulatorLinks] = await Promise.all([
+    listIncidents(
+      {
+        status: 'PUBLISHED',
+        ...(org ? { organisationSlug: org.slug } : { types: [incident.incidentType] }),
+      },
+      { page: 1, perPage: 4 },
+    ),
+    // Read here rather than hydrated in listIncidents: it is a detail-page
+    // concern, and every listing on the site would otherwise pay for it.
+    listRegulatorLinks(incident.id),
+  ]);
   const relatedItems = related.items.filter((item) => item.id !== incident.id).slice(0, 3);
 
   // Schema.org Article (spec §39), built from our own record — never from feed
@@ -303,6 +331,8 @@ export default async function IncidentPage({
             <p className="mt-3 text-xs text-mist-500">{t.incident.sourcesNote}</p>
           </section>
 
+          <RegulatorLinks links={regulatorLinks} locale={locale} />
+
           {relatedItems.length > 0 ? (
             <section>
               <SectionHeading eyebrow={t.incident.related} title={t.incident.otherRecords} />
@@ -448,6 +478,8 @@ export default async function IncidentPage({
               {t.incident.fullMethodology} →
             </Link>
           </Card>
+
+          <Nis2Note sectorSlug={sectorSlug} locale={locale} />
 
           {incident.tags.length > 0 ? (
             <Card className="p-4">

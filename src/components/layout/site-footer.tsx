@@ -27,6 +27,7 @@ function columns(t: Dictionary) {
       links: [
         { path: '/after-a-breach', label: t.nav.afterBreach, localized: true },
         { path: '/methodology', label: t.nav.methodology, localized: true },
+        { path: '/nis2', label: t.nis2.metaTitle, localized: true },
         { path: '/sources', label: t.footer.sources, localized: true },
         { path: '/report-error', label: t.footer.reportAnError, localized: true },
         { path: '/about', label: t.footer.about, localized: true },

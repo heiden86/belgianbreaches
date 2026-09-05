@@ -16,7 +16,7 @@ import {
 import {
   IMPACT_BASES,
   IMPACT_BASIS_LABELS,
-  INCIDENT_STATUSES,
+  EDITABLE_INCIDENT_STATUSES,
   INCIDENT_TYPES,
   INCIDENT_TYPE_LABELS,
   SEVERITIES,
@@ -143,7 +143,7 @@ export function IncidentForm({
 
         <Field label="Publication state">
           <select name="status" defaultValue={incident?.status ?? 'DRAFT'} className={INPUT}>
-            {INCIDENT_STATUSES.map((status) => (
+            {EDITABLE_INCIDENT_STATUSES.map((status) => (
               <option key={status} value={status}>
                 {status}
               </option>

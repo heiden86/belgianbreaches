@@ -17,6 +17,8 @@ import {
   INCIDENT_TYPES,
   INGESTION_STATUSES,
   RAW_ITEM_STATUSES,
+  REDACTION_REASONS,
+  REGULATOR_LINK_RELATIONS,
   SEVERITIES,
   SOURCE_TYPES,
   SUBSCRIPTION_FREQUENCIES,
@@ -225,6 +227,16 @@ export const incidents = sqliteTable(
     /** Signal slugs from src/config/claim-signals.ts — the published reasons. */
     claimSignals: text('claim_signals', { mode: 'json' }).$type<string[]>().notNull().default([]),
     isFixture: integer('is_fixture', { mode: 'boolean' }).notNull().default(false),
+    /**
+     * Withdrawal, when `status` is REDACTED. Kept on the row rather than in a
+     * side table so a record can never be redacted without carrying the reason
+     * with it — the tombstone has nothing else to show, and "removed" with no
+     * reason reads exactly like a removal made to please someone.
+     */
+    redactedAt: integer('redacted_at', { mode: 'timestamp' }),
+    redactionReason: text('redaction_reason', { enum: REDACTION_REASONS }),
+    /** Published on the tombstone. Must not restate what was withdrawn. */
+    redactionNote: text('redaction_note'),
     createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
     updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
   },
@@ -286,6 +298,44 @@ export const incidentUpdates = sqliteTable(
   (table) => ({
     incidentIdx: index('incident_updates_incident_idx').on(table.incidentId),
     publishedIdx: index('incident_updates_published_idx').on(table.publishedAt),
+  }),
+);
+
+/**
+ * Editor-made links between an incident record and a regulator publication.
+ *
+ * Every row here was created by a person. The matcher in
+ * lib/editorial/regulator-match.ts only ever proposes candidates, and it
+ * proposes very few, because the authority pseudonymises most of what it
+ * publishes: a decision usually reads "X v. Y". That is why an absent link
+ * means nothing at all, and why nothing on this platform infers a link.
+ *
+ * `note` carries the editor's reason in their own words, shown to readers
+ * beside the link.
+ */
+export const incidentRegulatorLinks = sqliteTable(
+  'incident_regulator_links',
+  {
+    id: text('id').primaryKey(),
+    incidentId: text('incident_id')
+      .notNull()
+      .references(() => incidents.id, { onDelete: 'cascade' }),
+    rawFeedItemId: text('raw_feed_item_id')
+      .notNull()
+      .references(() => rawFeedItems.id, { onDelete: 'cascade' }),
+    relation: text('relation', { enum: REGULATOR_LINK_RELATIONS })
+      .notNull()
+      .default('SAME_ORGANISATION'),
+    note: text('note'),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  },
+  (table) => ({
+    incidentIdx: index('incident_regulator_links_incident_idx').on(table.incidentId),
+    // One link per pair: a second row would render the same decision twice.
+    pairIdx: uniqueIndex('incident_regulator_links_pair_idx').on(
+      table.incidentId,
+      table.rawFeedItemId,
+    ),
   }),
 );
 
@@ -501,6 +551,7 @@ export const schema = {
   incidents,
   incidentSources,
   incidentMedia,
+  incidentRegulatorLinks,
   tags,
   incidentTags,
   dataTypes,

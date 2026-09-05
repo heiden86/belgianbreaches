@@ -67,6 +67,24 @@ export const INCIDENT_UPDATE_KINDS = [
 export type IncidentUpdateKind = (typeof INCIDENT_UPDATE_KINDS)[number];
 
 /**
+ * How a regulator publication relates to an incident record.
+ *
+ * SAME_CASE is the strong one and the rare one: the decision is about this
+ * incident. SAME_ORGANISATION says only that the same organisation appears,
+ * about some other matter — which is the honest reading of most matches,
+ * because a data-protection decision is usually about a marketing list or a
+ * refused access request, not about the breach we recorded. RELATED is for a
+ * decision an editor judged worth reading beside the record without claiming
+ * either of the above.
+ *
+ * There is deliberately no "NOTIFIED" relation. Article 33 breach
+ * notifications to the authority are not published, so nothing in a public
+ * feed could ever support that claim.
+ */
+export const REGULATOR_LINK_RELATIONS = ['SAME_CASE', 'SAME_ORGANISATION', 'RELATED'] as const;
+export type RegulatorLinkRelation = (typeof REGULATOR_LINK_RELATIONS)[number];
+
+/**
  * Lifecycle of an email subscription.
  *
  * PENDING is the default and nothing is ever sent to it but the confirmation
@@ -84,9 +102,56 @@ export type SubscriptionFrequency = (typeof SUBSCRIPTION_FREQUENCIES)[number];
 export const SEVERITIES = ['INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'UNKNOWN'] as const;
 export type Severity = (typeof SEVERITIES)[number];
 
-/** Publication state of an incident record. */
-export const INCIDENT_STATUSES = ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const;
+/**
+ * Publication state of an incident record.
+ *
+ * REDACTED is not deletion. A record that named an organisation and turned out
+ * to be wrong, or that a court told us to take down, cannot simply vanish: the
+ * page has been linked, quoted and cached, and a 404 tells a reader arriving
+ * from one of those links only that we would rather they had not come. So the
+ * URL survives, answers 200, and says what was withdrawn and why — while every
+ * query on this platform filters `status = 'PUBLISHED'` and therefore drops it
+ * from listings, statistics, search, the map, the sitemap, the feed and the
+ * mail digests without any of them needing to know the state exists.
+ */
+export const INCIDENT_STATUSES = ['DRAFT', 'PUBLISHED', 'ARCHIVED', 'REDACTED'] as const;
 export type IncidentStatus = (typeof INCIDENT_STATUSES)[number];
+
+/**
+ * The states an editor can pick from a dropdown.
+ *
+ * REDACTED is not one of them. It is reached through its own action, which
+ * insists on a reason and a public note — a status select that could set it
+ * would produce tombstones saying a record was withdrawn and refusing to say
+ * why, which is the one thing a withdrawal must never do.
+ */
+export const EDITABLE_INCIDENT_STATUSES = [
+  'DRAFT',
+  'PUBLISHED',
+  'ARCHIVED',
+] as const satisfies readonly IncidentStatus[];
+export type EditableIncidentStatus = (typeof EDITABLE_INCIDENT_STATUSES)[number];
+
+/**
+ * Why a record was withdrawn.
+ *
+ * Published on the tombstone, because "this page was removed" without a reason
+ * is indistinguishable from a page removed to make someone happy. The list is
+ * deliberately short and each entry says something different about who was
+ * wrong: FACTUAL_ERROR is us, UNSUBSTANTIATED_CLAIM is a claim that never
+ * materialised, SOURCE_WITHDRAWN is the source, LEGAL_REQUEST is an order we
+ * complied with, DISPROPORTIONATE_HARM is a judgement we made about naming, and
+ * DUPLICATE is housekeeping.
+ */
+export const REDACTION_REASONS = [
+  'FACTUAL_ERROR',
+  'UNSUBSTANTIATED_CLAIM',
+  'SOURCE_WITHDRAWN',
+  'LEGAL_REQUEST',
+  'DISPROPORTIONATE_HARM',
+  'DUPLICATE',
+] as const;
+export type RedactionReason = (typeof REDACTION_REASONS)[number];
 
 /** Triage state of a raw feed item inside the inbox. */
 export const RAW_ITEM_STATUSES = [

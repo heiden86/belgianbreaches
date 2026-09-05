@@ -6,6 +6,7 @@ import { INCIDENT_TYPE_COLORS, VERIFICATION_COLORS } from '@/components/charts/c
 import { MonthlyBarChart } from '@/components/charts/charts';
 import { RankingBars } from '@/components/charts/ranking-bars';
 import { IncidentCard } from '@/components/incidents/incident-card';
+import { Nis2Note } from '@/components/incidents/nis2-note';
 import { Card, Container, SectionHeading } from '@/components/ui/primitives';
 import { EmptyState } from '@/components/ui/states';
 import { SECTOR_DEFINITIONS, sectorBySlug, sectorLabel } from '@/config/sectors';
@@ -86,6 +87,8 @@ export default async function SectorPage({
           {t.sectors.organisations.toLowerCase()}
         </p>
       </header>
+
+      <Nis2Note sectorSlug={slug} locale={locale} className="mb-4 max-w-3xl p-5" />
 
       <div className="mb-4 grid gap-4 lg:grid-cols-3">
         <Card className="p-5 lg:col-span-2">

@@ -71,6 +71,20 @@
       "when": 1788632384958,
       "tag": "0009_easy_chameleon",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1788650394043,
+      "tag": "0010_amusing_thor",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1788650645202,
+      "tag": "0011_crazy_bloodscream",
+      "breakpoints": true
     }
   ]
 }

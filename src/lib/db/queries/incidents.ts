@@ -32,6 +32,7 @@ import type {
   IncidentUpdate,
   IncidentWithRelations,
   Organization,
+  RedactionReason,
   Tag,
   ThreatActor,
 } from '@/types';
@@ -275,7 +276,22 @@ function hydrate(
   };
 }
 
-export type IncidentInput = Omit<Incident, 'createdAt' | 'updatedAt' | 'id'> & { id?: string };
+/**
+ * The redaction columns are optional here rather than required, because
+ * creating or editing a record never withdraws it: withdrawal goes through
+ * `redactIncident`, which insists on a reason. A form that could set
+ * `status: 'REDACTED'` and leave the reason null would produce a tombstone
+ * saying a record was withdrawn and refusing to say why.
+ */
+export type IncidentInput = Omit<
+  Incident,
+  'createdAt' | 'updatedAt' | 'id' | 'redactedAt' | 'redactionReason' | 'redactionNote'
+> & {
+  id?: string;
+  redactedAt?: Date | null;
+  redactionReason?: RedactionReason | null;
+  redactionNote?: string | null;
+};
 
 export async function createIncident(input: IncidentInput): Promise<Incident> {
   const db = await getDb();
@@ -365,4 +381,44 @@ export async function addIncidentUpdate(
 export async function removeIncidentUpdate(id: string): Promise<void> {
   const db = await getDb();
   await db.delete(incidentUpdates).where(eq(incidentUpdates.id, id));
+}
+
+/* ---------------------------------------------------------------------- */
+/* Withdrawal                                                              */
+/* ---------------------------------------------------------------------- */
+
+/**
+ * Withdraws a record without deleting it.
+ *
+ * The four columns move together, in one statement, which is the whole point of
+ * having this function rather than a bare `updateIncident` call: a record whose
+ * status said REDACTED while its reason was still null would render a tombstone
+ * that announces a withdrawal and declines to explain it.
+ */
+export async function redactIncident(
+  id: string,
+  input: { reason: RedactionReason; note: string; at?: Date },
+): Promise<Incident | null> {
+  return updateIncident(id, {
+    status: 'REDACTED',
+    redactedAt: input.at ?? new Date(),
+    redactionReason: input.reason,
+    redactionNote: input.note,
+  });
+}
+
+/**
+ * Lifts a withdrawal, back to DRAFT rather than to PUBLISHED.
+ *
+ * Restoring straight to the public site would republish, in one click, text
+ * that somebody decided was wrong enough to take down. Whoever lifts it has to
+ * read it again and publish it deliberately.
+ */
+export async function restoreIncident(id: string): Promise<Incident | null> {
+  return updateIncident(id, {
+    status: 'DRAFT',
+    redactedAt: null,
+    redactionReason: null,
+    redactionNote: null,
+  });
 }

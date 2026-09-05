@@ -630,6 +630,102 @@ export const en = {
     sourceNote:
       'Collected from the authority’s own publication list. Documents are linked at their source and never re-hosted; the authority publishes them in the language of the original procedure.',
     yearUnknown: 'Undated',
+    linksHeading: 'Regulatory follow-up',
+    linksLede: 'Publications of the Data Protection Authority that an editor attached to this record.',
+    relationSameCase: 'About this incident',
+    relationSameOrganisation: 'Same organisation, different matter',
+    relationRelated: 'Read alongside',
+    linksCaveat:
+      'Attached by hand, never inferred. The authority pseudonymises most of what it publishes and notifications made to it are not public, so a record with nothing attached is not a record about which nothing was notified, decided or investigated.',
+    linksAdminHeading: 'Regulator publications',
+    linksAdminHint:
+      'Suggestions come from matching the organisation name against publication titles and summaries. Most decisions name the parties as X and Y, so no suggestion is the normal case. Attaching one is an editorial act: pick “About this incident” only if the decision really is about it.',
+    linksAdminSuggested: 'Publications naming this organisation',
+    linksAdminNoSuggestions:
+      'No publication names this organisation. That is the usual outcome and means nothing.',
+    linksAdminNoOrganisation: 'Attach an organisation to the record to get suggestions.',
+    linksAdminRelation: 'Relation',
+    linksAdminNote: 'Note shown to readers',
+    linksAdminAttach: 'Attach',
+    linksAdminNone: 'Nothing attached.',
+    linksAdminManual: 'Attach any publication',
+    linksAdminManualHint:
+      'Because the authority pseudonymises most decisions, an editor who recognises one has to be able to attach it without a name match. Recent publications, newest first.',
+    linksAdminPick: 'Publication',
+    linksAdminMatchedTitle: 'name in the title',
+    linksAdminMatchedDescription: 'name in the summary',
+  },
+
+  redaction: {
+    metaTitle: 'Record withdrawn',
+    badge: 'Withdrawn',
+    title: 'This record was withdrawn',
+    lede: 'A record was published at this address and has since been taken down. The page still answers so that anyone arriving from a link, a citation or a search result learns what happened to it, rather than finding nothing.',
+    whyHeading: 'What happened',
+    reasonLabel: 'Reason',
+    dateLabel: 'Withdrawn on',
+    originallyPublished: 'Originally published',
+    urlKept:
+      'The content of the record is not shown here, including the notes we had appended to it — those notes describe what was withdrawn. The address is kept deliberately: breaking it would scatter exactly the readers who most need to see this, the ones still holding a link to the version that was wrong.',
+    backToIncidents: 'All records',
+    readMethodology: 'How records here are qualified',
+    adminHeading: 'Withdraw this record',
+    adminHint:
+      'The record keeps its URL and answers 200 with the reason below. It leaves every listing, statistic, search result, feed and digest, because all of those filter on PUBLISHED. Deletion is a different button and does not leave a trace for readers.',
+    adminReason: 'Reason',
+    adminNote: 'Public note',
+    adminNoteHint:
+      'Shown on the tombstone. Say what happened without restating what was withdrawn — do not name the organisation again here. 10–2000 characters.',
+    adminSubmit: 'Withdraw',
+    adminRestore: 'Restore to draft',
+    adminRestoreHint:
+      'Returns the record to DRAFT and clears the withdrawal. The audit log keeps both acts.',
+    adminCurrent: 'This record is withdrawn.',
+  },
+
+  nis2: {
+    metaTitle: 'NIS2',
+    metaDescription:
+      'Which of the sectors tracked here appear in the NIS2 annexes, what the annexes actually name, and what a sector tag does not tell you about an organisation.',
+    eyebrow: 'Regulation',
+    title: 'NIS2 and the sectors on this site',
+    lede: 'Records here carry a note when the sector they belong to is listed in an annex of the NIS2 directive. It is a note about the sector. It is not a statement about the organisation.',
+    annexI: 'NIS2 Annex I',
+    annexII: 'NIS2 Annex II',
+    annexIFull: 'Annex I — sectors of high criticality',
+    annexIIFull: 'Annex II — other critical sectors',
+    noteHeading: 'Regulatory framework',
+    sectorAppears: (heading: string) =>
+      `The sector recorded here is listed in the annex under “${heading}”.`,
+    notAStatus:
+      'This says something about the sector, not about the organisation. Whether NIS2 applies to an entity depends on its size and its activity, and the register of entities registered with the CCB is not public — so nothing here says this organisation is a regulated entity.',
+    whatThisMeans: 'What NIS2 covers',
+    coverageMapped: 'Listed',
+    coveragePartial: 'Partly listed',
+    outOfScope: 'Not in the annexes',
+    tableSector: 'Sector',
+    tableAnnex: 'Annex',
+    tableScope: 'What the annex names',
+    tableRecords: 'Records',
+    breakdownTitle: 'Published records by annex',
+    breakdownNote:
+      'Counted from the sector recorded on each record, which is our own classification and not a regulatory determination. A record counted under Annex I is a record about an organisation in a listed sector — nothing more. A record whose organisation has no sector recorded is not counted at all.',
+    whatItIsTitle: 'What NIS2 is',
+    whatItIsBody:
+      'Directive (EU) 2022/2555 sets baseline security duties and incident-reporting deadlines for organisations in the sectors its two annexes list. Annex I covers sectors of high criticality — energy, transport, banking, health, water, digital infrastructure, public administration, space. Annex II covers other critical sectors — postal services, waste, chemicals, food, parts of manufacturing, digital providers, research.',
+    belgiumTitle: 'In Belgium',
+    belgiumBody:
+      'The directive was transposed by the law of 26 April 2024, in force since 18 October 2024. The Centre for Cybersecurity Belgium is the national authority and runs the national CSIRT; entities in scope had to register with it, and the CyberFundamentals framework is the assurance scheme it publishes.',
+    deadlinesTitle: 'The reporting clock',
+    deadlinesBody:
+      'For a significant incident, an entity in scope owes the CSIRT an early warning within 24 hours, a fuller notification within 72 hours, and a final report within one month. Those deadlines are one reason a public record can appear long before an organisation says anything: the reporting obligation runs to the authority, not to the public.',
+    limitsTitle: 'What this page cannot tell you',
+    limitsBody:
+      'Three things, all of them deliberate. It cannot tell you whether a named organisation is in scope, because scope turns on headcount and turnover we do not hold. It cannot tell you whether an incident was notified, because notifications to the CCB are not published. And it cannot tell you that an organisation complied or failed to comply — that is a supervisory finding, and there is no public one behind any tag on this site.',
+    listedTitle: 'Sectors listed in an annex',
+    unlistedTitle: 'Sectors not in the annexes',
+    unlistedNote:
+      'Listed here rather than left out, so it is visible that they were considered. A sector outside the annexes is not a sector where nothing happens — it is a sector NIS2 does not name.',
   },
 
   updates: {

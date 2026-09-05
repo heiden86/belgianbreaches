@@ -23,11 +23,14 @@ import {
   deleteIncident,
   getIncidentById,
   listAllIncidentSlugs,
+  redactIncident,
   removeIncidentSource,
   removeIncidentUpdate,
+  restoreIncident,
   updateIncident,
 } from '@/lib/db/queries/incidents';
 import { deleteRawItem, getRawItem, updateRawItem } from '@/lib/db/queries/raw-items';
+import { addRegulatorLink, removeRegulatorLink } from '@/lib/db/queries/regulator-links';
 import { createSource, deleteSource, getSourceById, updateSource } from '@/lib/db/queries/sources';
 import { mergeRawItemIntoIncident, promoteRawItem } from '@/lib/editorial/promote';
 import { buildContext, getConnector } from '@/lib/feeds/connectors';
@@ -35,8 +38,10 @@ import { ingestSourceById, runIngestion } from '@/lib/feeds/ingest';
 import { safeUrlOrNull } from '@/lib/security/url-guard';
 import { uniqueSlug } from '@/lib/utils/slug';
 import {
+  EDITABLE_INCIDENT_STATUSES,
   IMPACT_BASES,
-  INCIDENT_STATUSES,
+  REDACTION_REASONS,
+  REGULATOR_LINK_RELATIONS,
   INCIDENT_UPDATE_KINDS,
   INCIDENT_TYPES,
   SEVERITIES,
@@ -235,7 +240,9 @@ const incidentSchema = z.object({
   incidentType: z.enum(INCIDENT_TYPES),
   verificationStatus: z.enum(VERIFICATION_STATUSES),
   severity: z.enum(SEVERITIES),
-  status: z.enum(INCIDENT_STATUSES),
+  // REDACTED is excluded on purpose: it is reached through redactIncident,
+  // which requires a reason, and never by picking it out of a dropdown.
+  status: z.enum(EDITABLE_INCIDENT_STATUSES),
   organizationId: optionalString,
   threatActorId: optionalString,
   city: optionalString,
@@ -424,6 +431,136 @@ export async function deleteIncidentUpdate(formData: FormData): Promise<void> {
     entityType: 'incident',
     entityId: incidentId,
     before: { updateId: id },
+  });
+
+  revalidatePath(`/admin/incidents/${incidentId}`);
+  revalidatePath('/incidents');
+}
+
+const redactionSchema = z.object({
+  id: z.string().min(1).max(64),
+  reason: z.enum(REDACTION_REASONS),
+  note: z.string().trim().min(10).max(2000),
+});
+
+/**
+ * Withdraws a published record.
+ *
+ * Not a delete: the row stays, the URL stays, and the page answers 200 with the
+ * reason. What it stops being is *findable* — every listing, statistic, search,
+ * feed and digest on this platform filters `status = 'PUBLISHED'`, so the record
+ * leaves all of them at once without any of them knowing this state exists.
+ *
+ * The note is required, and the schema is what makes it required. A tombstone
+ * that says a record was withdrawn without saying why reads exactly like a
+ * withdrawal made to please whoever complained loudest.
+ */
+export async function redactPublishedIncident(
+  _previous: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const session = await requireAdmin('/admin/incidents');
+  const parsed = redactionSchema.safeParse(Object.fromEntries(formData.entries()));
+  if (!parsed.success) {
+    return {
+      status: 'error',
+      message: parsed.error.issues[0]?.message ?? 'A reason and a public note are both required.',
+    };
+  }
+
+  const before = await getIncidentById(parsed.data.id);
+  if (!before) return { status: 'error', message: 'Incident not found.' };
+
+  await redactIncident(parsed.data.id, { reason: parsed.data.reason, note: parsed.data.note });
+
+  await logAudit({
+    userId: session.userId,
+    action: 'redact_incident',
+    entityType: 'incident',
+    entityId: parsed.data.id,
+    before: { status: before.status, slug: before.slug, title: before.title },
+    after: { status: 'REDACTED', reason: parsed.data.reason },
+  });
+
+  revalidatePath(`/admin/incidents/${parsed.data.id}`);
+  revalidatePath('/incidents');
+  revalidatePath(`/incidents/${before.slug}`);
+  return { status: 'success', message: 'The record was withdrawn.' };
+}
+
+/** Lifts a withdrawal. Back to DRAFT, never straight back onto the public site. */
+export async function restoreRedactedIncident(formData: FormData): Promise<void> {
+  const session = await requireAdmin('/admin/incidents');
+  const id = z.string().min(1).max(64).parse(formData.get('id'));
+
+  const before = await getIncidentById(id);
+  await restoreIncident(id);
+
+  await logAudit({
+    userId: session.userId,
+    action: 'restore_incident',
+    entityType: 'incident',
+    entityId: id,
+    before: before ? { status: before.status, reason: before.redactionReason } : null,
+    after: { status: 'DRAFT' },
+  });
+
+  revalidatePath(`/admin/incidents/${id}`);
+  revalidatePath('/incidents');
+  if (before) revalidatePath(`/incidents/${before.slug}`);
+}
+
+const regulatorLinkSchema = z.object({
+  incidentId: z.string().min(1).max(64),
+  rawFeedItemId: z.string().min(1).max(64),
+  relation: z.enum(REGULATOR_LINK_RELATIONS),
+  note: optionalString,
+});
+
+/**
+ * Attaches a regulator publication to a record.
+ *
+ * Always a human act. The matcher proposes candidates by name and stops there,
+ * because a name match is not a case match: the same organisation appears in
+ * decisions about marketing lists and access requests far more often than about
+ * a breach, and asserting otherwise on a page that names it would be inventing
+ * a regulatory finding.
+ */
+export async function attachRegulatorLink(formData: FormData): Promise<void> {
+  const session = await requireAdmin('/admin/incidents');
+  const parsed = regulatorLinkSchema.parse(Object.fromEntries(formData.entries()));
+
+  const created = await addRegulatorLink({
+    incidentId: parsed.incidentId,
+    rawFeedItemId: parsed.rawFeedItemId,
+    relation: parsed.relation,
+    note: parsed.note,
+  });
+
+  await logAudit({
+    userId: session.userId,
+    action: 'attach_regulator_link',
+    entityType: 'incident',
+    entityId: parsed.incidentId,
+    after: { linkId: created?.id ?? null, relation: parsed.relation },
+  });
+
+  revalidatePath(`/admin/incidents/${parsed.incidentId}`);
+  revalidatePath('/incidents');
+}
+
+export async function detachRegulatorLink(formData: FormData): Promise<void> {
+  const session = await requireAdmin('/admin/incidents');
+  const id = z.string().min(1).max(64).parse(formData.get('id'));
+  const incidentId = z.string().min(1).max(64).parse(formData.get('incidentId'));
+
+  await removeRegulatorLink(id);
+  await logAudit({
+    userId: session.userId,
+    action: 'detach_regulator_link',
+    entityType: 'incident',
+    entityId: incidentId,
+    before: { linkId: id },
   });
 
   revalidatePath(`/admin/incidents/${incidentId}`);
