@@ -114,6 +114,8 @@ export const en = {
   },
 
   nav: {
+    watchlist: 'Email alerts',
+    regulator: 'Regulator',
     sectors: 'Sectors',
     afterBreach: 'After a breach',
     incidents: 'Incidents',
@@ -599,6 +601,107 @@ export const en = {
       'This page is a summary, not legal advice, and it can go out of date. Where it disagrees with the authority it links to, the authority is right.',
     relatedTitle: 'Related',
     readMethodology: 'How records here are qualified',
+  },
+
+  regulator: {
+    metaTitle: 'Regulator',
+    metaDescription:
+      'Decisions of the Belgian Data Protection Authority, collected as published. Enforcement outcomes, not incidents.',
+    eyebrow: 'Enforcement',
+    title: 'Data Protection Authority',
+    lede: 'What the Belgian supervisory authority has decided, collected from its own publication list. This is regulatory activity, not a record of breaches.',
+    notIncidentsTitle: 'These are not incidents',
+    notIncidentsBody:
+      'A decision is an enforcement outcome, often years after the fact and frequently about something that was never a breach at all — a refused access request, an unlawful camera, a marketing list. It is kept in its own stream and never becomes an incident record on its own.',
+    total: (count: number) => `${count} publications collected`,
+    perYear: 'Publications per year',
+    byKind: 'By kind',
+    kindSubstance: 'Decision on the merits',
+    kindDismissed: 'Dismissed without action',
+    kindDecision: 'Decision',
+    kindSettlement: 'Settlement',
+    kindWarning: 'Warning',
+    kindReprimand: 'Reprimand',
+    kindCourt: 'Market Court judgement',
+    kindOther: 'Other',
+    emptyTitle: 'No publication collected yet',
+    emptyDescription: 'Run an ingestion cycle to poll the authority.',
+    openOriginal: 'Open the publication',
+    sourceNote:
+      'Collected from the authority’s own publication list. Documents are linked at their source and never re-hosted; the authority publishes them in the language of the original procedure.',
+    yearUnknown: 'Undated',
+  },
+
+  updates: {
+    heading: 'Editorial trail',
+    lede: 'What changed on this record after it was published, and when.',
+    kindUpdate: 'Update',
+    kindCorrection: 'Correction',
+    kindClarification: 'Clarification',
+    kindResponse: 'Response from the organisation',
+    correctionNote:
+      'Corrections are appended, never applied silently. The original text stays where it was.',
+    addHeading: 'Append to the trail',
+    kindLabel: 'Kind',
+    bodyLabel: 'Entry',
+    bodyHint: 'What changed, and what it changes about the record. 10–2000 characters.',
+    dateLabel: 'Dated',
+    submit: 'Append entry',
+    remove: 'Remove',
+    empty: 'Nothing has been added since publication.',
+  },
+
+  watchlist: {
+    metaTitle: 'Email alerts',
+    metaDescription:
+      'Get a digest of new records affecting the sectors you choose. Double opt-in, one-click unsubscribe, nothing kept beyond the address.',
+    eyebrow: 'Alerts',
+    title: 'Email alerts',
+    lede: 'A digest of what was published, filtered to what you asked for. No tracking pixels, no third parties, and no message you did not ask for.',
+    emailLabel: 'Email address',
+    frequencyLabel: 'How often',
+    daily: 'Daily',
+    weekly: 'Weekly',
+    sectorsLabel: 'Sectors',
+    sectorsHint: 'Leave everything unticked to hear about all of them.',
+    typesLabel: 'Incident types',
+    typesHint: 'Leave everything unticked to hear about all of them.',
+    confirmedOnlyLabel: 'Only records confirmed by an official source',
+    confirmedOnlyHint:
+      'Most records here are unverified claims. Tick this to be told only once an organisation or an authority has confirmed one.',
+    submit: 'Send me the confirmation link',
+    privacyHeading: 'What happens to your address',
+    privacyBody:
+      'It is stored to send you these digests and nothing else. No name, no IP address, no tracking. Nothing is sent until you follow the link we mail you, an unconfirmed address is deleted after fourteen days, and every message carries a one-click unsubscribe.',
+    pendingTitle: 'Check your inbox',
+    pendingBody:
+      'If that address can receive mail from us, a confirmation link is on its way. Nothing is sent until you follow it. We do not say whether the address was already subscribed — that would let anyone test addresses against this form.',
+    errorGeneric: 'That did not work. Check the address and try again.',
+    errorEmail: 'Enter a valid email address.',
+    errorMailer:
+      'The confirmation could not be sent because no mail provider is configured on this deployment. Nothing was saved against your address.',
+    confirmTitle: 'Subscription confirmed',
+    confirmBody: 'You will receive the next digest. You can stop at any time with the link below.',
+    confirmInvalidTitle: 'That link is no longer valid',
+    confirmInvalidBody:
+      'Confirmation links can only be used once. Subscribe again to get a fresh one.',
+    unsubscribeTitle: 'Unsubscribed',
+    unsubscribeBody: 'No further digest will be sent to that address.',
+    unsubscribeInvalidTitle: 'That link is not valid',
+    unsubscribeInvalidBody:
+      'Use the unsubscribe link from one of the digests you received, or write to us.',
+    unsubscribeNow: 'Unsubscribe',
+    keepThisLink: 'Keep this link if you want to unsubscribe later',
+    backToSubscribe: 'Back to the alerts page',
+    digestSubject: (count: number) =>
+      `${count} new ${count === 1 ? 'record' : 'records'} on BelgianBreaches`,
+    digestIntro: (count: number) =>
+      `${count} new ${count === 1 ? 'record' : 'records'} matching your alert. Each line shows its verification status — a claim is not a confirmed attack.`,
+    digestCaveat:
+      'Records marked Claimed come from a criminal group and have not been independently confirmed.',
+    unsubscribeLine: 'Unsubscribe',
+    notConfiguredNotice:
+      'Email delivery is not configured on this deployment, so the form is disabled. The subscription mechanism itself is complete — only the provider credential is missing.',
   },
 
   methodology: {

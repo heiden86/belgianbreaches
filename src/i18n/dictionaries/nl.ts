@@ -113,6 +113,8 @@ export const nl: Dictionary = {
   },
 
   nav: {
+    watchlist: 'E-mailwaarschuwingen',
+    regulator: 'Toezichthouder',
     sectors: 'Sectoren',
     afterBreach: 'Na een lek',
     incidents: 'Incidenten',
@@ -610,6 +612,108 @@ export const nl: Dictionary = {
       'Deze pagina is een samenvatting, geen juridisch advies, en ze kan verouderen. Wijkt ze af van de instantie waarnaar ze verwijst, dan heeft die instantie gelijk.',
     relatedTitle: 'Ook lezen',
     readMethodology: 'Hoe fiches hier worden gekwalificeerd',
+  },
+
+  regulator: {
+    metaTitle: 'Toezichthouder',
+    metaDescription:
+      'Beslissingen van de Gegevensbeschermingsautoriteit, verzameld zoals gepubliceerd. Handhaving, geen incidenten.',
+    eyebrow: 'Handhaving',
+    title: 'Gegevensbeschermingsautoriteit',
+    lede: 'Wat de Belgische toezichthouder heeft beslist, verzameld uit haar eigen publicatielijst. Dit is handhavingsactiviteit, geen overzicht van lekken.',
+    notIncidentsTitle: 'Dit zijn geen incidenten',
+    notIncidentsBody:
+      'Een beslissing is een handhavingsuitkomst, vaak jaren na de feiten en vaak over iets dat nooit een lek was: een geweigerd inzagerecht, een onwettige camera, een marketingbestand. Ze blijft in haar eigen stroom en wordt nooit uit zichzelf een incidentfiche.',
+    total: (count: number) => `${count} publicaties verzameld`,
+    perYear: 'Publicaties per jaar',
+    byKind: 'Naar aard',
+    kindSubstance: 'Beslissing ten gronde',
+    kindDismissed: 'Seponering',
+    kindDecision: 'Beslissing',
+    kindSettlement: 'Transactiebeslissing',
+    kindWarning: 'Waarschuwing',
+    kindReprimand: 'Berisping',
+    kindCourt: 'Arrest van het Marktenhof',
+    kindOther: 'Andere',
+    emptyTitle: 'Nog geen publicatie verzameld',
+    emptyDescription: 'Voer een verzamelcyclus uit om de toezichthouder op te halen.',
+    openOriginal: 'Open de publicatie',
+    sourceNote:
+      'Verzameld uit de publicatielijst van de toezichthouder. Documenten worden bij de bron gelinkt en nooit opnieuw gehost; de toezichthouder publiceert ze in de taal van de oorspronkelijke procedure.',
+    yearUnknown: 'Zonder datum',
+  },
+
+  updates: {
+    heading: 'Redactionele opvolging',
+    lede: 'Wat er na publicatie aan deze fiche is veranderd, en wanneer.',
+    kindUpdate: 'Bijwerking',
+    kindCorrection: 'Correctie',
+    kindClarification: 'Verduidelijking',
+    kindResponse: 'Reactie van de organisatie',
+    correctionNote:
+      'Correcties worden toegevoegd, nooit stilzwijgend doorgevoerd. De oorspronkelijke tekst blijft staan.',
+    addHeading: 'Aan de opvolging toevoegen',
+    kindLabel: 'Aard',
+    bodyLabel: 'Vermelding',
+    bodyHint: 'Wat er veranderde, en wat dat aan de fiche verandert. 10 tot 2000 tekens.',
+    dateLabel: 'Gedateerd',
+    submit: 'Vermelding toevoegen',
+    remove: 'Verwijderen',
+    empty: 'Er is sinds de publicatie niets toegevoegd.',
+  },
+
+  watchlist: {
+    metaTitle: 'E-mailwaarschuwingen',
+    metaDescription:
+      'Ontvang een overzicht van nieuwe fiches in de sectoren die u kiest. Dubbele opt-in, uitschrijven met één klik, niets bijgehouden buiten het adres.',
+    eyebrow: 'Waarschuwingen',
+    title: 'E-mailwaarschuwingen',
+    lede: 'Een overzicht van wat er gepubliceerd is, gefilterd op wat u hebt gevraagd. Geen trackingpixels, geen derden, en geen bericht waar u niet om vroeg.',
+    emailLabel: 'E-mailadres',
+    frequencyLabel: 'Frequentie',
+    daily: 'Dagelijks',
+    weekly: 'Wekelijks',
+    sectorsLabel: 'Sectoren',
+    sectorsHint: 'Vink niets aan om over alle sectoren te horen.',
+    typesLabel: 'Incidenttypes',
+    typesHint: 'Vink niets aan om over alle types te horen.',
+    confirmedOnlyLabel: 'Alleen fiches bevestigd door een officiële bron',
+    confirmedOnlyHint:
+      'De meeste fiches hier zijn niet-geverifieerde claims. Vink dit aan om pas bericht te krijgen zodra een organisatie of autoriteit heeft bevestigd.',
+    submit: 'Stuur mij de bevestigingslink',
+    privacyHeading: 'Wat er met uw adres gebeurt',
+    privacyBody:
+      'Het wordt bewaard om u deze overzichten te sturen en niets anders. Geen naam, geen IP-adres, geen tracking. Er wordt niets verstuurd voordat u de link volgt die wij u mailen, een niet-bevestigd adres wordt na veertien dagen verwijderd, en elk bericht bevat een uitschrijflink met één klik.',
+    pendingTitle: 'Kijk in uw postvak',
+    pendingBody:
+      'Als dat adres post van ons kan ontvangen, is er een bevestigingslink onderweg. Er wordt niets verstuurd voordat u die volgt. Wij zeggen niet of het adres al ingeschreven was — dat zou toelaten adressen via dit formulier te testen.',
+    errorGeneric: 'Dat is niet gelukt. Controleer het adres en probeer opnieuw.',
+    errorEmail: 'Vul een geldig e-mailadres in.',
+    errorMailer:
+      'De bevestiging kon niet worden verstuurd omdat er op deze omgeving geen mailprovider is geconfigureerd. Er is niets voor uw adres bewaard.',
+    confirmTitle: 'Inschrijving bevestigd',
+    confirmBody:
+      'U ontvangt het volgende overzicht. U kunt op elk moment stoppen met de link hieronder.',
+    confirmInvalidTitle: 'Die link is niet langer geldig',
+    confirmInvalidBody:
+      'Een bevestigingslink werkt maar één keer. Schrijf u opnieuw in voor een nieuwe.',
+    unsubscribeTitle: 'Uitgeschreven',
+    unsubscribeBody: 'Er wordt geen overzicht meer naar dat adres gestuurd.',
+    unsubscribeInvalidTitle: 'Die link is niet geldig',
+    unsubscribeInvalidBody:
+      'Gebruik de uitschrijflink uit een van de ontvangen overzichten, of schrijf ons.',
+    unsubscribeNow: 'Uitschrijven',
+    keepThisLink: 'Bewaar deze link als u zich later wilt uitschrijven',
+    backToSubscribe: 'Terug naar de waarschuwingspagina',
+    digestSubject: (count: number) =>
+      `${count} nieuwe ${count === 1 ? 'fiche' : 'fiches'} op BelgianBreaches`,
+    digestIntro: (count: number) =>
+      `${count} nieuwe ${count === 1 ? 'fiche komt' : 'fiches komen'} overeen met uw waarschuwing. Elke regel toont de verificatiestatus — een claim is geen bevestigde aanval.`,
+    digestCaveat:
+      'Fiches met de vermelding Geclaimd komen van een criminele groep en zijn niet onafhankelijk bevestigd.',
+    unsubscribeLine: 'Uitschrijven',
+    notConfiguredNotice:
+      'E-mailbezorging is op deze omgeving niet geconfigureerd, dus het formulier staat uit. Het inschrijfmechanisme zelf is volledig — alleen de providersleutel ontbreekt.',
   },
 
   methodology: {

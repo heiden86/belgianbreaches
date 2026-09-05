@@ -2,7 +2,15 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ExternalLink, Trash2 } from 'lucide-react';
 
-import { addSourceToIncident, deleteIncidentSource, removeIncident } from '@/app/admin/actions';
+import {
+  addSourceToIncident,
+  appendIncidentUpdate,
+  deleteIncidentSource,
+  deleteIncidentUpdate,
+  removeIncident,
+} from '@/app/admin/actions';
+import { updateKindLabel } from '@/components/incidents/editorial-trail';
+import { INCIDENT_UPDATE_KINDS } from '@/types';
 import { IncidentForm } from '@/components/admin/incident-form';
 import { SourceBadge } from '@/components/incidents/status-badges';
 import { Button, Card, SectionHeading } from '@/components/ui/primitives';
@@ -135,6 +143,81 @@ export default async function EditIncidentPage({
               </div>
               <Button type="submit" className="text-xs">
                 Add source
+              </Button>
+            </form>
+          </Card>
+
+          <Card className="p-4">
+            <SectionHeading
+              eyebrow={`${incident.updates.length}`}
+              title="Editorial trail"
+            />
+            <p className="mb-3 text-xs leading-relaxed text-mist-500">
+              Appended to the public record, newest first. A correction is never applied by
+              editing the text above — it is written here so the change stays visible.
+            </p>
+
+            <ul className="mb-3 space-y-3">
+              {incident.updates.map((update) => (
+                <li key={update.id} className="border-t border-white/[0.06] pt-3 first:border-0 first:pt-0">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="numeric text-xs text-mist-500">
+                        {formatDateShort(update.publishedAt)} · {updateKindLabel(update.kind, 'en')}
+                      </p>
+                      <p className="mt-1 text-sm text-mist-300">{update.body}</p>
+                    </div>
+                    <form action={deleteIncidentUpdate} className="shrink-0">
+                      <input type="hidden" name="id" value={update.id} />
+                      <input type="hidden" name="incidentId" value={incident.id} />
+                      <button
+                        type="submit"
+                        className="text-xs text-mist-500 hover:text-critical-500"
+                      >
+                        <Trash2 className="size-3.5" aria-hidden />
+                        <span className="sr-only">Remove entry</span>
+                      </button>
+                    </form>
+                  </div>
+                </li>
+              ))}
+              {incident.updates.length === 0 ? (
+                <li className="text-sm text-mist-500">Nothing appended yet.</li>
+              ) : null}
+            </ul>
+
+            <form action={appendIncidentUpdate} className="space-y-3 border-t border-white/[0.06] pt-3">
+              <input type="hidden" name="incidentId" value={incident.id} />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block space-y-1.5">
+                  <span className="label-xs block">Kind</span>
+                  <select name="kind" defaultValue="UPDATE" className={INPUT}>
+                    {INCIDENT_UPDATE_KINDS.map((kind) => (
+                      <option key={kind} value={kind}>
+                        {updateKindLabel(kind, 'en')}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="label-xs block">Dated</span>
+                  <input name="publishedAt" type="date" className={INPUT} />
+                </label>
+              </div>
+              <label className="block space-y-1.5">
+                <span className="label-xs block">Entry</span>
+                <textarea
+                  name="body"
+                  rows={4}
+                  required
+                  minLength={10}
+                  maxLength={2000}
+                  className={INPUT}
+                  placeholder="What changed, and what it changes about the record."
+                />
+              </label>
+              <Button type="submit" className="text-xs">
+                Append entry
               </Button>
             </form>
           </Card>

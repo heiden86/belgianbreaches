@@ -15,6 +15,7 @@ import {
   incidentMedia,
   incidentSources,
   incidentTags,
+  incidentUpdates,
   incidents,
   organizations,
   sources as sourcesTable,
@@ -28,6 +29,7 @@ import type {
   IncidentMedia,
   IncidentSource,
   IncidentSourceWithSource,
+  IncidentUpdate,
   IncidentWithRelations,
   Organization,
   Tag,
@@ -140,7 +142,7 @@ export async function listIncidents(
     .where(where);
 
   const ids = rows.map((r) => r.incident.id);
-  const [sourceRows, tagRows, mediaRows, dataTypeRows] = await Promise.all([
+  const [sourceRows, tagRows, mediaRows, dataTypeRows, updateRows] = await Promise.all([
     ids.length
       ? db
           .select({ source: incidentSources, sourceName: sourcesTable.name })
@@ -163,6 +165,9 @@ export async function listIncidents(
           .innerJoin(dataTypesTable, eq(dataTypesTable.id, incidentDataTypes.dataTypeId))
           .where(inArray(incidentDataTypes.incidentId, ids))
       : [],
+    ids.length
+      ? db.select().from(incidentUpdates).where(inArray(incidentUpdates.incidentId, ids))
+      : [],
   ]);
 
   const items = rows.map((row) =>
@@ -174,6 +179,7 @@ export async function listIncidents(
       tagRows.filter((t) => t.incidentId === row.incident.id).map((t) => t.tag),
       mediaRows.filter((m) => m.incidentId === row.incident.id),
       dataTypeRows.filter((d) => d.incidentId === row.incident.id).map((d) => d.dataType),
+      updateRows.filter((u) => u.incidentId === row.incident.id),
     ),
   );
 
@@ -200,7 +206,7 @@ async function getIncidentBy(condition: SQL): Promise<IncidentWithRelations | nu
 
   if (!row) return null;
 
-  const [sourceRows, tagRows, mediaRows, dataTypeRows] = await Promise.all([
+  const [sourceRows, tagRows, mediaRows, dataTypeRows, updateRows] = await Promise.all([
     db
       .select({ source: incidentSources, sourceName: sourcesTable.name })
       .from(incidentSources)
@@ -217,6 +223,7 @@ async function getIncidentBy(condition: SQL): Promise<IncidentWithRelations | nu
       .from(incidentDataTypes)
       .innerJoin(dataTypesTable, eq(dataTypesTable.id, incidentDataTypes.dataTypeId))
       .where(eq(incidentDataTypes.incidentId, row.incident.id)),
+    db.select().from(incidentUpdates).where(eq(incidentUpdates.incidentId, row.incident.id)),
   ]);
 
   return hydrate(
@@ -227,6 +234,7 @@ async function getIncidentBy(condition: SQL): Promise<IncidentWithRelations | nu
     tagRows.map((t) => t.tag),
     mediaRows,
     dataTypeRows.map((d) => d.dataType),
+    updateRows,
   );
 }
 
@@ -238,6 +246,7 @@ function hydrate(
   tagRows: (typeof tagsTable.$inferSelect)[],
   mediaRows: (typeof incidentMedia.$inferSelect)[],
   dataTypeRows: (typeof dataTypesTable.$inferSelect)[],
+  updateRows: (typeof incidentUpdates.$inferSelect)[],
 ): IncidentWithRelations {
   return {
     ...(incident as Incident),
@@ -258,6 +267,11 @@ function hydrate(
         (a, b) =>
           Number(b.special) - Number(a.special) || a.labelEn.localeCompare(b.labelEn),
       ),
+    // Newest first: a reader opening a record they already know wants to see
+    // what changed since, not to re-read the original note.
+    updates: (updateRows as IncidentUpdate[])
+      .slice()
+      .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime()),
   };
 }
 
@@ -331,4 +345,24 @@ export async function listAllIncidentSlugs(): Promise<string[]> {
 export async function listPublishedForFeed(limit = 50): Promise<IncidentWithRelations[]> {
   const paged = await listIncidents({ status: 'PUBLISHED' }, { page: 1, perPage: limit });
   return paged.items;
+}
+
+/* ---------------------------------------------------------------------- */
+/* Editorial trail                                                         */
+/* ---------------------------------------------------------------------- */
+
+export async function addIncidentUpdate(
+  input: Omit<IncidentUpdate, 'id' | 'createdAt'> & { id?: string },
+): Promise<IncidentUpdate> {
+  const db = await getDb();
+  const [created] = await db
+    .insert(incidentUpdates)
+    .values({ ...input, id: input.id ?? randomId('upd'), createdAt: new Date() })
+    .returning();
+  return created as IncidentUpdate;
+}
+
+export async function removeIncidentUpdate(id: string): Promise<void> {
+  const db = await getDb();
+  await db.delete(incidentUpdates).where(eq(incidentUpdates.id, id));
 }

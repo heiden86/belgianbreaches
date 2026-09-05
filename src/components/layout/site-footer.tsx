@@ -17,6 +17,7 @@ function columns(t: Dictionary) {
         { path: '/sectors', label: t.nav.sectors, localized: true },
         { path: '/organisations', label: t.nav.organisations, localized: true },
         { path: '/groups', label: t.footer.threatActors, localized: true },
+        { path: '/regulator', label: t.nav.regulator, localized: true },
         { path: '/statistics', label: t.nav.statistics, localized: true },
         { path: '/map', label: t.nav.map, localized: true },
       ],
@@ -38,6 +39,7 @@ function columns(t: Dictionary) {
         { path: '/rss.xml', label: t.footer.rssFeed, localized: false },
         { path: '/sitemap.xml', label: t.footer.sitemap, localized: false },
         { path: '/alerts', label: t.footer.nationalAlerts, localized: true },
+        { path: '/watchlist', label: t.nav.watchlist, localized: true },
       ],
     },
   ];

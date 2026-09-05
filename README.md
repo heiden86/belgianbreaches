@@ -369,7 +369,9 @@ used as reference data; the claims attached to them in the fixtures are fictiona
   hashing, the Belgium scoring rules, all five deduplication levels, OpenGraph extraction, and the
   claim-confidence grid (thresholds, unknown slugs, the not-assessed case), and the i18n layer
   (locale paths, Accept-Language negotiation, dictionary completeness and shape), and the sector
-  vocabulary (alias folding, no alias claimed twice, unknown slugs matching nothing).
+  vocabulary (alias folding, no alias claimed twice, unknown slugs matching nothing), the APD
+  parser against a verbatim markup fixture, and the alert layer (HMAC tokens, digest filtering,
+  the first-digest window).
 - **Integration** — a real isolated D1-compatible SQLite database: raw item → scoring → dedupe → inbox → promotion →
   publication → statistics → merging a second outlet into an existing incident.
 - **Smoke** — boots the production build and asserts status and content on the homepage, the
@@ -552,7 +554,85 @@ could not confirm.
 
 ---
 
-## 21. Roadmap
+## 21. The regulator stream
+
+`/{locale}/regulator` carries decisions of the Belgian Data Protection Authority.
+
+The authority publishes no feed. It does expose the JSON endpoint its own search
+page uses — `/citoyen/chercher.json`, advertised in the page as
+`data-ajax-search-form` — which answers with `cache-control: max-age=600, public`
+and carries `load_more_path` for pagination. Its `html_results` field is a
+rendered fragment rather than structured data, so `connectors/apd.ts` parses it,
+and `tests/apd.test.ts` holds a verbatim slice of that markup so a redesign on
+their side fails a test instead of quietly emptying the page. Their robots.txt
+allows this (`Disallow: /_` only) and asks for a five-second crawl delay; the
+source polls every six hours.
+
+**These are not incidents**, and the code says so in three places: the source is
+configured with `stream: 'regulator'` rather than `alerts`, the connector sets
+`suggestedIncidentType: null` so no type-based promotion shortcut can pick it up,
+and the page leads with a note explaining that a decision is an enforcement
+outcome — often years later, frequently about something that was never a breach.
+
+---
+
+## 22. Email alerts
+
+`/{locale}/watchlist`, with `/confirm` and `/unsubscribe` beside it.
+
+A platform about data protection cannot have a careless signup, so:
+
+- **Double opt-in.** A row is `PENDING` and nothing but the confirmation is ever
+  sent to it. The confirmation token is stored as a SHA-256 hash and cleared on
+  use, so a link leaked from a mailbox cannot be replayed.
+- **The unsubscribe token is derived, not stored.** Every digest has to carry a
+  working link months after confirmation, so a stored random token would have to
+  sit in the clear — a working "unsubscribe anyone" capability in any dump. It is
+  an HMAC of the row id under `AUTH_SECRET` instead, verified in constant time,
+  and nothing about it is in the database.
+- **The form is not an oracle.** It never reveals whether an address is already
+  subscribed, and a filled honeypot gets the same answer a person would.
+- **Minimal data, with an expiry.** Address, language, preferences. No name, no
+  IP, no tracking pixel. Unconfirmed rows are deleted after fourteen days;
+  unsubscribed rows are kept so a re-subscription must go through opt-in again.
+- **Every message carries RFC 8058 one-click unsubscribe**, and acting on GET is
+  safe because the token is an HMAC.
+
+Delivery goes through a provider's HTTPS API — Workers cannot open an SMTP
+socket. Resend is implemented; swapping it means one object with the same shape.
+**With no provider configured the mailer reports failure rather than succeeding**,
+the form is disabled with a notice, and `/api/cron/alerts` returns
+`mailerConfigured: false`. A no-op that returned ok would log "sent 40 emails" on
+a system that sent none.
+
+The filter that decides who gets told what lives in `lib/alerts/filter.ts`, apart
+from the database and the mailer, so it can be tested without booting either —
+a bug there sends person A a record that only matched person B's filters.
+
+```bash
+curl -X POST -H "Authorization: Bearer $CRON_SECRET" \
+     "https://your-host/api/cron/alerts?frequency=DAILY"
+```
+
+---
+
+## 23. The editorial trail
+
+Records gain dated follow-up entries — `UPDATE`, `CORRECTION`, `CLARIFICATION`,
+`RESPONSE` — rendered on the incident page under the summary.
+
+A correction is **not** an edit. Silently rewriting a page that named an
+organisation erases the fact that it was described wrongly for a while, so a
+correction is appended and the original text stays where it was. `RESPONSE`
+carries the organisation's own words and is toned differently, so a reader can
+tell who is speaking without reading to the end.
+
+The newest entry also drives `dateModified` in the page's structured data, so a
+syndicated copy shows the record actually moved.
+
+---
+
+## 24. Roadmap
 
 **V1.1** — email / Telegram / Discord / webhook notifications, shared
 rate-limit store.
@@ -568,7 +648,7 @@ explicit, and every figure is computed from the database — but none of them ar
 
 ---
 
-## 22. Editorial commitment
+## 25. Editorial commitment
 
 BelgianBreaches documents incidents, their sources and their verification status. It does not
 republish stolen data. Corrections are handled by a human editor through

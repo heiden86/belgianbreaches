@@ -113,6 +113,8 @@ export const fr: Dictionary = {
   },
 
   nav: {
+    watchlist: 'Alertes e-mail',
+    regulator: 'Régulateur',
     sectors: 'Secteurs',
     afterBreach: 'Après une fuite',
     incidents: 'Incidents',
@@ -612,6 +614,108 @@ export const fr: Dictionary = {
       "Cette page est un résumé, pas un avis juridique, et elle peut se périmer. En cas de divergence avec l'autorité vers laquelle elle renvoie, c'est l'autorité qui a raison.",
     relatedTitle: 'À lire aussi',
     readMethodology: 'Comment les fiches sont qualifiées ici',
+  },
+
+  regulator: {
+    metaTitle: 'Régulateur',
+    metaDescription:
+      "Décisions de l'Autorité de protection des données, collectées telles que publiées. Des suites réglementaires, pas des incidents.",
+    eyebrow: 'Application',
+    title: 'Autorité de protection des données',
+    lede: "Ce que l'autorité de contrôle belge a décidé, collecté depuis sa propre liste de publications. Il s'agit d'activité réglementaire, pas d'un relevé de fuites.",
+    notIncidentsTitle: 'Ce ne sont pas des incidents',
+    notIncidentsBody:
+      "Une décision est une suite réglementaire, souvent des années après les faits et fréquemment à propos de quelque chose qui n'a jamais été une fuite : un droit d'accès refusé, une caméra illicite, un fichier de prospection. Elle reste dans son propre flux et ne devient jamais une fiche d'incident par elle-même.",
+    total: (count: number) => `${count} publications collectées`,
+    perYear: 'Publications par année',
+    byKind: 'Par nature',
+    kindSubstance: 'Décision quant au fond',
+    kindDismissed: 'Classement sans suite',
+    kindDecision: 'Décision',
+    kindSettlement: 'Décision de transaction',
+    kindWarning: 'Avertissement',
+    kindReprimand: 'Réprimande',
+    kindCourt: 'Arrêt de la Cour des marchés',
+    kindOther: 'Autre',
+    emptyTitle: 'Aucune publication collectée pour le moment',
+    emptyDescription: "Lancez un cycle de collecte pour interroger l'autorité.",
+    openOriginal: 'Ouvrir la publication',
+    sourceNote:
+      "Collecté depuis la liste de publications de l'autorité. Les documents sont liés à leur source et jamais réhébergés ; l'autorité les publie dans la langue de la procédure d'origine.",
+    yearUnknown: 'Sans date',
+  },
+
+  updates: {
+    heading: 'Suivi éditorial',
+    lede: 'Ce qui a changé sur cette fiche après sa publication, et quand.',
+    kindUpdate: 'Mise à jour',
+    kindCorrection: 'Correction',
+    kindClarification: 'Précision',
+    kindResponse: "Réponse de l'organisation",
+    correctionNote:
+      "Les corrections sont ajoutées, jamais appliquées en silence. Le texte d'origine reste en place.",
+    addHeading: 'Ajouter au suivi',
+    kindLabel: 'Nature',
+    bodyLabel: 'Entrée',
+    bodyHint: 'Ce qui a changé, et ce que cela change à la fiche. 10 à 2000 caractères.',
+    dateLabel: 'Datée du',
+    submit: "Ajouter l'entrée",
+    remove: 'Retirer',
+    empty: 'Rien n’a été ajouté depuis la publication.',
+  },
+
+  watchlist: {
+    metaTitle: 'Alertes e-mail',
+    metaDescription:
+      "Recevez un résumé des nouvelles fiches concernant les secteurs de votre choix. Double opt-in, désinscription en un clic, rien de conservé au-delà de l'adresse.",
+    eyebrow: 'Alertes',
+    title: 'Alertes e-mail',
+    lede: "Un résumé de ce qui a été publié, filtré selon ce que vous avez demandé. Pas de pixel de suivi, pas de tiers, et aucun message que vous n'avez pas demandé.",
+    emailLabel: 'Adresse e-mail',
+    frequencyLabel: 'Fréquence',
+    daily: 'Quotidienne',
+    weekly: 'Hebdomadaire',
+    sectorsLabel: 'Secteurs',
+    sectorsHint: 'Ne cochez rien pour être informé de tous.',
+    typesLabel: "Types d'incident",
+    typesHint: 'Ne cochez rien pour être informé de tous.',
+    confirmedOnlyLabel: 'Uniquement les fiches confirmées par une source officielle',
+    confirmedOnlyHint:
+      "La plupart des fiches ici sont des revendications non vérifiées. Cochez ceci pour n'être averti qu'une fois qu'une organisation ou une autorité a confirmé.",
+    submit: 'Envoyez-moi le lien de confirmation',
+    privacyHeading: 'Ce que devient votre adresse',
+    privacyBody:
+      "Elle est conservée pour vous envoyer ces résumés, et rien d'autre. Pas de nom, pas d'adresse IP, aucun suivi. Rien n'est envoyé tant que vous n'avez pas suivi le lien que nous vous adressons, une adresse non confirmée est supprimée après quatorze jours, et chaque message contient une désinscription en un clic.",
+    pendingTitle: 'Vérifiez votre boîte',
+    pendingBody:
+      "Si cette adresse peut recevoir notre courrier, un lien de confirmation est en route. Rien n'est envoyé tant que vous ne l'avez pas suivi. Nous n'indiquons pas si l'adresse était déjà inscrite : cela permettrait de tester des adresses via ce formulaire.",
+    errorGeneric: "Cela n'a pas fonctionné. Vérifiez l'adresse et réessayez.",
+    errorEmail: 'Saisissez une adresse e-mail valide.',
+    errorMailer:
+      "La confirmation n'a pas pu être envoyée : aucun fournisseur de messagerie n'est configuré sur ce déploiement. Rien n'a été enregistré pour votre adresse.",
+    confirmTitle: 'Inscription confirmée',
+    confirmBody:
+      'Vous recevrez le prochain résumé. Vous pouvez arrêter à tout moment avec le lien ci-dessous.',
+    confirmInvalidTitle: "Ce lien n'est plus valable",
+    confirmInvalidBody:
+      'Un lien de confirmation ne peut servir qu’une fois. Réinscrivez-vous pour en obtenir un nouveau.',
+    unsubscribeTitle: 'Désinscription effectuée',
+    unsubscribeBody: 'Plus aucun résumé ne sera envoyé à cette adresse.',
+    unsubscribeInvalidTitle: "Ce lien n'est pas valable",
+    unsubscribeInvalidBody:
+      "Utilisez le lien de désinscription figurant dans l'un des résumés reçus, ou écrivez-nous.",
+    unsubscribeNow: 'Se désinscrire',
+    keepThisLink: 'Conservez ce lien si vous souhaitez vous désinscrire plus tard',
+    backToSubscribe: 'Retour à la page des alertes',
+    digestSubject: (count: number) =>
+      `${count} ${count === 1 ? 'nouvelle fiche' : 'nouvelles fiches'} sur BelgianBreaches`,
+    digestIntro: (count: number) =>
+      `${count} ${count === 1 ? 'nouvelle fiche correspond' : 'nouvelles fiches correspondent'} à votre alerte. Chaque ligne indique son statut de vérification — une revendication n'est pas une attaque confirmée.`,
+    digestCaveat:
+      "Les fiches marquées Revendiqué proviennent d'un groupe criminel et n'ont pas été confirmées de façon indépendante.",
+    unsubscribeLine: 'Se désinscrire',
+    notConfiguredNotice:
+      "L'envoi d'e-mails n'est pas configuré sur ce déploiement, le formulaire est donc désactivé. Le mécanisme d'inscription est complet — seul l'identifiant du fournisseur manque.",
   },
 
   methodology: {

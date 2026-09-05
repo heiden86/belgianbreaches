@@ -242,3 +242,76 @@ export async function lastDiscoveredAt(): Promise<Date | null> {
     .from(rawFeedItems);
   return row?.value ? new Date(row.value * 1000) : null;
 }
+
+/**
+ * Publications from the data-protection authority (APD / GBA).
+ *
+ * Kept in its own stream rather than folded into the alerts feed: an
+ * enforcement decision is neither a national warning nor a Belgian incident,
+ * and presenting it as either would misstate what it is.
+ */
+export async function listRegulatorItems(limit = 60): Promise<RawFeedItemWithSource[]> {
+  const db = await getDb();
+  const rows = await db
+    .select({ item: rawFeedItems, source: sources })
+    .from(rawFeedItems)
+    .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
+    .where(sql`${sources.config} ->> 'stream' = 'regulator'`)
+    .orderBy(desc(sql`coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt})`))
+    .limit(limit);
+
+  return rows.map((row) => ({
+    ...(row.item as RawFeedItem),
+    source: (row.source as Source | null) ?? null,
+  }));
+}
+
+export interface RegulatorStats {
+  /** Publications per calendar year, oldest first. */
+  byYear: { key: string; value: number }[];
+  /** Counts per act kind, as recorded by the connector. */
+  byKind: { key: string; value: number }[];
+  total: number;
+}
+
+/**
+ * Counts over the regulator stream.
+ *
+ * Grouped on the JSON `decision_kind` the connector wrote rather than on the
+ * title, so a change in the authority's wording shows up in one place — the
+ * connector — instead of silently reshaping this chart.
+ */
+export async function getRegulatorStats(): Promise<RegulatorStats> {
+  const db = await getDb();
+  const year = sql<string>`strftime('%Y', coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt}), 'unixepoch')`;
+  const kind = sql<string>`${rawFeedItems.rawPayload} ->> 'decision_kind'`;
+  const stream = sql`${sources.config} ->> 'stream' = 'regulator'`;
+
+  const [yearRows, kindRows, totalRow] = await Promise.all([
+    db
+      .select({ key: year, value: sql<number>`count(*)` })
+      .from(rawFeedItems)
+      .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
+      .where(stream)
+      .groupBy(year)
+      .orderBy(year),
+    db
+      .select({ key: kind, value: sql<number>`count(*)` })
+      .from(rawFeedItems)
+      .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
+      .where(stream)
+      .groupBy(kind)
+      .orderBy(desc(sql`count(*)`)),
+    db
+      .select({ value: sql<number>`count(*)` })
+      .from(rawFeedItems)
+      .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
+      .where(stream),
+  ]);
+
+  return {
+    byYear: yearRows.filter((row) => row.key !== null),
+    byKind: kindRows.map((row) => ({ key: row.key ?? 'OTHER', value: row.value })),
+    total: totalRow[0]?.value ?? 0,
+  };
+}

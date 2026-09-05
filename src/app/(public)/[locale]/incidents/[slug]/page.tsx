@@ -11,6 +11,7 @@ import {
   trustLabel,
 } from '@/components/incidents/status-badges';
 import { IncidentCard } from '@/components/incidents/incident-card';
+import { EditorialTrail } from '@/components/incidents/editorial-trail';
 import {
   ClaimConfidenceBadge,
   ClaimConfidenceBreakdown,
@@ -115,7 +116,7 @@ export default async function IncidentPage({
     headline: incident.title,
     description: incident.shortDescription,
     datePublished: incident.publishedAt?.toISOString(),
-    dateModified: incident.updatedAt.toISOString(),
+    dateModified: (incident.updates[0]?.publishedAt ?? incident.updatedAt).toISOString(),
     about: org ? { '@type': 'Organization', name: org.name } : undefined,
     inLanguage: LOCALE_TAGS[locale],
     publisher: { '@type': 'Organization', name: 'BelgianBreaches' },
@@ -228,6 +229,8 @@ export default async function IncidentPage({
               </p>
             ) : null}
           </section>
+
+          <EditorialTrail updates={incident.updates} locale={locale} />
 
           <section>
             <SectionHeading eyebrow={t.incident.chronology} title={t.incident.timeline} />

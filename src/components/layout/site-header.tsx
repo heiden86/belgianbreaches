@@ -17,8 +17,10 @@ const NAV = [
   { path: '/sectors', key: 'sectors' },
   { path: '/organisations', key: 'organisations' },
   { path: '/groups', key: 'groups' },
+  { path: '/regulator', key: 'regulator' },
   { path: '/statistics', key: 'statistics' },
   { path: '/map', key: 'map' },
+  { path: '/watchlist', key: 'watchlist' },
   { path: '/methodology', key: 'methodology' },
 ] as const;
 

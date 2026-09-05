@@ -18,11 +18,13 @@ import { CLAIM_SIGNAL_BY_SLUG, confidenceFor } from '@/config/claim-signals';
 import { setIncidentDataTypes } from '@/lib/db/queries/data-types';
 import {
   addIncidentSource,
+  addIncidentUpdate,
   createIncident,
   deleteIncident,
   getIncidentById,
   listAllIncidentSlugs,
   removeIncidentSource,
+  removeIncidentUpdate,
   updateIncident,
 } from '@/lib/db/queries/incidents';
 import { deleteRawItem, getRawItem, updateRawItem } from '@/lib/db/queries/raw-items';
@@ -35,6 +37,7 @@ import { uniqueSlug } from '@/lib/utils/slug';
 import {
   IMPACT_BASES,
   INCIDENT_STATUSES,
+  INCIDENT_UPDATE_KINDS,
   INCIDENT_TYPES,
   SEVERITIES,
   SOURCE_TYPES,
@@ -365,6 +368,66 @@ export async function saveIncident(
   revalidatePath('/admin/incidents');
   revalidatePath('/incidents');
   redirect(`/admin/incidents/${incidentId}?saved=1`);
+}
+
+/* ---------------------------------------------------------------------- */
+/* Editorial trail                                                         */
+/* ---------------------------------------------------------------------- */
+
+const incidentUpdateSchema = z.object({
+  incidentId: z.string().min(1).max(64),
+  kind: z.enum(INCIDENT_UPDATE_KINDS),
+  body: z.string().trim().min(10).max(2000),
+  publishedAt: optionalDate,
+});
+
+/**
+ * Appends a dated entry to a record's public trail.
+ *
+ * Never rewrites the incident itself. A correction that edited the original
+ * text would erase the fact that a named organisation was described wrongly for
+ * a while, which is exactly what this trail exists to prevent.
+ */
+export async function appendIncidentUpdate(formData: FormData): Promise<void> {
+  const session = await requireAdmin('/admin/incidents');
+  const parsed = incidentUpdateSchema.parse(Object.fromEntries(formData.entries()));
+
+  const created = await addIncidentUpdate({
+    incidentId: parsed.incidentId,
+    kind: parsed.kind,
+    body: parsed.body,
+    publishedAt: parsed.publishedAt ?? new Date(),
+  });
+
+  await logAudit({
+    userId: session.userId,
+    action: 'append_incident_update',
+    entityType: 'incident',
+    entityId: parsed.incidentId,
+    after: { updateId: created.id, kind: created.kind },
+  });
+
+  revalidatePath(`/admin/incidents/${parsed.incidentId}`);
+  revalidatePath('/incidents');
+}
+
+export async function deleteIncidentUpdate(formData: FormData): Promise<void> {
+  const session = await requireAdmin('/admin/incidents');
+  const id = z.string().min(1).max(64).parse(formData.get('id'));
+  const incidentId = z.string().min(1).max(64).parse(formData.get('incidentId'));
+
+  await removeIncidentUpdate(id);
+  // Removing a published entry is an editorial act, so it is logged as one.
+  await logAudit({
+    userId: session.userId,
+    action: 'delete_incident_update',
+    entityType: 'incident',
+    entityId: incidentId,
+    before: { updateId: id },
+  });
+
+  revalidatePath(`/admin/incidents/${incidentId}`);
+  revalidatePath('/incidents');
 }
 
 export async function removeIncident(formData: FormData): Promise<void> {

@@ -13,11 +13,14 @@ import {
   CLAIM_CONFIDENCES,
   IMPACT_BASES,
   INCIDENT_STATUSES,
+  INCIDENT_UPDATE_KINDS,
   INCIDENT_TYPES,
   INGESTION_STATUSES,
   RAW_ITEM_STATUSES,
   SEVERITIES,
   SOURCE_TYPES,
+  SUBSCRIPTION_FREQUENCIES,
+  SUBSCRIPTION_STATUSES,
   TRUST_LEVELS,
   VERIFICATION_STATUSES,
 } from '@/types/enums';
@@ -256,6 +259,76 @@ export const incidentSources = sqliteTable(
   },
   (table) => ({
     incidentIdx: index('incident_sources_incident_idx').on(table.incidentId),
+  }),
+);
+
+/**
+ * The public editorial trail on an incident.
+ *
+ * Append-only in spirit: entries are dated, attributed to a kind, and rendered
+ * on the record in chronological order. Deleting one is possible from the admin
+ * but is an editorial act, not a tidy-up — the whole point is that a reader can
+ * see what changed and when.
+ */
+export const incidentUpdates = sqliteTable(
+  'incident_updates',
+  {
+    id: text('id').primaryKey(),
+    incidentId: text('incident_id')
+      .notNull()
+      .references(() => incidents.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: INCIDENT_UPDATE_KINDS }).notNull().default('UPDATE'),
+    body: text('body').notNull(),
+    /** When the entry was written, editable so a backdated note stays honest. */
+    publishedAt: integer('published_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  },
+  (table) => ({
+    incidentIdx: index('incident_updates_incident_idx').on(table.incidentId),
+    publishedIdx: index('incident_updates_published_idx').on(table.publishedAt),
+  }),
+);
+
+/**
+ * Email alert subscriptions.
+ *
+ * The only table here that holds personal data, so it holds as little as
+ * possible: an address, a language, what the person asked to hear about, and
+ * the two tokens. No name, no IP, no user agent — none of it would improve the
+ * product and all of it would have to be defended.
+ *
+ * The confirmation token is stored as a SHA-256 hash and only ever travels in
+ * the link that was mailed — the same reasoning as a password digest, applied to
+ * a capability URL. The unsubscribe token is not stored at all: it is an HMAC of
+ * the row id under the server secret, so every message can regenerate the link
+ * without the database ever holding something that grants the capability.
+ */
+export const alertSubscriptions = sqliteTable(
+  'alert_subscriptions',
+  {
+    id: text('id').primaryKey(),
+    email: text('email').notNull(),
+    locale: text('locale').notNull().default('en'),
+    status: text('status', { enum: SUBSCRIPTION_STATUSES }).notNull().default('PENDING'),
+    frequency: text('frequency', { enum: SUBSCRIPTION_FREQUENCIES }).notNull().default('DAILY'),
+    /** Sector slugs; empty means "every sector". */
+    sectors: text('sectors', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** Incident types; empty means "every type". */
+    incidentTypes: text('incident_types', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** Only send once a record reaches this verification state, when set. */
+    confirmedOnly: integer('confirmed_only', { mode: 'boolean' }).notNull().default(false),
+    confirmTokenHash: text('confirm_token_hash'),
+    confirmedAt: integer('confirmed_at', { mode: 'timestamp' }),
+    unsubscribedAt: integer('unsubscribed_at', { mode: 'timestamp' }),
+    /** Watermark: only incidents published after this are ever included. */
+    lastSentAt: integer('last_sent_at', { mode: 'timestamp' }),
+    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+  },
+  (table) => ({
+    emailIdx: uniqueIndex('alert_subscriptions_email_idx').on(table.email),
+    statusIdx: index('alert_subscriptions_status_idx').on(table.status),
+    confirmIdx: index('alert_subscriptions_confirm_idx').on(table.confirmTokenHash),
   }),
 );
 

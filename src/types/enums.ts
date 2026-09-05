@@ -50,6 +50,37 @@ export type ImpactBasis = (typeof IMPACT_BASES)[number];
 export const CLAIM_CONFIDENCES = ['LOW', 'MEDIUM', 'HIGH'] as const;
 export type ClaimConfidence = (typeof CLAIM_CONFIDENCES)[number];
 
+/**
+ * Kinds of editorial follow-up written on a record after publication.
+ *
+ * A CORRECTION is not an edit. Silently rewriting a page that named an
+ * organisation would erase the fact that we got it wrong, so a correction is an
+ * appended, dated entry that says what was wrong — the original text stays put
+ * and the trail is public.
+ */
+export const INCIDENT_UPDATE_KINDS = [
+  'UPDATE',
+  'CORRECTION',
+  'CLARIFICATION',
+  'RESPONSE',
+] as const;
+export type IncidentUpdateKind = (typeof INCIDENT_UPDATE_KINDS)[number];
+
+/**
+ * Lifecycle of an email subscription.
+ *
+ * PENDING is the default and nothing is ever sent to it but the confirmation
+ * itself: this is double opt-in, which the GDPR effectively requires for
+ * consent-based mail and which a platform about data protection cannot
+ * plausibly skip. UNSUBSCRIBED rows are kept rather than deleted so a later
+ * re-subscription cannot be forged and so the record of the withdrawal survives.
+ */
+export const SUBSCRIPTION_STATUSES = ['PENDING', 'ACTIVE', 'UNSUBSCRIBED'] as const;
+export type SubscriptionStatus = (typeof SUBSCRIPTION_STATUSES)[number];
+
+export const SUBSCRIPTION_FREQUENCIES = ['DAILY', 'WEEKLY'] as const;
+export type SubscriptionFrequency = (typeof SUBSCRIPTION_FREQUENCIES)[number];
+
 export const SEVERITIES = ['INFO', 'LOW', 'MEDIUM', 'HIGH', 'CRITICAL', 'UNKNOWN'] as const;
 export type Severity = (typeof SEVERITIES)[number];
 

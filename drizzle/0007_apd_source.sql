@@ -1,0 +1,5 @@
+-- The data-protection authority as a collection source. Kept out of 0001_seed.sql
+-- because that migration has already run in production; a new source is a new
+-- migration, never an edit to an applied one.
+INSERT OR IGNORE INTO `sources` (`id`, `name`, `slug`, `type`, `connector`, `base_url`, `feed_url`, `enabled`, `poll_interval`, `language`, `country`, `logo_url`, `trust_level`, `config`, `description`, `consecutive_errors`, `last_run_at`, `last_success_at`, `last_error_message`, `created_at`, `updated_at`)
+VALUES ('src_777e64b2567d3ef28af39dc1', 'APD / GBA decisions', 'apd-decisions', 'json', 'apd', 'https://www.autoriteprotectiondonnees.be', NULL, 1, 360, 'fr', 'BE', NULL, 'OFFICIAL', '{"stream":"regulator","bypassBelgiumFilter":true,"limit":25}', 'Decisions of the Belgian Data Protection Authority. Regulatory outcomes, often years after the fact and frequently about something that was never a breach — they feed the /regulator stream, never the incident inbox.', 0, NULL, NULL, NULL, 1788631934, 1788631934);

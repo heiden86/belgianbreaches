@@ -1,5 +1,6 @@
 import type { ConnectionResult, ConnectorContext, FeedConnector, RawFeedPayload } from '@/types';
 
+import { apdConnector } from './apd';
 import { ransomwareLiveConnector } from './ransomware-live';
 import { rssConnector } from './rss';
 
@@ -27,6 +28,7 @@ export const manualConnector: FeedConnector = {
 const REGISTRY = new Map<string, FeedConnector>([
   [rssConnector.id, rssConnector],
   [ransomwareLiveConnector.id, ransomwareLiveConnector],
+  [apdConnector.id, apdConnector],
   [manualConnector.id, manualConnector],
 ]);
 
@@ -58,4 +60,4 @@ export function buildContext(source: {
   };
 }
 
-export { ransomwareLiveConnector, rssConnector };
+export { apdConnector, ransomwareLiveConnector, rssConnector };

@@ -86,6 +86,30 @@ export const DEFAULT_SOURCES: SourceDefinition[] = [
     config: { stream: 'alerts', bypassBelgiumFilter: true },
   },
   {
+    slug: 'apd-decisions',
+    name: 'APD / GBA decisions',
+    type: 'json',
+    connector: 'apd',
+    feedUrl: null,
+    baseUrl: 'https://www.autoriteprotectiondonnees.be',
+    language: 'fr',
+    country: 'BE',
+    trustLevel: 'OFFICIAL',
+    // The authority publishes in bursts, not continuously, and their robots.txt
+    // asks for a five-second crawl delay. Six hours is polite and loses nothing.
+    pollInterval: 360,
+    enabled: true,
+    description:
+      'Decisions of the Belgian Data Protection Authority. Regulatory outcomes, often years after the fact and frequently about something that was never a breach — they feed the /regulator stream, never the incident inbox.',
+    /**
+     * `regulator`, not `alerts`: an APD decision is neither a national warning
+     * nor a Belgian incident, and mixing it into either would misrepresent both.
+     * The Belgium gate is bypassed because the authority is Belgian by
+     * definition and its titles rarely say so.
+     */
+    config: { stream: 'regulator', bypassBelgiumFilter: true, limit: 25 },
+  },
+  {
     slug: 'ransomware-live',
     name: 'ransomware.live',
     type: 'api',

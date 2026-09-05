@@ -2,6 +2,9 @@ import type {
   ClaimConfidence,
   ImpactBasis,
   IncidentStatus,
+  IncidentUpdateKind,
+  SubscriptionFrequency,
+  SubscriptionStatus,
   IncidentType,
   IngestionStatus,
   RawItemStatus,
@@ -196,6 +199,31 @@ export interface DataType {
   special: boolean;
 }
 
+/** One dated editorial entry appended to a published incident. */
+export interface IncidentUpdate {
+  id: string;
+  incidentId: string;
+  kind: IncidentUpdateKind;
+  body: string;
+  publishedAt: Date;
+  createdAt: Date;
+}
+
+export interface AlertSubscription extends Timestamped {
+  id: string;
+  email: string;
+  locale: string;
+  status: SubscriptionStatus;
+  frequency: SubscriptionFrequency;
+  sectors: string[];
+  incidentTypes: string[];
+  confirmedOnly: boolean;
+  confirmTokenHash: string | null;
+  confirmedAt: Date | null;
+  unsubscribedAt: Date | null;
+  lastSentAt: Date | null;
+}
+
 export interface Tag {
   id: string;
   name: string;
@@ -226,6 +254,7 @@ export interface IncidentWithRelations extends Incident {
   tags: Tag[];
   media: IncidentMedia[];
   dataTypes: DataType[];
+  updates: IncidentUpdate[];
 }
 
 /** Raw inbox row joined with its source. */
