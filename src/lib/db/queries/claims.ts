@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, sql, type SQL } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
 import { incidents, rawFeedItems, sources } from '@/lib/db/schema';
@@ -95,19 +95,28 @@ export async function listUnreviewedClaims(limit = 100): Promise<PublicClaim[]> 
   return rows.map((row) => toClaim(row, null));
 }
 
-export async function countUnreviewedClaims(): Promise<number> {
+export interface ClaimCountRange {
+  from?: Date;
+  to?: Date;
+}
+
+/** Count distinct, still-unreviewed claims inside an optional reporting window. */
+export async function countUnreviewedClaims(range: ClaimCountRange = {}): Promise<number> {
   const db = await getDb();
+  const claimDate = sql<number>`coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt})`;
+  const conditions: Array<SQL | undefined> = [
+    isCriminalClaim(),
+    inArray(rawFeedItems.status, UNREVIEWED),
+    isNull(rawFeedItems.duplicateOfId),
+  ];
+  if (range.from) conditions.push(gte(claimDate, Math.floor(range.from.getTime() / 1000)));
+  if (range.to) conditions.push(lte(claimDate, Math.floor(range.to.getTime() / 1000)));
+
   const [row] = await db
     .select({ value: sql<number>`count(*)` })
     .from(rawFeedItems)
     .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
-    .where(
-      and(
-        isCriminalClaim(),
-        inArray(rawFeedItems.status, UNREVIEWED),
-        isNull(rawFeedItems.duplicateOfId),
-      ),
-    );
+    .where(and(...conditions));
   return row?.value ?? 0;
 }
 

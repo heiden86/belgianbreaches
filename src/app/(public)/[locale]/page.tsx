@@ -46,6 +46,7 @@ export async function generateMetadata({
 export default async function HomePage({ params }: { params: Promise<{ locale: string }> }) {
   const locale = resolveLocale((await params).locale);
   const t = getDictionary(locale);
+  const trackingStart = new Date(Date.UTC(2025, 0, 1));
 
   const [
     kpis,
@@ -57,6 +58,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     timeline,
     confirmedImpact,
     unreviewedClaims,
+    unreviewedClaimsSince2025,
   ] = await Promise.all([
     getHomepageKpis(),
     listIncidents({ status: 'PUBLISHED' }, { page: 1, perPage: 6 }),
@@ -67,6 +69,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     listIncidents({ status: 'PUBLISHED' }, { page: 1, perPage: 8 }),
     getConfirmedImpactThisYear(),
     countUnreviewedClaims(),
+    countUnreviewedClaims({ from: trackingStart }),
   ]);
 
   const activeActors = actors.filter((actor) => actor.incidentCount > 0);
@@ -109,17 +112,26 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
 
       {/* ------------------------------ KPIs ------------------------------ */}
       <Container className="py-8">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <KpiCard
-            label={t.home.kpiIncidents(kpis.year)}
+            label={t.home.kpiCasesSince(2025)}
+            value={kpis.incidentsSince2025 + unreviewedClaimsSince2025}
+            deltaLabel={t.home.kpiCaseBreakdown(
+              kpis.incidentsSince2025,
+              unreviewedClaimsSince2025,
+            )}
+            color={CHART_COLORS.warning}
+          />
+          <KpiCard
+            label={t.home.kpiReviewedIncidents(kpis.year)}
             value={kpis.incidentsThisYear}
             delta={kpis.deltaVsPreviousYear}
             sparkline={kpis.monthlySparkline}
           />
           <KpiCard
-            label={t.home.kpiRansomware}
-            value={kpis.ransomwareThisYear}
-            deltaLabel={t.home.kpiOfIncidentsThisYear(kpis.incidentsThisYear)}
+            label={t.home.kpiUnreviewedClaimsSince(2025)}
+            value={unreviewedClaimsSince2025}
+            deltaLabel={t.home.kpiClaimsCaveat}
             color={CHART_COLORS.critical}
           />
           <KpiCard

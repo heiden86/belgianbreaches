@@ -17,6 +17,7 @@ import { Card, Container, SectionHeading } from '@/components/ui/primitives';
 import { isPeriodKey, periodLabels, periodStart, type PeriodKey } from '@/lib/db/filters';
 import { getDataTypeExposure } from '@/lib/db/queries/data-types';
 import { getImpactStats } from '@/lib/db/queries/impact';
+import { countUnreviewedClaims } from '@/lib/db/queries/claims';
 import { getStats } from '@/lib/db/queries/stats';
 import { cn } from '@/lib/utils/cn';
 import { monthLabel } from '@/lib/utils/dates';
@@ -76,7 +77,7 @@ export default async function StatisticsPage({
     { revalidate: 600 },
   )();
   const periodStartDate = range?.from ?? periodStart(period) ?? undefined;
-  const [impact, exposure] = await Promise.all([
+  const [impact, exposure, unreviewedClaims] = await Promise.all([
     unstable_cache(
       () => getImpactStats(periodStartDate),
       ['public-impact', range ? 'custom' : period, fromRaw ?? '', toRaw ?? ''],
@@ -85,6 +86,11 @@ export default async function StatisticsPage({
     unstable_cache(() => getDataTypeExposure(10), ['public-data-exposure'], {
       revalidate: 600,
     })(),
+    unstable_cache(
+      () => countUnreviewedClaims({ from: periodStartDate, to: range?.to }),
+      ['public-claim-count', range ? 'custom' : period, fromRaw ?? '', toRaw ?? ''],
+      { revalidate: 600 },
+    )(),
   ]);
   const labels = periodLabels(locale);
   const periodLabel = range ? `${fromRaw} – ${toRaw}` : labels[period];
@@ -146,15 +152,28 @@ export default async function StatisticsPage({
         ) : null}
       </Card>
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric label={t.statistics.published(periodLabel)} value={stats.totalPublished} />
+      <div className="mb-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <Metric
-          label={t.statistics.incidentsInYear(stats.currentYear)}
-          value={stats.countThisYear}
+          label={t.statistics.casesRecorded(periodLabel)}
+          value={stats.totalPublished + unreviewedClaims}
         />
+        <Metric label={t.statistics.reviewedIncidents(periodLabel)} value={stats.totalPublished} />
+        <Metric label={t.statistics.unreviewedClaims(periodLabel)} value={unreviewedClaims} />
         <Metric label={t.statistics.organisations} value={stats.organisationCount} />
         <Metric label={t.statistics.threatActors} value={stats.actorCount} />
       </div>
+
+      <Card className="mb-4 flex flex-col gap-3 border-warning-500/25 bg-warning-500/[0.04] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <p className="max-w-3xl text-sm leading-relaxed text-mist-300">
+          {t.statistics.caseCountNote(stats.totalPublished, unreviewedClaims)}
+        </p>
+        <Link
+          href={href('/claims')}
+          className="shrink-0 text-sm text-warning-500 hover:underline"
+        >
+          {t.home.unreviewedLink} →
+        </Link>
+      </Card>
 
       <Card className="mb-4 p-5">
         <SectionHeading

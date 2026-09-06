@@ -155,6 +155,12 @@ export const fr: Dictionary = {
     titleLine2: 'des cybermenaces',
     lede: "Cyberincidents, revendications de rançongiciels et fuites de données touchant des organisations belges.",
     kpiIncidents: (year: number) => `Incidents ${year}`,
+    kpiCasesSince: (year: number) => `Cas recensés depuis ${year}`,
+    kpiReviewedIncidents: (year: number) => `Incidents examinés ${year}`,
+    kpiUnreviewedClaimsSince: (year: number) => `Revendications depuis ${year}`,
+    kpiCaseBreakdown: (incidents: number, claims: number) =>
+      `${incidents} incidents examinés · ${claims} revendications non vérifiées`,
+    kpiClaimsCaveat: 'signalements criminels non vérifiés, exclus des incidents confirmés',
     kpiRansomware: 'Rançongiciels',
     kpiDataBreaches: 'Fuites de données',
     kpiPeopleImpacted: 'Personnes touchées',
@@ -322,7 +328,7 @@ export const fr: Dictionary = {
       "Volumes mensuels, types d'incidents, secteurs, provinces, groupes malveillants et statuts de vérification — calculés depuis la base de données.",
     eyebrow: 'Analyse',
     title: 'Statistiques',
-    lede: "Chaque chiffre ci-dessous est calculé à partir des fiches publiées dans la base. Les décomptes incluent des revendications non confirmées de façon indépendante — la répartition par statut de vérification indique combien.",
+    lede: "Le total des cas recensés additionne les incidents examinés et les revendications brutes, affichés séparément. Les graphiques détaillés portent uniquement sur les incidents examinés.",
     period: 'Période',
     customStart: 'Début personnalisé',
     customEnd: 'Fin personnalisée',
@@ -331,6 +337,11 @@ export const fr: Dictionary = {
     invalidRange:
       "Choisissez une date de début et de fin valides ; le début ne peut pas suivre la fin.",
     published: (period: string) => `Publiés (${period})`,
+    casesRecorded: (period: string) => `Cas recensés (${period})`,
+    reviewedIncidents: (period: string) => `Incidents examinés (${period})`,
+    unreviewedClaims: (period: string) => `Revendications non vérifiées (${period})`,
+    caseCountNote: (incidents: number, claims: number) =>
+      `${incidents} incidents ont été examinés et publiés. ${claims} revendications supplémentaires sont recensées mais restent non vérifiées ; elles ne sont donc pas additionnées aux incidents comme si elles étaient confirmées.`,
     incidentsInYear: (year: number) => `Incidents ${year}`,
     organisations: 'Organisations',
     threatActors: 'Groupes malveillants',
@@ -346,7 +357,7 @@ export const fr: Dictionary = {
     trendCaveat:
       "Une hausse d'une année sur l'autre mesure ce que cette plateforme a enregistré, pas ce qui s'est passé dans le pays. Ajouter une source, ou un groupe qui se met à publier le nom de ses victimes, fait monter cette courbe sans qu'une seule attaque de plus ait eu lieu.",
     volume: 'Volume',
-    incidentsPerMonth: 'Incidents par mois',
+    incidentsPerMonth: 'Incidents examinés par mois',
     mix: 'Répartition',
     byType: 'Par type',
     targets: 'Cibles',

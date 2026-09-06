@@ -238,6 +238,7 @@ function parseMonth(key: string | undefined): Date | null {
 export interface HomepageKpis {
   year: number;
   incidentsThisYear: number;
+  incidentsSince2025: number;
   ransomwareThisYear: number;
   dataBreachesThisYear: number;
   organisations: number;
@@ -251,6 +252,7 @@ export async function getHomepageKpis(): Promise<HomepageKpis> {
   const year = now.getUTCFullYear();
   const yearStart = new Date(Date.UTC(year, 0, 1));
   const previousStart = new Date(Date.UTC(year - 1, 0, 1));
+  const trackingStart = new Date(Date.UTC(2025, 0, 1));
 
   const countFor = async (extra?: SQL, from: Date = yearStart, to?: Date): Promise<number> => {
     const clauses: SQL[] = [eq(incidents.status, 'PUBLISHED'), gte(incidentDate(), epoch(from))];
@@ -263,8 +265,9 @@ export async function getHomepageKpis(): Promise<HomepageKpis> {
     return row?.value ?? 0;
   };
 
-  const [total, ransomware, breaches, previous, orgs, monthly] = await Promise.all([
+  const [total, since2025, ransomware, breaches, previous, orgs, monthly] = await Promise.all([
     countFor(),
+    countFor(undefined, trackingStart),
     countFor(eq(incidents.incidentType, 'RANSOMWARE')),
     countFor(eq(incidents.incidentType, 'DATA_BREACH')),
     countFor(undefined, previousStart, yearStart),
@@ -288,6 +291,7 @@ export async function getHomepageKpis(): Promise<HomepageKpis> {
   return {
     year,
     incidentsThisYear: total,
+    incidentsSince2025: since2025,
     ransomwareThisYear: ransomware,
     dataBreachesThisYear: breaches,
     organisations: orgs[0]?.value ?? 0,

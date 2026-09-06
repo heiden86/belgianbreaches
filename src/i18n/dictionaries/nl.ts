@@ -155,6 +155,12 @@ export const nl: Dictionary = {
     titleLine2: 'voor cyberdreigingen',
     lede: 'Cyberincidenten, claims van gijzelsoftwaregroepen en datalekken bij Belgische organisaties.',
     kpiIncidents: (year: number) => `Incidenten ${year}`,
+    kpiCasesSince: (year: number) => `Geregistreerde zaken sinds ${year}`,
+    kpiReviewedIncidents: (year: number) => `Nagekeken incidenten ${year}`,
+    kpiUnreviewedClaimsSince: (year: number) => `Claims sinds ${year}`,
+    kpiCaseBreakdown: (incidents: number, claims: number) =>
+      `${incidents} nagekeken incidenten · ${claims} niet-geverifieerde claims`,
+    kpiClaimsCaveat: 'niet-geverifieerde criminele meldingen, uitgesloten van bevestigde incidenten',
     kpiRansomware: 'Gijzelsoftware',
     kpiDataBreaches: 'Datalekken',
     kpiPeopleImpacted: 'Getroffen personen',
@@ -321,7 +327,7 @@ export const nl: Dictionary = {
       'Maandvolumes, incidenttypes, sectoren, provincies, dreigingsgroepen en verificatiestatus — berekend uit de databank.',
     eyebrow: 'Analyse',
     title: 'Statistieken',
-    lede: 'Elk cijfer hieronder is berekend uit gepubliceerde fiches in de databank. De tellingen bevatten claims die niet onafhankelijk zijn bevestigd — de verdeling naar verificatiestatus toont hoeveel.',
+    lede: 'Het totaal aantal geregistreerde zaken combineert nagekeken incidenten en ruwe claims, die afzonderlijk worden getoond. De detailgrafieken gaan alleen over nagekeken incidenten.',
     period: 'Periode',
     customStart: 'Aangepaste begindatum',
     customEnd: 'Aangepaste einddatum',
@@ -330,6 +336,11 @@ export const nl: Dictionary = {
     invalidRange:
       'Kies een geldige begin- en einddatum; het begin mag niet na het einde liggen.',
     published: (period: string) => `Gepubliceerd (${period})`,
+    casesRecorded: (period: string) => `Geregistreerde zaken (${period})`,
+    reviewedIncidents: (period: string) => `Nagekeken incidenten (${period})`,
+    unreviewedClaims: (period: string) => `Niet-geverifieerde claims (${period})`,
+    caseCountNote: (incidents: number, claims: number) =>
+      `${incidents} incidenten zijn nagekeken en gepubliceerd. ${claims} bijkomende claims zijn geregistreerd maar nog niet geverifieerd en worden daarom niet als bevestigde incidenten meegeteld.`,
     incidentsInYear: (year: number) => `Incidenten ${year}`,
     organisations: 'Organisaties',
     threatActors: 'Dreigingsgroepen',
@@ -345,7 +356,7 @@ export const nl: Dictionary = {
     trendCaveat:
       'Een stijging van jaar tot jaar meet wat dit platform geregistreerd heeft, niet wat er in het land gebeurd is. Een bron toevoegen, of een aanvallersgroep die namen van slachtoffers begint te publiceren, doet deze curve stijgen zonder dat er één aanval extra plaatsvond.',
     volume: 'Volume',
-    incidentsPerMonth: 'Incidenten per maand',
+    incidentsPerMonth: 'Nagekeken incidenten per maand',
     mix: 'Verdeling',
     byType: 'Per type',
     targets: 'Doelwitten',
