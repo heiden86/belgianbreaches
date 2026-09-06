@@ -669,6 +669,48 @@ export const fr: Dictionary = {
     linksAdminMatchedDescription: 'nom dans le résumé',
   },
 
+  crossBorder: {
+    metaTitle: 'Transfrontalier',
+    metaDescription:
+      "Les organisations belges appartenant à un groupe étranger, et ce qu'une annonce nommant ce groupe dit — ou ne dit pas — de la Belgique.",
+    eyebrow: 'Transfrontalier',
+    title: 'Entités belges, groupes étrangers',
+    lede: "Une part importante des organisations nommées ici appartiennent à un groupe dont le siège est ailleurs. Cela change le sens d'une fiche : ce site enregistre donc quelle entité la source a réellement nommée.",
+    noteHeading: 'Transfrontalier',
+    partOfGroup: (parent: string, country: string) =>
+      `Enregistrée comme faisant partie de ${parent}, groupe établi en ${country}.`,
+    parentLabel: 'Groupe',
+    sourceLabel: "D'où cela vient",
+    scopeHeading: 'Quelle entité a été nommée',
+    caveat:
+      "Un groupe d'extorsion annonce la marque qu'il reconnaît, pas l'entité juridique qu'il a compromise. Une annonce nommant un groupe doté d'une filiale belge ne prouve pas que des données belges ont été prises, et une annonce nommant l'entité belge ne prouve pas que le reste du groupe a été épargné. Quand une fiche sait laquelle a été nommée, elle le dit ; quand personne n'a tranché, elle le dit aussi.",
+    whyTitle: "Pourquoi cela compte ici",
+    whyBody:
+      "La Belgique est une petite économie ouverte et beaucoup de ses plus gros employeurs sont des filiales d'un groupe français, néerlandais, allemand ou luxembourgeois. Un incident est souvent traité, communiqué et notifié à l'étranger — sous un autre régulateur, dans une autre langue — pendant que l'entité belge ne dit rien. L'inverse est tout aussi fréquent : une filiale belge apparaissant sur un site de fuite sous le nom de sa maison mère.",
+    limitsTitle: "Ce que ces décomptes ne sont pas",
+    limitsBody:
+      "L'appartenance à un groupe est saisie à la main, à partir d'une source nommée, et seulement pour les organisations que quelqu'un a vérifiées. Ces chiffres décrivent donc les fiches de ce site où la question a été posée — pas l'économie belge. Une fiche sans groupe enregistré n'est pas une fiche portant sur une entreprise indépendante : c'est le plus souvent une fiche que personne n'a encore vérifiée.",
+    byCountryTitle: 'Fiches par pays du groupe',
+    byScopeTitle: "L'entité nommée par la source",
+    statsOrganisations: (count: number) =>
+      `${count} ${count === 1 ? 'organisation enregistrée' : 'organisations enregistrées'} comme faisant partie d'un groupe étranger`,
+    statsRecords: (records: number, total: number) =>
+      `${records} des ${total} fiches publiées s'y rattachent`,
+    recordsTitle: 'Fiches rattachées à un groupe étranger',
+    emptyTitle: 'Aucune appartenance transfrontalière enregistrée',
+    emptyDescription:
+      "L'appartenance à un groupe se saisit à la main, avec sa source. Rien n'est déduit ici : cette page reste vide tant qu'un rédacteur n'en a pas enregistré une.",
+    adminParentName: 'Groupe',
+    adminParentCountry: 'Pays du groupe (ISO-3166 alpha-2)',
+    adminParentSource: "Source de l'appartenance",
+    adminParentHint:
+      "L'actionnariat est une affirmation factuelle sur une entreprise nommée et cette plateforme ne tient aucun registre : un groupe exige donc une source — le site du groupe, la fiche BCE/KBO, un rapport annuel. Rien n'est déduit d'un domaine ni d'un nom.",
+    adminScope: "L'entité nommée par la source",
+    adminScopeHint:
+      "Laissez non tranché plutôt que de deviner. « Le groupe » est la réponse honnête chaque fois qu'une annonce porte une marque et que la filiale belge est une hypothèse.",
+    adminScopeNone: 'Non tranché',
+  },
+
   redaction: {
     metaTitle: 'Fiche retirée',
     badge: 'Retirée',

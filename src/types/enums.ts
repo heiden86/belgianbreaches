@@ -51,6 +51,26 @@ export const CLAIM_CONFIDENCES = ['LOW', 'MEDIUM', 'HIGH'] as const;
 export type ClaimConfidence = (typeof CLAIM_CONFIDENCES)[number];
 
 /**
+ * Which entity a record actually concerns.
+ *
+ * Belgium is a small open economy: a large share of the organisations named
+ * here are subsidiaries of a French, Dutch, German or Luxembourgish group, and
+ * an extortion group lists the brand it recognises rather than the legal entity
+ * it breached. So a listing that reads "Acme" may mean the Belgian company, or
+ * the group with a Belgian arm nobody has said anything about.
+ *
+ * BELGIAN_ENTITY — the source named the Belgian entity itself.
+ * GROUP          — the source named the group or a foreign entity of it, and
+ *                  what that means for Belgium is inferred rather than stated.
+ *
+ * Null while nobody has decided. This is a separate axis from the verification
+ * status: a GROUP record can be perfectly well confirmed and still say nothing
+ * about whether Belgian data was in the dump.
+ */
+export const ENTITY_SCOPES = ['BELGIAN_ENTITY', 'GROUP'] as const;
+export type EntityScope = (typeof ENTITY_SCOPES)[number];
+
+/**
  * Kinds of editorial follow-up written on a record after publication.
  *
  * A CORRECTION is not an edit. Silently rewriting a page that named an

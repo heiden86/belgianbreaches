@@ -29,6 +29,7 @@ const STATIC_PATHS = [
   '/after-a-breach',
   '/methodology',
   '/nis2',
+  '/cross-border',
   '/about',
   '/legal',
   '/report-error',

@@ -25,6 +25,7 @@ import {
 import { randomId } from '@/lib/utils/hash';
 import type {
   DataType,
+  EntityScope,
   Incident,
   IncidentMedia,
   IncidentSource,
@@ -74,6 +75,20 @@ function buildConditions(filters: IncidentFilters): SQL[] {
     conditions.push(
       labels.length > 0 ? inArray(organizations.sector, labels) : sql`1 = 0`,
     );
+  }
+
+  if (filters.foreignParent) {
+    // "Abroad" rather than "set": a Belgian organisation owned by a Belgian
+    // group is recorded the same way, and it is not a cross-border record.
+    conditions.push(
+      sql`${organizations.parentCountry} is not null and upper(${organizations.parentCountry}) <> 'BE'`,
+    );
+  }
+  if (filters.parentCountry) {
+    conditions.push(sql`upper(${organizations.parentCountry}) = ${filters.parentCountry.toUpperCase()}`);
+  }
+  if (filters.entityScopes?.length) {
+    conditions.push(inArray(incidents.entityScope, filters.entityScopes));
   }
 
   if (filters.search) {
@@ -285,12 +300,24 @@ function hydrate(
  */
 export type IncidentInput = Omit<
   Incident,
-  'createdAt' | 'updatedAt' | 'id' | 'redactedAt' | 'redactionReason' | 'redactionNote'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'id'
+  | 'redactedAt'
+  | 'redactionReason'
+  | 'redactionNote'
+  | 'entityScope'
 > & {
   id?: string;
   redactedAt?: Date | null;
   redactionReason?: RedactionReason | null;
   redactionNote?: string | null;
+  /**
+   * Optional for the same reason as the redaction columns: deciding whether a
+   * source named the Belgian entity or the group it belongs to is a judgement,
+   * and promotion from the inbox has nothing to base it on.
+   */
+  entityScope?: EntityScope | null;
 };
 
 export async function createIncident(input: IncidentInput): Promise<Incident> {

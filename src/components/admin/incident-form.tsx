@@ -6,6 +6,7 @@ import { useFormStatus } from 'react-dom';
 import { IDLE, type ActionState } from '@/app/admin/action-state';
 import { saveIncident } from '@/app/admin/actions';
 import { Button } from '@/components/ui/primitives';
+import { entityScopeLabel } from '@/i18n/vocabulary';
 import { CLAIM_SIGNALS, confidenceFor } from '@/config/claim-signals';
 import {
   DATA_TYPES,
@@ -17,6 +18,7 @@ import {
   IMPACT_BASES,
   IMPACT_BASIS_LABELS,
   EDITABLE_INCIDENT_STATUSES,
+  ENTITY_SCOPES,
   INCIDENT_TYPES,
   INCIDENT_TYPE_LABELS,
   SEVERITIES,
@@ -126,6 +128,24 @@ export function IncidentForm({
             {VERIFICATION_STATUSES.map((status) => (
               <option key={status} value={status}>
                 {VERIFICATION_STATUS_LABELS[status]}
+              </option>
+            ))}
+          </select>
+        </Field>
+
+        <Field label="Which entity the source named">
+          <select
+            name="entityScope"
+            defaultValue={incident?.entityScope ?? ''}
+            className={INPUT}
+          >
+            {/* Undecided is the default and a real answer: guessing between a
+                Belgian subsidiary and its group is exactly the assumption this
+                field exists to stop. */}
+            <option value="">Not decided</option>
+            {ENTITY_SCOPES.map((scope) => (
+              <option key={scope} value={scope}>
+                {entityScopeLabel(scope, 'en')}
               </option>
             ))}
           </select>

@@ -1,6 +1,7 @@
 import type { Locale } from './config';
 import type {
   ClaimConfidence,
+  EntityScope,
   ImpactBasis,
   IncidentType,
   RedactionReason,
@@ -269,3 +270,65 @@ export const REDACTION_REASON_LABELS: ByLocale<RedactionReason> = {
     DUPLICATE: 'Het record was een duplicaat',
   },
 };
+
+/**
+ * Which entity a source named — the two answers and the absence of one.
+ *
+ * "Not decided" is a key here rather than a fallback string, because it is a
+ * real editorial state and has to read as deliberately as the other two: a
+ * reader who cannot tell an unassessed record from an assessed one has been
+ * told less than nothing.
+ */
+type EntityScopeKey = EntityScope | 'UNASSESSED';
+
+export const ENTITY_SCOPE_LABELS: ByLocale<EntityScopeKey> = {
+  en: {
+    BELGIAN_ENTITY: 'The Belgian entity',
+    GROUP: 'The group',
+    UNASSESSED: 'Not decided',
+  },
+  fr: {
+    BELGIAN_ENTITY: "L'entité belge",
+    GROUP: 'Le groupe',
+    UNASSESSED: 'Non tranché',
+  },
+  nl: {
+    BELGIAN_ENTITY: 'De Belgische entiteit',
+    GROUP: 'De groep',
+    UNASSESSED: 'Niet beslist',
+  },
+};
+
+export const ENTITY_SCOPE_NOTES: ByLocale<EntityScopeKey> = {
+  en: {
+    BELGIAN_ENTITY:
+      'The source named the Belgian entity itself. What that means for the rest of the group is unknown.',
+    GROUP:
+      'The source named the group, or an entity of it abroad. Whether the Belgian entity’s data was affected is inferred from the group, not stated by anyone.',
+    UNASSESSED: 'Nobody has yet worked out which entity the source named.',
+  },
+  fr: {
+    BELGIAN_ENTITY:
+      "La source a nommé l'entité belge elle-même. Ce que cela implique pour le reste du groupe est inconnu.",
+    GROUP:
+      "La source a nommé le groupe, ou une entité de celui-ci à l'étranger. Que les données de l'entité belge soient touchées se déduit du groupe ; personne ne l'a affirmé.",
+    UNASSESSED: "Personne n'a encore déterminé quelle entité la source a nommée.",
+  },
+  nl: {
+    BELGIAN_ENTITY:
+      'De bron noemde de Belgische entiteit zelf. Wat dat betekent voor de rest van de groep is onbekend.',
+    GROUP:
+      'De bron noemde de groep, of een entiteit ervan in het buitenland. Of de gegevens van de Belgische entiteit geraakt zijn, wordt uit de groep afgeleid en door niemand beweerd.',
+    UNASSESSED: 'Niemand heeft nog uitgemaakt welke entiteit de bron noemde.',
+  },
+};
+
+const scopeKey = (scope: EntityScope | null): EntityScopeKey => scope ?? 'UNASSESSED';
+
+export function entityScopeLabel(scope: EntityScope | null, locale: Locale): string {
+  return ENTITY_SCOPE_LABELS[locale][scopeKey(scope)];
+}
+
+export function entityScopeNote(scope: EntityScope | null, locale: Locale): string {
+  return ENTITY_SCOPE_NOTES[locale][scopeKey(scope)];
+}

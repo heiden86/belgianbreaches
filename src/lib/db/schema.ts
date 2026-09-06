@@ -11,6 +11,7 @@ import {
 
 import {
   CLAIM_CONFIDENCES,
+  ENTITY_SCOPES,
   IMPACT_BASES,
   INCIDENT_STATUSES,
   INCIDENT_UPDATE_KINDS,
@@ -150,6 +151,18 @@ export const organizations = sqliteTable(
     domain: text('domain'),
     logoUrl: text('logo_url'),
     sector: text('sector'),
+    /**
+     * The group this organisation belongs to, when it belongs to one abroad.
+     *
+     * Editor-entered and sourced — `parentSourceUrl` is required alongside it —
+     * because corporate ownership is a factual claim about a named company and
+     * this platform holds no company register. Nothing infers it from a domain
+     * or a name.
+     */
+    parentName: text('parent_name'),
+    /** ISO-3166 alpha-2 of the parent's country. */
+    parentCountry: text('parent_country'),
+    parentSourceUrl: text('parent_source_url'),
     country: text('country').notNull().default('BE'),
     city: text('city'),
     province: text('province'),
@@ -162,6 +175,7 @@ export const organizations = sqliteTable(
   (table) => ({
     slugIdx: uniqueIndex('organizations_slug_idx').on(table.slug),
     sectorIdx: index('organizations_sector_idx').on(table.sector),
+    parentCountryIdx: index('organizations_parent_country_idx').on(table.parentCountry),
   }),
 );
 
@@ -226,6 +240,11 @@ export const incidents = sqliteTable(
     claimConfidence: text('claim_confidence', { enum: CLAIM_CONFIDENCES }),
     /** Signal slugs from src/config/claim-signals.ts — the published reasons. */
     claimSignals: text('claim_signals', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /**
+     * Whether the source named the Belgian entity or the group it belongs to.
+     * Null while nobody has decided — see ENTITY_SCOPES.
+     */
+    entityScope: text('entity_scope', { enum: ENTITY_SCOPES }),
     isFixture: integer('is_fixture', { mode: 'boolean' }).notNull().default(false),
     /**
      * Withdrawal, when `status` is REDACTED. Kept on the row rather than in a

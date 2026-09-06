@@ -373,7 +373,8 @@ used as reference data; the claims attached to them in the fixtures are fictiona
   parser against a verbatim markup fixture, and the alert layer (HMAC tokens, digest filtering,
   the first-digest window), the NIS2 mapping (every sector decided about, in all three
   languages), the regulator matcher (accents, legal forms, word boundaries, pseudonymised
-  decisions) and the withdrawn state.
+  decisions), the withdrawn state and the cross-border rules (country codes, when a record
+  counts as cross-border, and the refusal to record ownership without a source).
 - **Integration** — a real isolated D1-compatible SQLite database: raw item → scoring → dedupe → inbox → promotion →
   publication → statistics → merging a second outlet into an existing incident.
 - **Smoke** — boots the production build and asserts status and content on the homepage, the
@@ -725,7 +726,54 @@ Three details are deliberate:
 
 ---
 
-## 27. Roadmap
+## 27. Cross-border ownership
+
+`/{locale}/cross-border`, plus a note on any record whose organisation belongs
+to a group outside Belgium.
+
+Belgium is a small open economy: many of its largest employers are subsidiaries
+of a French, Dutch, German or Luxembourgish group. That changes what a record
+means. An extortion group lists the brand it recognises, not the legal entity it
+breached — so a listing naming a group with a Belgian arm is not evidence that
+Belgian data was taken, and a listing naming the Belgian entity is not evidence
+that the rest of the group was spared.
+
+So a record carries `entityScope`, a separate axis from the verification status:
+
+| value | meaning |
+| --- | --- |
+| `BELGIAN_ENTITY` | the source named the Belgian entity itself |
+| `GROUP` | the source named the group, or an entity of it abroad |
+| *null* | nobody has decided |
+
+Null is a real answer, not an absence — the label reads "not decided", it gets
+its own grey bar in the chart, and the admin dropdown defaults to it. Guessing
+between a subsidiary and its group is precisely the assumption the field exists
+to stop.
+
+**Ownership is never inferred.** `organizations.parentName` comes with a
+country and a source URL or it is refused: `resolveParent()` in
+`lib/editorial/cross-border.ts` returns `SOURCE_REQUIRED`, `COUNTRY_REQUIRED`,
+`COUNTRY_INVALID` or `SOURCE_REJECTED` rather than saving a claim about who owns
+a named company on nothing but an editor's memory. Removing the parent clears
+the country and the source with it, so the database never describes a group the
+record no longer names. The rule lives outside the server action so it is tested
+without an admin session.
+
+Country names come from `Intl.DisplayNames` rather than a hand-kept table —
+three hundred names, three times, going stale — wrapped so a runtime without
+region data degrades to the bare code instead of throwing mid-render. Verified
+on workerd: the French page reads "Pays-Bas", the Dutch one "Nederland".
+
+The page says what its own counts are not. Ownership is recorded by hand, only
+for organisations somebody looked up, so the figures describe the records where
+the question was asked — not Belgian industry. A record with no parent is
+usually a record nobody has checked yet, and the page says so rather than
+letting the reader infer an independent company.
+
+---
+
+## 28. Roadmap
 
 **V1.1** — email / Telegram / Discord / webhook notifications, shared
 rate-limit store.
@@ -741,7 +789,7 @@ explicit, and every figure is computed from the database — but none of them ar
 
 ---
 
-## 28. Editorial commitment
+## 29. Editorial commitment
 
 BelgianBreaches documents incidents, their sources and their verification status. It does not
 republish stolen data. Corrections are handled by a human editor through

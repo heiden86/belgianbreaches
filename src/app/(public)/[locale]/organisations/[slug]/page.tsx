@@ -11,6 +11,7 @@ import { getOrganizationBySlug } from '@/lib/db/queries/entities';
 import { listIncidents } from '@/lib/db/queries/incidents';
 import { formatDateShort } from '@/lib/utils/dates';
 import { getDictionary, localePath, resolveLocale } from '@/i18n';
+import { countryName } from '@/config/countries';
 import { labelForStoredSector, sectorFromLabel } from '@/config/sectors';
 import { alternatesFor } from '@/i18n/metadata';
 
@@ -46,6 +47,8 @@ export default async function OrganisationPage({
 
   const sectorSlug = sectorFromLabel(org.sector);
   const sectorName = labelForStoredSector(org.sector, locale);
+  const parentCountry = countryName(org.parentCountry, locale);
+  const parentLabel = parentCountry ? `${org.parentName} (${parentCountry})` : org.parentName;
 
   const incidents = await listIncidents(
     { status: 'PUBLISHED', organisationSlug: org.slug },
@@ -121,6 +124,22 @@ export default async function OrganisationPage({
               <FactRow label={t.organisation.city}>{org.city ?? t.common.none}</FactRow>
               <FactRow label={t.organisation.province}>{org.province ?? t.common.none}</FactRow>
               <FactRow label={t.organisation.domain}>{org.domain ?? t.common.none}</FactRow>
+              {org.parentName ? (
+                <FactRow label={t.crossBorder.parentLabel}>
+                  {org.parentSourceUrl ? (
+                    <a
+                      href={org.parentSourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="hover:text-accent-500"
+                    >
+                      {parentLabel}
+                    </a>
+                  ) : (
+                    parentLabel
+                  )}
+                </FactRow>
+              ) : null}
               <FactRow label={t.organisation.records}>{incidents.total}</FactRow>
             </dl>
             {org.website ? (

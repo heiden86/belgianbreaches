@@ -667,6 +667,48 @@ export const nl: Dictionary = {
     linksAdminMatchedDescription: 'naam in de samenvatting',
   },
 
+  crossBorder: {
+    metaTitle: 'Grensoverschrijdend',
+    metaDescription:
+      'Belgische organisaties die tot een buitenlandse groep behoren, en wat een vermelding van die groep wel en niet zegt over België.',
+    eyebrow: 'Grensoverschrijdend',
+    title: 'Belgische entiteiten, buitenlandse groepen',
+    lede: 'Een groot deel van de hier genoemde organisaties behoort tot een groep met haar hoofdzetel elders. Dat verandert wat een record betekent, dus legt deze site vast welke entiteit een bron werkelijk noemde.',
+    noteHeading: 'Grensoverschrijdend',
+    partOfGroup: (parent: string, country: string) =>
+      `Vastgelegd als onderdeel van ${parent}, een groep gevestigd in ${country}.`,
+    parentLabel: 'Groep',
+    sourceLabel: 'Waar dat vandaan komt',
+    scopeHeading: 'Welke entiteit werd genoemd',
+    caveat:
+      'Een afpersingsgroep vermeldt het merk dat zij herkent, niet de rechtspersoon die zij binnendrong. Een vermelding van een groep met een Belgische tak bewijst niet dat Belgische gegevens zijn buitgemaakt, en een vermelding van de Belgische entiteit bewijst niet dat de rest van de groep gespaard bleef. Waar een record weet welke van de twee werd genoemd, zegt het dat; waar niemand het heeft uitgemaakt, zegt het dat ook.',
+    whyTitle: 'Waarom dit hier telt',
+    whyBody:
+      'België is een kleine open economie en veel van zijn grootste werkgevers zijn dochters van een Franse, Nederlandse, Duitse of Luxemburgse groep. Een incident wordt vaak in het buitenland afgehandeld, gecommuniceerd en gemeld — bij een andere toezichthouder, in een andere taal — terwijl de Belgische entiteit niets zegt. Het omgekeerde komt even vaak voor: een Belgische dochter die op een lekwebsite onder de naam van haar moeder verschijnt.',
+    limitsTitle: 'Wat deze tellingen niet zijn',
+    limitsBody:
+      'Groepsverbondenheid wordt met de hand ingevoerd, op basis van een genoemde bron, en enkel voor organisaties die iemand heeft opgezocht. Deze cijfers beschrijven dus de records op deze site waar de vraag is gesteld — niet de Belgische economie. Een record zonder vastgelegde groep is geen record over een zelfstandig bedrijf; het is meestal een record dat nog niemand heeft nagekeken.',
+    byCountryTitle: 'Records per land van de groep',
+    byScopeTitle: 'De entiteit die de bron noemde',
+    statsOrganisations: (count: number) =>
+      `${count} ${count === 1 ? 'organisatie' : 'organisaties'} vastgelegd als onderdeel van een buitenlandse groep`,
+    statsRecords: (records: number, total: number) =>
+      `${records} van de ${total} gepubliceerde records horen daarbij`,
+    recordsTitle: 'Records met een buitenlandse groep',
+    emptyTitle: 'Nog geen grensoverschrijdende verbondenheid vastgelegd',
+    emptyDescription:
+      'Groepsverbondenheid wordt met de hand ingevoerd, met haar bron. Hier wordt niets afgeleid: deze pagina blijft leeg tot een redacteur er een vastlegt.',
+    adminParentName: 'Groep',
+    adminParentCountry: 'Land van de groep (ISO-3166 alpha-2)',
+    adminParentSource: 'Bron voor de verbondenheid',
+    adminParentHint:
+      'Eigendom is een feitelijke bewering over een genoemd bedrijf en dit platform houdt geen register bij, dus een groep vereist een bron — de site van de groep, de KBO/BCE-fiche, een jaarverslag. Niets wordt afgeleid uit een domein of een naam.',
+    adminScope: 'De entiteit die de bron noemde',
+    adminScopeHint:
+      'Laat het onbeslist in plaats van te gokken. “De groep” is het eerlijke antwoord telkens wanneer een lekvermelding een merk draagt en de Belgische tak een aanname is.',
+    adminScopeNone: 'Niet beslist',
+  },
+
   redaction: {
     metaTitle: 'Record ingetrokken',
     badge: 'Ingetrokken',

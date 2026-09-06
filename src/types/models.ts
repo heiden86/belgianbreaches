@@ -1,5 +1,6 @@
 import type {
   ClaimConfidence,
+  EntityScope,
   ImpactBasis,
   IncidentStatus,
   IncidentUpdateKind,
@@ -106,6 +107,10 @@ export interface Organization extends Timestamped {
   domain: string | null;
   logoUrl: string | null;
   sector: string | null;
+  /** The group this organisation belongs to abroad, with the source that says so. */
+  parentName: string | null;
+  parentCountry: string | null;
+  parentSourceUrl: string | null;
   country: string;
   city: string | null;
   province: string | null;
@@ -156,6 +161,8 @@ export interface Incident extends Timestamped {
   claimConfidence: ClaimConfidence | null;
   /** Signal slugs from src/config/claim-signals.ts. */
   claimSignals: string[];
+  /** Whether the source named the Belgian entity or the group. Null until decided. */
+  entityScope: EntityScope | null;
   /** Flags fixture records so demo data is never mistaken for real reporting. */
   isFixture: boolean;
   /** Set together with status REDACTED; all three are null otherwise. */

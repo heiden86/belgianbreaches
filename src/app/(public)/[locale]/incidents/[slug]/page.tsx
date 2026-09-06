@@ -12,6 +12,7 @@ import {
 } from '@/components/incidents/status-badges';
 import { IncidentCard } from '@/components/incidents/incident-card';
 import { EditorialTrail } from '@/components/incidents/editorial-trail';
+import { CrossBorderNote } from '@/components/incidents/cross-border';
 import { Nis2Note } from '@/components/incidents/nis2-note';
 import { RedactedRecord } from '@/components/incidents/redaction-notice';
 import { RegulatorLinks } from '@/components/incidents/regulator-links';
@@ -478,6 +479,12 @@ export default async function IncidentPage({
               {t.incident.fullMethodology} →
             </Link>
           </Card>
+
+          <CrossBorderNote
+            organisation={org}
+            entityScope={incident.entityScope}
+            locale={locale}
+          />
 
           <Nis2Note sectorSlug={sectorSlug} locale={locale} />
 

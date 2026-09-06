@@ -656,6 +656,48 @@ export const en = {
     linksAdminMatchedDescription: 'name in the summary',
   },
 
+  crossBorder: {
+    metaTitle: 'Cross-border',
+    metaDescription:
+      'Belgian organisations that belong to a group abroad, and what a listing naming that group does and does not say about Belgium.',
+    eyebrow: 'Cross-border',
+    title: 'Belgian entities, foreign groups',
+    lede: 'A large share of the organisations named here belong to a group headquartered elsewhere. That changes what a record means, so this site records which entity a source actually named.',
+    noteHeading: 'Cross-border',
+    partOfGroup: (parent: string, country: string) =>
+      `Recorded as part of ${parent}, a group based in ${country}.`,
+    parentLabel: 'Parent group',
+    sourceLabel: 'Where that comes from',
+    scopeHeading: 'Which entity was named',
+    caveat:
+      'An extortion group lists the brand it recognises, not the legal entity it breached. A listing naming a group with a Belgian arm is not evidence that Belgian data was taken, and a listing naming the Belgian entity is not evidence that the rest of the group was spared. Where a record says which one was named, it says so; where nobody has decided, it says that too.',
+    whyTitle: 'Why this matters here',
+    whyBody:
+      'Belgium is a small open economy and many of its largest employers are subsidiaries of a French, Dutch, German or Luxembourgish group. An incident is often handled, disclosed and reported abroad — under another regulator, in another language — while the Belgian entity says nothing. The reverse is just as common: a Belgian subsidiary appearing on a leak site under its parent’s name.',
+    limitsTitle: 'What these counts are not',
+    limitsBody:
+      'Ownership is entered by hand, from a named source, and only for organisations somebody looked up. These figures therefore describe the records on this site where the question was asked — not Belgian industry. A record with no parent recorded is not a record about an independent company; it is usually a record where nobody has checked yet.',
+    byCountryTitle: 'Records by the group’s country',
+    byScopeTitle: 'Which entity the source named',
+    statsOrganisations: (count: number) =>
+      `${count} ${count === 1 ? 'organisation' : 'organisations'} recorded as part of a group abroad`,
+    statsRecords: (records: number, total: number) =>
+      `${records} of ${total} published records are attached to one of them`,
+    recordsTitle: 'Records with a group abroad',
+    emptyTitle: 'No cross-border ownership recorded yet',
+    emptyDescription:
+      'Ownership is entered by hand against a source. Nothing here is inferred, so this page stays empty until an editor records one.',
+    adminParentName: 'Parent group',
+    adminParentCountry: 'Country of the group (ISO-3166 alpha-2)',
+    adminParentSource: 'Source for the ownership',
+    adminParentHint:
+      'Corporate ownership is a factual claim about a named company and this platform holds no register, so a parent needs a source — the group’s own site, the KBO/BCE entry, an annual report. Nothing infers it from a domain or a name.',
+    adminScope: 'Which entity the source named',
+    adminScopeHint:
+      'Leave undecided rather than guessing. “The group” is the honest answer whenever a leak-site listing carries a brand and the Belgian arm is an assumption.',
+    adminScopeNone: 'Not decided',
+  },
+
   redaction: {
     metaTitle: 'Record withdrawn',
     badge: 'Withdrawn',

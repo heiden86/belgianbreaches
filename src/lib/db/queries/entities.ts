@@ -59,8 +59,19 @@ export async function getOrganizationById(id: string): Promise<Organization | nu
   return (row as Organization) ?? null;
 }
 
-export type OrganizationInput = Omit<Organization, 'id' | 'createdAt' | 'updatedAt'> & {
+/**
+ * Parent-company fields are optional here: ingestion creates organisations from
+ * a feed, and a feed never says who owns a company. Somebody has to look it up
+ * and cite where they looked, so the columns stay null until an editor does.
+ */
+export type OrganizationInput = Omit<
+  Organization,
+  'id' | 'createdAt' | 'updatedAt' | 'parentName' | 'parentCountry' | 'parentSourceUrl'
+> & {
   id?: string;
+  parentName?: string | null;
+  parentCountry?: string | null;
+  parentSourceUrl?: string | null;
 };
 
 export async function createOrganization(input: OrganizationInput): Promise<Organization> {

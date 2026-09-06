@@ -1,4 +1,5 @@
 import type {
+  EntityScope,
   IncidentStatus,
   IncidentType,
   RawItemStatus,
@@ -29,6 +30,11 @@ export interface IncidentFilters {
   from?: Date;
   to?: Date;
   featured?: boolean;
+  /** Records whose organisation belongs to a group outside Belgium. */
+  foreignParent?: boolean;
+  /** ISO-3166 alpha-2 of that group's country. */
+  parentCountry?: string;
+  entityScopes?: EntityScope[];
 }
 
 export interface RawItemFilters {

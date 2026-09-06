@@ -6,6 +6,7 @@ import { useFormStatus } from 'react-dom';
 import { IDLE, type ActionState } from '@/app/admin/action-state';
 import { saveOrganisation, saveThreatActor } from '@/app/admin/actions';
 import { Button } from '@/components/ui/primitives';
+import { COMMON_PARENT_COUNTRIES, countryName } from '@/config/countries';
 import { SECTORS, BELGIAN_PROVINCES, type Organization, type ThreatActor } from '@/types';
 
 const INPUT =
@@ -82,6 +83,55 @@ export function OrganisationForm({ organisation }: { organisation?: Organization
             ))}
           </select>
         </Field>
+      </div>
+
+      {/*
+        Ownership is the one field here that asserts something about a company
+        we did not observe, so it carries its own note and the action refuses a
+        parent that arrives without a source and a country.
+      */}
+      <div className="rounded border border-white/10 p-3">
+        <p className="mb-3 text-xs leading-relaxed text-mist-500">
+          Corporate ownership is a factual claim about a named company and this platform holds no
+          register, so a parent group needs a country and a source — the group&rsquo;s own site, the
+          KBO/BCE entry, an annual report. Nothing here is inferred from a domain or a name.
+        </p>
+
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Field label="Parent group">
+            <input
+              name="parentName"
+              defaultValue={organisation?.parentName ?? ''}
+              className={INPUT}
+            />
+          </Field>
+          <Field label="Country (ISO-3166 alpha-2)">
+            <input
+              name="parentCountry"
+              list="parent-country-codes"
+              maxLength={2}
+              defaultValue={organisation?.parentCountry ?? ''}
+              className={INPUT}
+            />
+            {/* A datalist rather than a select: suggestions must not stop an
+                editor recording a country nobody put on the list. */}
+            <datalist id="parent-country-codes">
+              {COMMON_PARENT_COUNTRIES.map((code) => (
+                <option key={code} value={code}>
+                  {countryName(code, 'en') ?? code}
+                </option>
+              ))}
+            </datalist>
+          </Field>
+          <Field label="Source for the ownership">
+            <input
+              name="parentSourceUrl"
+              type="url"
+              defaultValue={organisation?.parentSourceUrl ?? ''}
+              className={INPUT}
+            />
+          </Field>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">

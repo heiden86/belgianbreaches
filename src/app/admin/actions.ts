@@ -32,6 +32,7 @@ import {
 import { deleteRawItem, getRawItem, updateRawItem } from '@/lib/db/queries/raw-items';
 import { addRegulatorLink, removeRegulatorLink } from '@/lib/db/queries/regulator-links';
 import { createSource, deleteSource, getSourceById, updateSource } from '@/lib/db/queries/sources';
+import { resolveParent, type ParentRejection } from '@/lib/editorial/cross-border';
 import { mergeRawItemIntoIncident, promoteRawItem } from '@/lib/editorial/promote';
 import { buildContext, getConnector } from '@/lib/feeds/connectors';
 import { ingestSourceById, runIngestion } from '@/lib/feeds/ingest';
@@ -39,6 +40,7 @@ import { safeUrlOrNull } from '@/lib/security/url-guard';
 import { uniqueSlug } from '@/lib/utils/slug';
 import {
   EDITABLE_INCIDENT_STATUSES,
+  ENTITY_SCOPES,
   IMPACT_BASES,
   REDACTION_REASONS,
   REGULATOR_LINK_RELATIONS,
@@ -259,6 +261,12 @@ const incidentSchema = z.object({
     .optional()
     .transform((value) => value ?? null),
   heroImageUrl: optionalString,
+  // Empty means "not decided", which is a real answer here and the default one.
+  entityScope: z
+    .enum(ENTITY_SCOPES)
+    .or(z.literal(''))
+    .optional()
+    .transform((value) => (value ? value : null)),
   tags: optionalString,
   featured: z.union([z.literal('on'), z.literal('')]).optional(),
   dataClaimed: z.union([z.literal('on'), z.literal('')]).optional(),
@@ -657,7 +665,17 @@ const organisationSchema = z.object({
   latitude: optionalNumber,
   longitude: optionalNumber,
   description: optionalString,
+  parentName: optionalString,
+  parentCountry: optionalString,
+  parentSourceUrl: optionalString,
 });
+
+const PARENT_ERRORS: Record<ParentRejection, string> = {
+  SOURCE_REJECTED: 'The ownership source URL was rejected.',
+  SOURCE_REQUIRED: 'A parent group needs a source URL saying where the ownership comes from.',
+  COUNTRY_REQUIRED: 'A parent group needs its country as an ISO-3166 alpha-2 code, e.g. FR or NL.',
+  COUNTRY_INVALID: 'The country code must be two letters, e.g. FR or NL.',
+};
 
 export async function saveOrganisation(
   _previous: ActionState,
@@ -669,7 +687,8 @@ export async function saveOrganisation(
     return { status: 'error', message: parsed.error.issues[0]?.message ?? 'Invalid form data.' };
   }
 
-  const { id, website, logoUrl, ...rest } = parsed.data;
+  const { id, website, logoUrl, parentName, parentCountry, parentSourceUrl, ...rest } =
+    parsed.data;
   const safeWebsite = website ? safeUrlOrNull(website) : null;
   const safeLogoUrl = logoUrl ? safeUrlOrNull(logoUrl) : null;
   if (website && !safeWebsite) {
@@ -679,9 +698,23 @@ export async function saveOrganisation(
     return { status: 'error', message: 'The organisation logo URL was rejected.' };
   }
 
+  // Ownership is validated by a rule that lives outside this action so it can
+  // be tested without an admin session — see lib/editorial/cross-border.ts.
+  const resolved = resolveParent(
+    { parentName, parentCountry, parentSourceUrl },
+    (url) => safeUrlOrNull(url),
+  );
+  if (!resolved.ok) return { status: 'error', message: PARENT_ERRORS[resolved.reason] };
+  const parent = resolved.value;
+
   try {
     if (id) {
-      await updateOrganization(id, { ...rest, website: safeWebsite, logoUrl: safeLogoUrl });
+      await updateOrganization(id, {
+        ...rest,
+        ...parent,
+        website: safeWebsite,
+        logoUrl: safeLogoUrl,
+      });
       await logAudit({
         userId: session.userId,
         action: 'update_organisation',
@@ -692,6 +725,7 @@ export async function saveOrganisation(
     } else {
       const created = await createOrganization({
         ...rest,
+        ...parent,
         slug: uniqueSlug(rest.name, []),
         logoUrl: safeLogoUrl,
         country: 'BE',
