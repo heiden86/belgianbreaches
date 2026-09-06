@@ -65,7 +65,7 @@ function isCriminalClaim() {
   );
 }
 
-export async function listUnreviewedClaims(limit = 100): Promise<PublicClaim[]> {
+export async function listUnreviewedClaims(limit = 100, offset = 0): Promise<PublicClaim[]> {
   const db = await getDb();
   const rows = await db
     .select({
@@ -90,7 +90,8 @@ export async function listUnreviewedClaims(limit = 100): Promise<PublicClaim[]> 
       ),
     )
     .orderBy(desc(sql`coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt})`))
-    .limit(limit);
+    .limit(limit)
+    .offset(offset);
 
   return rows.map((row) => toClaim(row, null));
 }

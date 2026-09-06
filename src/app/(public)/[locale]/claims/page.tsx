@@ -3,12 +3,19 @@ import Link from 'next/link';
 import { AlertTriangle, ArrowUpRight, EyeOff } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
+import { Pagination } from '@/components/ui/pagination';
 import { Card, Container } from '@/components/ui/primitives';
 import { EmptyState } from '@/components/ui/states';
 import { getDictionary, localePath, resolveLocale, type Locale } from '@/i18n';
 import { alternatesFor, NOT_INDEXED } from '@/i18n/metadata';
-import { listReviewedClaims, listUnreviewedClaims, type PublicClaim } from '@/lib/db/queries/claims';
+import {
+  countUnreviewedClaims,
+  listReviewedClaims,
+  listUnreviewedClaims,
+  type PublicClaim,
+} from '@/lib/db/queries/claims';
 import { formatDateShort } from '@/lib/utils/dates';
+import type { RawSearchParams } from '@/lib/utils/search-params';
 
 /**
  * The raw claims stream.
@@ -43,11 +50,24 @@ export async function generateMetadata({
   };
 }
 
-export default async function ClaimsPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function ClaimsPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<RawSearchParams>;
+}) {
   const locale = resolveLocale((await params).locale);
   const t = getDictionary(locale);
+  const query = await searchParams;
+  const rawPage = Array.isArray(query.page) ? query.page[0] : query.page;
+  const requestedPage = Math.max(1, Number(rawPage) || 1);
+  const perPage = 50;
 
-  const [claims, reviewed] = await Promise.all([listUnreviewedClaims(100), listReviewedClaims(6)]);
+  const [total, reviewed] = await Promise.all([countUnreviewedClaims(), listReviewedClaims(6)]);
+  const pageCount = Math.max(1, Math.ceil(total / perPage));
+  const page = Math.min(requestedPage, pageCount);
+  const claims = await listUnreviewedClaims(perPage, (page - 1) * perPage);
 
   return (
     <Container className="py-10">
@@ -84,7 +104,7 @@ export default async function ClaimsPage({ params }: { params: Promise<{ locale:
       </div>
 
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-3">
-        <p className="numeric text-sm text-mist-400">{t.claims.totalOnRecord(claims.length)}</p>
+        <p className="numeric text-sm text-mist-400">{t.claims.totalOnRecord(total)}</p>
         <Link
           href={localePath(locale, '/methodology#claim-confidence')}
           className="text-xs text-accent-500 hover:underline"
@@ -104,6 +124,15 @@ export default async function ClaimsPage({ params }: { params: Promise<{ locale:
           ))}
         </ul>
       )}
+
+      <Pagination
+        page={page}
+        pageCount={pageCount}
+        total={total}
+        params={query}
+        basePath={localePath(locale, '/claims')}
+        locale={locale}
+      />
 
       <p className="mt-4 text-xs leading-relaxed text-mist-500">{t.claims.scoreExplainer}</p>
 
