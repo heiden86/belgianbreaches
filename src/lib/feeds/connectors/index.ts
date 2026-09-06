@@ -1,8 +1,14 @@
 import type { ConnectionResult, ConnectorContext, FeedConnector, RawFeedPayload } from '@/types';
 
 import { apdConnector } from './apd';
+import { circlMispConnector } from './circl-misp';
+import { dataBreachesConnector } from './databreaches';
+import { hibpConnector } from './hibp';
+import { leakixConnector } from './leakix';
+import { ransomfeedConnector } from './ransomfeed';
 import { ransomwareLiveConnector } from './ransomware-live';
 import { rssConnector } from './rss';
+import { vysionConnector } from './vysion';
 
 /**
  * Connector registry (spec §8).
@@ -28,6 +34,12 @@ export const manualConnector: FeedConnector = {
 const REGISTRY = new Map<string, FeedConnector>([
   [rssConnector.id, rssConnector],
   [ransomwareLiveConnector.id, ransomwareLiveConnector],
+  [ransomfeedConnector.id, ransomfeedConnector],
+  [hibpConnector.id, hibpConnector],
+  [dataBreachesConnector.id, dataBreachesConnector],
+  [leakixConnector.id, leakixConnector],
+  [vysionConnector.id, vysionConnector],
+  [circlMispConnector.id, circlMispConnector],
   [apdConnector.id, apdConnector],
   [manualConnector.id, manualConnector],
 ]);
@@ -60,4 +72,14 @@ export function buildContext(source: {
   };
 }
 
-export { apdConnector, ransomwareLiveConnector, rssConnector };
+export {
+  apdConnector,
+  circlMispConnector,
+  dataBreachesConnector,
+  hibpConnector,
+  leakixConnector,
+  ransomfeedConnector,
+  ransomwareLiveConnector,
+  rssConnector,
+  vysionConnector,
+};

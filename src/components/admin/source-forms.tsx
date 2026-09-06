@@ -21,6 +21,13 @@ const INPUT =
 const CONNECTORS = [
   { value: 'rss', label: 'RSS / Atom' },
   { value: 'ransomware-live', label: 'ransomware.live API' },
+  { value: 'ransomfeed', label: 'Ransomfeed API' },
+  { value: 'hibp', label: 'Have I Been Pwned API' },
+  { value: 'databreaches', label: 'DataBreaches.net RSS' },
+  { value: 'leakix', label: 'LeakIX API' },
+  { value: 'vysion', label: 'Vysion API' },
+  { value: 'circl-misp', label: 'CIRCL MISP manifest' },
+  { value: 'apd', label: 'APD / GBA' },
   { value: 'manual', label: 'Manual entry' },
 ];
 
