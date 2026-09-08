@@ -294,7 +294,9 @@ describe('validation → incident → publication', () => {
 
     const summaries = await m.sectors.listSectorSummaries();
     const technology = summaries.find((summary) => summary.slug === 'technology');
+    const other = summaries.find((summary) => summary.slug === 'other');
     expect(technology).toMatchObject({ recordCount: 1, incidentCount: 0, claimCount: 1 });
+    expect(other).toMatchObject({ incidentCount: 1 });
   });
 
   it('attaches a second outlet to the same incident instead of duplicating it', async () => {

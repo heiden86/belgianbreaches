@@ -585,7 +585,7 @@ export const en = {
     incidents: 'Incidents',
     organisations: 'Organisations',
     caveat:
-      'These counts compare what this platform recorded, not how exposed a sector actually is. A sector with more public reporting, or one an attacker group happens to be working through, will look busier than a quieter neighbour that is no safer.',
+      'These counts compare what this platform recorded, not how exposed a sector actually is. A sector with more public reporting, or one an attacker group happens to be working through, will look busier than a quieter neighbour that is no safer. Records without a precise sector are grouped under “Other”.',
     notFound: 'Sector not found',
     detailDescription: (name: string) => `Recorded cyber incidents affecting the ${name} sector in Belgium.`,
     breadcrumb: 'Sectors',

@@ -596,7 +596,7 @@ export const fr: Dictionary = {
     incidents: 'Incidents',
     organisations: 'Organisations',
     caveat:
-      "Ces décomptes comparent ce que la plateforme a enregistré, pas l'exposition réelle d'un secteur. Un secteur davantage couvert par la presse, ou qu'un groupe d'attaquants est en train de parcourir, paraîtra plus agité qu'un voisin plus discret qui n'est pas plus sûr pour autant.",
+      "Ces décomptes comparent ce que la plateforme a enregistré, pas l'exposition réelle d'un secteur. Un secteur davantage couvert par la presse, ou qu'un groupe d'attaquants est en train de parcourir, paraîtra plus agité qu'un voisin plus discret qui n'est pas plus sûr pour autant. Les entrées sans secteur précis sont regroupées dans « Autre ».",
     notFound: 'Secteur introuvable',
     detailDescription: (name: string) =>
       `Cyberincidents enregistrés touchant le secteur ${name} en Belgique.`,

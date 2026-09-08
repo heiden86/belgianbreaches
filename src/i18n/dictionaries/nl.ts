@@ -594,7 +594,7 @@ export const nl: Dictionary = {
     incidents: 'Incidenten',
     organisations: 'Organisaties',
     caveat:
-      'Deze tellingen vergelijken wat dit platform registreerde, niet hoe blootgesteld een sector werkelijk is. Een sector met meer berichtgeving, of waar een aanvallersgroep zich net doorheen werkt, lijkt drukker dan een stillere buur die niet veiliger is.',
+      'Deze tellingen vergelijken wat dit platform registreerde, niet hoe blootgesteld een sector werkelijk is. Een sector met meer berichtgeving, of waar een aanvallersgroep zich net doorheen werkt, lijkt drukker dan een stillere buur die niet veiliger is. Fiches zonder precieze sector worden onder “Andere” gegroepeerd.',
     notFound: 'Sector niet gevonden',
     detailDescription: (name: string) =>
       `Geregistreerde cyberincidenten in de sector ${name} in België.`,

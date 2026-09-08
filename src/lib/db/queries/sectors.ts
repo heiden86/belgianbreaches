@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, or, sql } from 'drizzle-orm';
 
 import { SECTOR_DEFINITIONS, labelsForSector, sectorFromLabel } from '@/config/sectors';
 import { getDb } from '@/lib/db/client';
@@ -72,8 +72,7 @@ export async function listSectorSummaries(): Promise<SectorSummary[]> {
 
   const totals = new Map<string, SectorSummary>();
   for (const row of incidentRows) {
-    const slug = sectorFromLabel(row.sector);
-    if (!slug) continue;
+    const slug = sectorFromLabel(row.sector) ?? 'other';
     const current = totals.get(slug) ?? {
       slug,
       recordCount: 0,
@@ -86,8 +85,7 @@ export async function listSectorSummaries(): Promise<SectorSummary[]> {
   }
 
   for (const row of claimRows) {
-    const slug = sectorFromLabel(row.sector);
-    if (!slug) continue;
+    const slug = sectorFromLabel(row.sector) ?? 'other';
     const current = totals.get(slug) ?? {
       slug,
       recordCount: 0,
@@ -122,8 +120,15 @@ export async function getSectorDetail(slug: string): Promise<SectorDetail | null
   if (labels.length === 0) return null;
 
   const db = await getDb();
-  const where = and(published(), inArray(organizations.sector, labels));
-  const rawClaimWhere = and(unreviewedCriminalClaim(), inArray(claimActivity(), labels));
+  const activity = claimActivity();
+  const sectorMatch =
+    slug === 'other'
+      ? or(inArray(organizations.sector, labels), isNull(organizations.sector))
+      : inArray(organizations.sector, labels);
+  const claimSectorMatch =
+    slug === 'other' ? or(inArray(activity, labels), isNull(activity)) : inArray(activity, labels);
+  const where = and(published(), sectorMatch);
+  const rawClaimWhere = and(unreviewedCriminalClaim(), claimSectorMatch);
   const monthBucket = sql<string>`strftime('%Y-%m', ${incidentDate()}, 'unixepoch')`;
 
   const [
