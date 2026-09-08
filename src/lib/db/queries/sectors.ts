@@ -1,8 +1,8 @@
-import { and, desc, eq, inArray, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNull, sql } from 'drizzle-orm';
 
 import { SECTOR_DEFINITIONS, labelsForSector, sectorFromLabel } from '@/config/sectors';
 import { getDb } from '@/lib/db/client';
-import { incidents, organizations, threatActors } from '@/lib/db/schema';
+import { incidents, organizations, rawFeedItems, sources, threatActors } from '@/lib/db/schema';
 
 /**
  * Sector aggregates.
@@ -16,10 +16,9 @@ import { incidents, organizations, threatActors } from '@/lib/db/schema';
 
 export interface SectorSummary {
   slug: string;
+  recordCount: number;
   incidentCount: number;
-  organisationCount: number;
-  /** Incidents in the last 365 days, for the "recent activity" column. */
-  recentCount: number;
+  claimCount: number;
 }
 
 function published() {
@@ -30,8 +29,21 @@ function incidentDate() {
   return sql<number>`coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.discoveredDate}, ${incidents.createdAt})`;
 }
 
+function claimActivity() {
+  return sql<string | null>`json_extract(${rawFeedItems.rawPayload}, '$.activity')`;
+}
+
+function unreviewedCriminalClaim() {
+  return and(
+    eq(sources.trustLevel, 'CRIMINAL_CLAIM'),
+    inArray(rawFeedItems.status, ['NEW', 'REVIEWING']),
+    isNull(rawFeedItems.duplicateOfId),
+    sql`${rawFeedItems.externalId} not like 'demo-%'`,
+  );
+}
+
 /**
- * One row per sector that actually has published incidents.
+ * One row per sector that has a reviewed incident or an unreviewed claim.
  *
  * Counted in a single grouped query and folded in JS rather than one query per
  * sector: sixteen round trips to D1 to render one page would be indefensible,
@@ -39,66 +51,63 @@ function incidentDate() {
  */
 export async function listSectorSummaries(): Promise<SectorSummary[]> {
   const db = await getDb();
-  const yearAgo = Math.floor((Date.now() - 365 * 86_400_000) / 1000);
-
-  const rows = await db
-    .select({
-      sector: organizations.sector,
-      incidentCount: sql<number>`count(*)`,
-      organisationCount: sql<number>`count(distinct ${organizations.id})`,
-      recentCount: sql<number>`sum(case when ${incidentDate()} >= ${yearAgo} then 1 else 0 end)`,
-    })
-    .from(incidents)
-    .innerJoin(organizations, eq(organizations.id, incidents.organizationId))
-    .where(published())
-    .groupBy(organizations.sector);
+  const activity = claimActivity();
+  const [incidentRows, claimRows] = await Promise.all([
+    db
+      .select({
+        sector: organizations.sector,
+        incidentCount: sql<number>`count(*)`,
+      })
+      .from(incidents)
+      .innerJoin(organizations, eq(organizations.id, incidents.organizationId))
+      .where(published())
+      .groupBy(organizations.sector),
+    db
+      .select({ sector: activity, claimCount: sql<number>`count(*)` })
+      .from(rawFeedItems)
+      .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
+      .where(unreviewedCriminalClaim())
+      .groupBy(activity),
+  ]);
 
   const totals = new Map<string, SectorSummary>();
-  // Organisation counts are per stored spelling, so two spellings of one sector
-  // could name the same organisation twice. Collected separately below.
-  const organisationsBySlug = new Map<string, Set<string>>();
-
-  for (const row of rows) {
+  for (const row of incidentRows) {
     const slug = sectorFromLabel(row.sector);
     if (!slug) continue;
     const current = totals.get(slug) ?? {
       slug,
+      recordCount: 0,
       incidentCount: 0,
-      organisationCount: 0,
-      recentCount: 0,
+      claimCount: 0,
     };
-    current.incidentCount += row.incidentCount;
-    current.recentCount += Number(row.recentCount ?? 0);
+    current.incidentCount += Number(row.incidentCount ?? 0);
+    current.recordCount = current.incidentCount + current.claimCount;
     totals.set(slug, current);
-    organisationsBySlug.set(slug, organisationsBySlug.get(slug) ?? new Set());
   }
 
-  if (totals.size > 0) {
-    const orgRows = await db
-      .select({ sector: organizations.sector, id: organizations.id })
-      .from(incidents)
-      .innerJoin(organizations, eq(organizations.id, incidents.organizationId))
-      .where(published())
-      .groupBy(organizations.sector, organizations.id);
-
-    for (const row of orgRows) {
-      const slug = sectorFromLabel(row.sector);
-      if (!slug) continue;
-      organisationsBySlug.get(slug)?.add(row.id);
-    }
-    for (const [slug, ids] of organisationsBySlug) {
-      const entry = totals.get(slug);
-      if (entry) entry.organisationCount = ids.size;
-    }
+  for (const row of claimRows) {
+    const slug = sectorFromLabel(row.sector);
+    if (!slug) continue;
+    const current = totals.get(slug) ?? {
+      slug,
+      recordCount: 0,
+      incidentCount: 0,
+      claimCount: 0,
+    };
+    current.claimCount += Number(row.claimCount ?? 0);
+    current.recordCount = current.incidentCount + current.claimCount;
+    totals.set(slug, current);
   }
 
   return SECTOR_DEFINITIONS.map((sector) => totals.get(sector.slug)).filter(
     (entry): entry is SectorSummary => entry !== undefined,
-  ).sort((a, b) => b.incidentCount - a.incidentCount);
+  ).sort((a, b) => b.recordCount - a.recordCount);
 }
 
 export interface SectorDetail {
+  recordCount: number;
   incidentCount: number;
+  claimCount: number;
   organisationCount: number;
   byType: { key: string; value: number }[];
   byVerification: { key: string; value: number }[];
@@ -114,15 +123,30 @@ export async function getSectorDetail(slug: string): Promise<SectorDetail | null
 
   const db = await getDb();
   const where = and(published(), inArray(organizations.sector, labels));
+  const rawClaimWhere = and(unreviewedCriminalClaim(), inArray(claimActivity(), labels));
   const monthBucket = sql<string>`strftime('%Y-%m', ${incidentDate()}, 'unixepoch')`;
 
-  const [totalRow, orgCountRow, typeRows, verificationRows, actorRows, orgRows, monthlyRows] =
+  const [
+    totalRow,
+    claimCountRow,
+    orgCountRow,
+    typeRows,
+    verificationRows,
+    actorRows,
+    orgRows,
+    monthlyRows,
+  ] =
     await Promise.all([
       db
         .select({ value: sql<number>`count(*)` })
         .from(incidents)
         .innerJoin(organizations, eq(organizations.id, incidents.organizationId))
         .where(where),
+      db
+        .select({ value: sql<number>`count(*)` })
+        .from(rawFeedItems)
+        .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
+        .where(rawClaimWhere),
       db
         .select({ value: sql<number>`count(distinct ${organizations.id})` })
         .from(incidents)
@@ -169,10 +193,13 @@ export async function getSectorDetail(slug: string): Promise<SectorDetail | null
     ]);
 
   const incidentCount = totalRow[0]?.value ?? 0;
-  if (incidentCount === 0) return null;
+  const claimCount = claimCountRow[0]?.value ?? 0;
+  if (incidentCount + claimCount === 0) return null;
 
   return {
+    recordCount: incidentCount + claimCount,
     incidentCount,
+    claimCount,
     organisationCount: orgCountRow[0]?.value ?? 0,
     byType: typeRows,
     byVerification: verificationRows,

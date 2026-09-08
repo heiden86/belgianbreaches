@@ -71,11 +71,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
 
   const now = new Date();
-  const withIncidents = new Set(
+  const withSectorRecords = new Set(
     (await listSectorSummaries()).map((summary) => summary.slug),
   );
   const sectorSlugs = SECTOR_DEFINITIONS.map((sector) => sector.slug).filter((slug) =>
-    withIncidents.has(slug),
+    withSectorRecords.has(slug),
   );
 
   return [
@@ -91,8 +91,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...actors
       .filter((actor) => actor.incidentCount > 0)
       .flatMap((actor) => entriesFor(`/groups/${actor.slug}`, actor.updatedAt, 'weekly', 0.5)),
-    // Sector pages 404 when the sector has no published incident, so only the
-    // ones the data actually supports are listed.
+    // Sector pages exist when the aggregate query finds either a reviewed
+    // incident or an unreviewed claim for the sector.
     ...sectorSlugs.flatMap((slug) => entriesFor(`/sectors/${slug}`, now, 'weekly', 0.6)),
   ];
 }

@@ -79,6 +79,8 @@ describe('the mappings themselves', () => {
     expect(nis2ForSector('healthcare')?.annex).toBe('I');
     expect(nis2ForSector('energy-utilities')?.annex).toBe('I');
     expect(nis2ForSector('manufacturing')?.annex).toBe('II');
+    expect(nis2ForSector('agriculture-food')?.annex).toBe('II');
+    expect(nis2ForSector('agriculture-food')?.coverage).toBe('PARTIAL');
   });
 
   it('treats education as partial, because the directive covers research and not schools', () => {

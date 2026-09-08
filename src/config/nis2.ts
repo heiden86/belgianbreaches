@@ -213,6 +213,20 @@ export const NIS2_MAPPINGS: Nis2Mapping[] = [
       'Enkel de afdelingen die bijlage II noemt: medische hulpmiddelen, computers, elektronische en optische producten, elektrische apparatuur, machines, motorvoertuigen en andere transportmiddelen. Chemie en voeding hebben eigen rubrieken.',
   },
   {
+    sectorSlug: 'agriculture-food',
+    annex: 'II',
+    coverage: 'PARTIAL',
+    headingEn: 'Production, processing and distribution of food',
+    headingFr: 'Production, transformation et distribution de denrées alimentaires',
+    headingNl: 'Productie, verwerking en distributie van levensmiddelen',
+    scopeEn:
+      'Food businesses engaged in wholesale distribution and in industrial production and processing. The broader agriculture label used by a source may include activities outside that scope.',
+    scopeFr:
+      "Entreprises alimentaires actives dans la distribution en gros ainsi que dans la production et la transformation industrielles. L'étiquette agricole plus large utilisée par une source peut inclure des activités hors de ce champ.",
+    scopeNl:
+      'Levensmiddelenbedrijven die actief zijn in groothandelsdistributie en in industriële productie en verwerking. Het ruimere landbouwlabel van een bron kan ook activiteiten buiten dit toepassingsgebied omvatten.',
+  },
+  {
     sectorSlug: 'education',
     annex: 'II',
     coverage: 'PARTIAL',

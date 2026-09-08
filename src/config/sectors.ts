@@ -37,14 +37,21 @@ export const SECTOR_DEFINITIONS: SectorDefinition[] = [
     labelEn: 'Public administration',
     labelFr: 'Administration publique',
     labelNl: 'Openbaar bestuur',
-    aliases: ['Public administration', 'Government', 'Public sector', 'Government & Public Sector'],
+    aliases: [
+      'Public administration',
+      'Government',
+      'Public sector',
+      'Government & Public Sector',
+      'Government and administrations',
+      'Government & Defense',
+    ],
   },
   {
     slug: 'healthcare',
     labelEn: 'Healthcare',
     labelFr: 'Santé',
     labelNl: 'Gezondheidszorg',
-    aliases: ['Healthcare', 'Health', 'Hospitals & Healthcare', 'Health Care'],
+    aliases: ['Healthcare', 'Health', 'Hospitals & Healthcare', 'Health Care', 'Healthcare services'],
   },
   {
     slug: 'education',
@@ -65,7 +72,14 @@ export const SECTOR_DEFINITIONS: SectorDefinition[] = [
     labelEn: 'Technology',
     labelFr: 'Technologie',
     labelNl: 'Technologie',
-    aliases: ['Technology', 'IT Services', 'Software', 'Telecommunications & Technology'],
+    aliases: [
+      'Technology',
+      'Technologies',
+      'IT Services',
+      'Information Technologies Consulting',
+      'Software',
+      'Telecommunications & Technology',
+    ],
   },
   {
     slug: 'manufacturing',
@@ -79,14 +93,14 @@ export const SECTOR_DEFINITIONS: SectorDefinition[] = [
     labelEn: 'Retail',
     labelFr: 'Commerce de détail',
     labelNl: 'Detailhandel',
-    aliases: ['Retail', 'Retail & E-Commerce', 'E-Commerce', 'Wholesale'],
+    aliases: ['Retail', 'Retail & E-Commerce', 'Retail (distribution)', 'E-Commerce', 'Wholesale'],
   },
   {
     slug: 'transport-logistics',
     labelEn: 'Transport & Logistics',
     labelFr: 'Transport et logistique',
     labelNl: 'Transport en logistiek',
-    aliases: ['Transport & Logistics', 'Transportation', 'Logistics', 'Shipping'],
+    aliases: ['Transport & Logistics', 'Transportation', 'Transport', 'Logistics', 'Shipping'],
   },
   {
     slug: 'energy-utilities',
@@ -145,11 +159,18 @@ export const SECTOR_DEFINITIONS: SectorDefinition[] = [
     aliases: ['Construction', 'Real Estate', 'Engineering & Construction'],
   },
   {
+    slug: 'agriculture-food',
+    labelEn: 'Agriculture & Food Production',
+    labelFr: 'Agriculture et production alimentaire',
+    labelNl: 'Landbouw en voedselproductie',
+    aliases: ['Agriculture & Food Production', 'Agriculture and Food Production', 'Food Production'],
+  },
+  {
     slug: 'other',
     labelEn: 'Other',
     labelFr: 'Autre',
     labelNl: 'Andere',
-    aliases: ['Other', 'Unknown', 'Miscellaneous'],
+    aliases: ['Other', 'Unknown', 'Not Found', 'Miscellaneous'],
   },
 ];
 

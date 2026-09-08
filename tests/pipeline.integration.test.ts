@@ -22,6 +22,7 @@ type Mod = {
   raw: typeof import('@/lib/db/queries/raw-items');
   incidents: typeof import('@/lib/db/queries/incidents');
   stats: typeof import('@/lib/db/queries/stats');
+  sectors: typeof import('@/lib/db/queries/sectors');
   promote: typeof import('@/lib/editorial/promote');
   dataTypes: typeof import('@/lib/db/queries/data-types');
   impact: typeof import('@/lib/db/queries/impact');
@@ -41,6 +42,7 @@ beforeAll(async () => {
     raw: await import('@/lib/db/queries/raw-items'),
     incidents: await import('@/lib/db/queries/incidents'),
     stats: await import('@/lib/db/queries/stats'),
+    sectors: await import('@/lib/db/queries/sectors'),
     promote: await import('@/lib/editorial/promote'),
     dataTypes: await import('@/lib/db/queries/data-types'),
     impact: await import('@/lib/db/queries/impact'),
@@ -274,6 +276,25 @@ describe('validation → incident → publication', () => {
     const points = await m.stats.getMapPoints();
     expect(points).toHaveLength(1);
     expect(points[0]?.city).toBe('Brussels');
+  });
+
+  it('counts unreviewed claims in all-time sector totals without promoting them', async () => {
+    await m.raw.insertRawItems([
+      rawRow({
+        externalId: 'sector-claim:Belgian Technology Target',
+        title: 'Belgian Technology Target listed by testgroup',
+        url: 'https://example.org/claims/technology-target',
+        rawPayload: {
+          group_name: 'testgroup',
+          victim: 'Belgian Technology Target',
+          activity: 'Technology',
+        },
+      }),
+    ]);
+
+    const summaries = await m.sectors.listSectorSummaries();
+    const technology = summaries.find((summary) => summary.slug === 'technology');
+    expect(technology).toMatchObject({ recordCount: 1, incidentCount: 0, claimCount: 1 });
   });
 
   it('attaches a second outlet to the same incident instead of duplicating it', async () => {

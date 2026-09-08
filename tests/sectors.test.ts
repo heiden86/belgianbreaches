@@ -24,6 +24,10 @@ describe('sector vocabulary', () => {
     // ransomware.live supplies its own vocabulary in `activity`.
     expect(sectorFromLabel('Retail & E-Commerce')).toBe('retail');
     expect(sectorFromLabel('Government & Public Sector')).toBe('public-administration');
+    expect(sectorFromLabel('Government & Defense')).toBe('public-administration');
+    expect(sectorFromLabel('Information Technologies Consulting')).toBe('technology');
+    expect(sectorFromLabel('Agriculture and Food Production')).toBe('agriculture-food');
+    expect(sectorFromLabel('Not Found')).toBe('other');
   });
 
   it('ignores case and surrounding whitespace', () => {

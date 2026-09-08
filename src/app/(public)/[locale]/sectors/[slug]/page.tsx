@@ -56,9 +56,8 @@ export default async function SectorPage({
   if (!sector) notFound();
 
   const detail = await getSectorDetail(slug);
-  // A sector with no published incident has no page rather than an empty one:
-  // an empty sector page reads as "nothing happens here", which is a claim the
-  // data does not support.
+  // A sector page exists when either a reviewed incident or an unreviewed claim
+  // has been collected. The two populations remain visibly separate.
   if (!detail) notFound();
 
   const name = sectorLabel(sector, locale);
@@ -81,10 +80,9 @@ export default async function SectorPage({
         <p className="label-xs mb-2">{t.sectors.eyebrow}</p>
         <h1 className="text-3xl font-semibold tracking-tight text-mist-100">{name}</h1>
         <p className="mt-2 text-sm text-mist-400">
-          <span className="numeric text-mist-200">{detail.incidentCount}</span>{' '}
-          {t.sectors.incidents.toLowerCase()} ·{' '}
-          <span className="numeric text-mist-200">{detail.organisationCount}</span>{' '}
-          {t.sectors.organisations.toLowerCase()}
+          <span className="numeric text-mist-200">{detail.recordCount}</span>{' '}
+          {t.sectors.casesAllTime.toLowerCase()} ·{' '}
+          {t.home.kpiCaseBreakdown(detail.incidentCount, detail.claimCount)}
         </p>
       </header>
 

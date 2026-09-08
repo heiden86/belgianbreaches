@@ -28,7 +28,7 @@ export default async function SectorsPage({ params }: { params: Promise<{ locale
   const locale = resolveLocale((await params).locale);
   const t = getDictionary(locale);
   const summaries = await listSectorSummaries();
-  const busiest = summaries[0]?.incidentCount ?? 0;
+  const busiest = summaries[0]?.recordCount ?? 0;
 
   return (
     <Container className="py-10">
@@ -48,7 +48,7 @@ export default async function SectorsPage({ params }: { params: Promise<{ locale
             // Bars are relative to the busiest sector rather than to the total:
             // the question a reader has here is "compared with what", and a
             // share-of-total bar answers a different one.
-            const share = busiest > 0 ? Math.round((summary.incidentCount / busiest) * 100) : 0;
+            const share = busiest > 0 ? Math.round((summary.recordCount / busiest) * 100) : 0;
 
             return (
               <Card
@@ -76,16 +76,16 @@ export default async function SectorsPage({ params }: { params: Promise<{ locale
 
                 <dl className="mt-3 grid grid-cols-3 gap-2">
                   <div>
-                    <dt className="label-xs">{t.sectors.incidents}</dt>
-                    <dd className="numeric text-xl text-mist-100">{summary.incidentCount}</dd>
+                    <dt className="label-xs">{t.sectors.allHistory}</dt>
+                    <dd className="numeric text-xl text-mist-100">{summary.recordCount}</dd>
                   </div>
                   <div>
-                    <dt className="label-xs">{t.sectors.organisations}</dt>
-                    <dd className="numeric text-xl text-mist-300">{summary.organisationCount}</dd>
+                    <dt className="label-xs">{t.sectors.reviewedIncidents}</dt>
+                    <dd className="numeric text-xl text-mist-300">{summary.incidentCount}</dd>
                   </div>
                   <div>
-                    <dt className="label-xs">{t.sectors.lastYear}</dt>
-                    <dd className="numeric text-xl text-mist-300">{summary.recentCount}</dd>
+                    <dt className="label-xs">{t.sectors.unreviewedClaims}</dt>
+                    <dd className="numeric text-xl text-mist-300">{summary.claimCount}</dd>
                   </div>
                 </dl>
               </Card>
