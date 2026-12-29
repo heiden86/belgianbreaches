@@ -1,4 +1,5 @@
 import { listPublishedForFeed } from '@/lib/db/queries/incidents';
+import { localizeIncident } from '@/lib/editorial/localize';
 import { DEFAULT_LOCALE, LOCALE_TAGS, localePath } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
 import { INCIDENT_TYPE_LABELS_BY_LOCALE, VERIFICATION_LABELS } from '@/i18n/vocabulary';
@@ -17,7 +18,8 @@ export async function GET(): Promise<Response> {
   const t = getDictionary(locale);
 
   const items = incidents
-    .map((incident) => {
+    .map((raw) => {
+      const incident = localizeIncident(raw, locale);
       const link = `${SITE_URL}${localePath(locale, `/incidents/${incident.slug}`)}`;
       const date = (incident.publishedAt ?? incident.createdAt).toUTCString();
       const category = INCIDENT_TYPE_LABELS_BY_LOCALE[locale][incident.incidentType];

@@ -1,0 +1,16 @@
+-- Per-language text for a record whose source wrote in one language.
+--
+-- The register this platform imports publishes in English, and the audience is
+-- Belgian: a French or Dutch reader met "Inagro says unauthorised people may
+-- have had access" on a page that was otherwise entirely in their language.
+-- Records written by an editor keep their own text and need no entry here.
+--
+-- One JSON column rather than a side table: translations are one-to-one with
+-- the record, always wanted whenever the record is, and never queried on their
+-- own. A join would be paid on every listing to fetch something that always
+-- travels with the row anyway.
+--
+-- Shape: { "fr": { "shortDescription": …, "description": …, "sourceCaveat": … } }
+-- Missing language, or missing field, falls back to the record's own text,
+-- which is what a reader should see rather than a blank.
+alter table "incidents" add column "translations" jsonb default '{}'::jsonb not null;

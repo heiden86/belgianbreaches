@@ -245,6 +245,16 @@ export const incidents = pgTable(
      * tell an untouched record from one an editor has since rewritten and
      * refresh only the former. Null on anything no importer created.
      */
+    /**
+     * Per-language text, keyed by locale. Imported records are written in the
+     * register's language, which is not the reader's; an editor's own record
+     * carries nothing here and renders as written. Resolution and fallback
+     * live in lib/editorial/localize.ts.
+     */
+    translations: jsonb('translations')
+      .$type<Record<string, IncidentTranslation>>()
+      .notNull()
+      .default({}),
     importFingerprint: text('import_fingerprint'),
     /** People whose data is affected. Null when no figure is available. */
     peopleImpacted: integer('people_impacted'),
@@ -501,6 +511,13 @@ export const incidentTags = pgTable(
     pk: primaryKey({ columns: [table.incidentId, table.tagId] }),
   }),
 );
+
+/** Translated text for one locale; every field optional, falling back to the record. */
+export interface IncidentTranslation {
+  shortDescription?: string;
+  description?: string;
+  sourceCaveat?: string;
+}
 
 /**
  * Tombstones for imported records an editor deleted.

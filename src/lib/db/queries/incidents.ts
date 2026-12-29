@@ -31,6 +31,7 @@ import type {
   RedactionReason,
   Tag,
   ThreatActor,
+  IncidentTranslation,
 } from '@/types';
 
 type IncidentRow = typeof incidents.$inferSelect;
@@ -302,6 +303,7 @@ export type IncidentInput = Omit<
   | 'entityScope'
   | 'sourceCaveat'
   | 'importFingerprint'
+  | 'translations'
 > & {
   id?: string;
   redactedAt?: Date | null;
@@ -320,6 +322,8 @@ export type IncidentInput = Omit<
    */
   sourceCaveat?: string | null;
   importFingerprint?: string | null;
+  /** Written by a translation pass, not by the editor form. */
+  translations?: Record<string, IncidentTranslation>;
 };
 
 export async function createIncident(input: IncidentInput): Promise<Incident> {

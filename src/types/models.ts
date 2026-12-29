@@ -162,6 +162,11 @@ export interface Incident extends Timestamped {
    * same as the source being certain.
    */
   sourceCaveat: string | null;
+  /**
+   * Per-locale text for records whose source wrote in another language.
+   * Resolved at render time by lib/editorial/localize.ts, never in a query.
+   */
+  translations: Record<string, IncidentTranslation>;
   /** Set by an importer; see lib/editorial/import-refresh.ts. */
   importFingerprint: string | null;
   peopleImpacted: number | null;
@@ -269,6 +274,13 @@ export interface AuditLog {
 }
 
 /** Incident joined with the entities the UI always needs alongside it. */
+/** Translated text for one locale; every field optional, falling back to the record. */
+export interface IncidentTranslation {
+  shortDescription?: string;
+  description?: string;
+  sourceCaveat?: string;
+}
+
 export interface IncidentWithRelations extends Incident {
   organization: Organization | null;
   threatActor: ThreatActor | null;

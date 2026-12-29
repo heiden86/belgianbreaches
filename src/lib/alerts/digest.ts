@@ -1,3 +1,4 @@
+import { localizeIncident } from '@/lib/editorial/localize';
 import { getDictionary, localePath, resolveLocale, type Locale } from '@/i18n';
 import { VERIFICATION_LABELS } from '@/i18n/vocabulary';
 import { listIncidents } from '@/lib/db/queries/incidents';
@@ -44,7 +45,9 @@ export function renderDigest(
   lines.push(t.watchlist.digestIntro(incidents.length));
   lines.push('');
 
-  for (const incident of incidents) {
+  for (const raw of incidents) {
+    // The subscriber chose a language; the register wrote in another.
+    const incident = localizeIncident(raw, locale);
     const name = incident.organization?.name ?? incident.title;
     const status = VERIFICATION_LABELS[locale][incident.verificationStatus];
     const date = formatDateShort(

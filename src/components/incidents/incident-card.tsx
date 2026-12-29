@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { MapPin, Link2 } from 'lucide-react';
 
 import { OrganizationLogo } from '@/components/ui/media';
+import { localizeIncident } from '@/lib/editorial/localize';
 import { ClaimConfidenceBadge } from '@/components/incidents/claim-confidence';
 import { CompromisedData, ImpactFigure } from '@/components/incidents/impact';
 import {
@@ -29,6 +30,8 @@ export function IncidentCard({
   className?: string;
 }) {
   const t = getDictionary(locale);
+  // Imported records are written in the register's language, not the reader's.
+  const text = localizeIncident(incident, locale);
   const org = incident.organization;
   const date = incident.attackDate ?? incident.publishedAt ?? incident.discoveredDate;
   const location = [incident.city, labelForStoredSector(org?.sector ?? null, locale)]
@@ -79,13 +82,13 @@ export function IncidentCard({
         </div>
       </div>
 
-      <p className="line-clamp-2 text-sm text-mist-400">{incident.shortDescription}</p>
+      <p className="line-clamp-2 text-sm text-mist-400">{text.shortDescription}</p>
 
       {/* On the card too, not only on the record: a reader who never opens it
           should still see where the account stops. */}
-      {incident.sourceCaveat ? (
+      {text.sourceCaveat ? (
         <p className="line-clamp-2 border-l-2 border-amber-500/40 pl-2 text-xs leading-relaxed text-mist-500">
-          {incident.sourceCaveat}
+          {text.sourceCaveat}
         </p>
       ) : null}
 

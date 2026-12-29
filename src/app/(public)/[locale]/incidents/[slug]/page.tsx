@@ -33,6 +33,7 @@ import { listRegulatorLinks } from '@/lib/db/queries/regulator-links';
 import { resolveIncidentImage } from '@/lib/media/image-priority';
 import { formatDateNumeric, formatDateShort } from '@/lib/utils/dates';
 import { jsonLdText } from '@/lib/utils/json-ld';
+import { localizeIncident } from '@/lib/editorial/localize';
 import { getDictionary, localePath, resolveLocale, LOCALE_TAGS } from '@/i18n';
 import { labelForStoredSector, sectorFromLabel } from '@/config/sectors';
 import { alternatesFor } from '@/i18n/metadata';
@@ -52,7 +53,8 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale: rawLocale, slug } = await params;
   const locale = resolveLocale(rawLocale);
-  const incident = await getIncidentBySlug(slug);
+  const found = await getIncidentBySlug(slug);
+  const incident = found ? localizeIncident(found, locale) : null;
 
   // A withdrawn record keeps its address and answers 200, but it must not keep
   // its place in an index: the title and description that made it findable are
@@ -99,8 +101,10 @@ export default async function IncidentPage({
   const { locale: rawLocale, slug } = await params;
   const locale = resolveLocale(rawLocale);
   const t = getDictionary(locale);
-  const incident = await getIncidentBySlug(slug);
-  if (!incident) notFound();
+  const found = await getIncidentBySlug(slug);
+  if (!found) notFound();
+  // Imported records are written in the register's language, not the reader's.
+  const incident = localizeIncident(found, locale);
 
   // Withdrawn, not deleted. Returning 404 here would tell a reader arriving
   // from a link or a citation only that we would rather they had not come.
