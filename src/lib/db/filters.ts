@@ -202,8 +202,20 @@ export function visibleRawItem(): SQL {
       and(inArray(rawFeedItems.status, ['NEW', 'REVIEWING']), isNull(rawFeedItems.incidentId)),
       and(eq(rawFeedItems.status, 'ACCEPTED'), eq(incidents.status, 'PUBLISHED')),
     ),
-    // A flagged duplicate is the same item a second time.
-    isNull(rawFeedItems.duplicateOfId),
+    // A confirmed duplicate is the same item a second time. A *suspected* one
+    // is a note for an editor, and the dedupe engine says so itself: levels 4
+    // and 5 return `possibleDuplicate` with the comment "Flagged, never
+    // auto-skipped". This layer skipped them anyway, which is worse than noise
+    // -- the heuristics match on shared distinctive words, and the regulator's
+    // headlines are boilerplate ("Décision quant au fond n° 341/2026 du 9
+    // décembre 2026"), so "2026" and "décembre" read as a shared subject and
+    // fifteen separate APD decisions were flagged against each other. Hiding
+    // an unreviewed suspicion means the site drops real items silently every
+    // time the heuristic misfires, and nobody sees that it did.
+    or(
+      isNull(rawFeedItems.duplicateOfId),
+      eq(rawFeedItems.possibleDuplicate, true),
+    ),
     // Fixtures never reach a reader, whatever else is true of them.
     sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
   ) as SQL;

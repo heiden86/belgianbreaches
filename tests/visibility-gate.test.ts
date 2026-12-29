@@ -183,6 +183,27 @@ describe('the shared visibility gate', () => {
   });
 });
 
+describe('duplicates', () => {
+  it('hides a confirmed duplicate', async () => {
+    const first = await addItem(incidentSourceId, 'gate-dup-a', 'Acme breach reported twice');
+    const second = await addItem(incidentSourceId, 'gate-dup-b', 'Acme breach reported twice over');
+    await m.raw.updateRawItem(second, { duplicateOfId: first, possibleDuplicate: false });
+    const snapshot = await m.live.getLiveSnapshot(50);
+    expect(snapshot.arrivals.map((a) => a.title)).not.toContain('Acme breach reported twice over');
+  });
+
+  it('still shows one the engine only suspects', async () => {
+    // The engine flags these and says "never auto-skipped"; this layer used to
+    // skip them regardless, which silently dropped real items whenever the
+    // similarity heuristic misfired on boilerplate headlines.
+    const first = await addItem(incidentSourceId, 'gate-susp-a', 'Decision 341 of 9 December');
+    const second = await addItem(incidentSourceId, 'gate-susp-b', 'Decision 349 of 16 December');
+    await m.raw.updateRawItem(second, { duplicateOfId: first, possibleDuplicate: true });
+    const snapshot = await m.live.getLiveSnapshot(50);
+    expect(snapshot.arrivals.map((a) => a.title)).toContain('Decision 349 of 16 December');
+  });
+});
+
 describe('advisory and incident sources', () => {
   it('keeps advisories out of the incident feed', async () => {
     await addItem(advisorySourceId, 'gate-advisory', 'Patch your Fortinet appliance');
