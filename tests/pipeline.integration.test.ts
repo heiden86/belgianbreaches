@@ -52,7 +52,8 @@ beforeAll(async () => {
     hash: await import('@/lib/utils/hash'),
   };
 
-  await m.db.getDb();
+  const { setupTestDatabase } = await import('./database');
+  await setupTestDatabase();
 
   const source = await m.sources.createSource({
     name: 'Test leak-site aggregator',
@@ -74,8 +75,7 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  // Release workerd before the fork exits — see disposeTestDatabase().
-  const { disposeTestDatabase } = await import('./cloudflare-workers');
+  const { disposeTestDatabase } = await import('./database');
   await disposeTestDatabase();
   rmSync(dataDir, { recursive: true, force: true });
 });

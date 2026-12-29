@@ -1,1 +1,0 @@
-ALTER TABLE `runtime_locks` ADD `owner` text;

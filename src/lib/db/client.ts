@@ -1,9 +1,20 @@
-import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import type { ExtractTablesWithRelations } from 'drizzle-orm';
+import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
+import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres, { type Sql } from 'postgres';
 
 import { schema } from './schema';
 
-export type Database = PostgresJsDatabase<typeof schema>;
+/**
+ * Deliberately the driver-agnostic drizzle type rather than the postgres.js one:
+ * production talks to Postgres over a socket while the integration test talks to
+ * PGlite in-process, and the query layer must typecheck against both.
+ */
+export type Database = PgDatabase<
+  PgQueryResultHKT,
+  typeof schema,
+  ExtractTablesWithRelations<typeof schema>
+>;
 export type DriverName = 'postgres';
 
 /**

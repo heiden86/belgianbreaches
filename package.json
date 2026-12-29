@@ -2,21 +2,21 @@
   "name": "belgianbreaches",
   "version": "1.0.0",
   "private": true,
-  "description": "BelgianBreaches — Belgian cyber incident monitoring platform (V1 prototype)",
+  "description": "BelgianBreaches \u2014 Belgian cyber incident monitoring platform (V1 prototype)",
   "scripts": {
-    "dev": "vinext dev",
-    "build": "vinext build",
-    "start": "vinext start",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
     "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
     "db:seed": "tsx scripts/generate-seed.ts",
+    "db:migrate": "tsx scripts/migrate.ts",
     "ingest": "tsx scripts/ingest.ts",
     "ingest:test": "tsx scripts/ingest.ts --dry-run",
-    "test:smoke": "tsx scripts/smoke.ts",
-    "db:local": "tsx scripts/apply-local-d1.ts"
+    "test:smoke": "tsx scripts/smoke.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",
@@ -33,26 +33,20 @@
     "zod": "^3.23.8"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1.37.1",
     "@electric-sql/pglite": "^0.6.4",
-    "@openai/sites-vite-plugin": "0.1.0",
     "@tailwindcss/postcss": "4.2.1",
     "@types/node": "22.19.19",
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "6.0.2",
-    "@vitejs/plugin-rsc": "0.5.26",
     "drizzle-kit": "0.31.10",
     "eslint": "^8.57.1",
     "eslint-config-next": "^15.1.0",
-    "react-server-dom-webpack": "19.2.6",
     "tailwindcss": "4.2.1",
     "tsx": "^4.19.2",
     "typescript": "5.9.3",
-    "vinext": "1.0.0-beta.2",
     "vite": "8.0.13",
-    "vitest": "^4.0.18",
-    "wrangler": "4.92.0"
+    "vitest": "^4.0.18"
   },
   "type": "module",
   "engines": {
