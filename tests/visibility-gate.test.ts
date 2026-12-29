@@ -82,6 +82,39 @@ async function addItem(sourceId: string, externalId: string, title: string): Pro
   return row!.id;
 }
 
+function incidentShape(slug: string, title: string) {
+  return {
+    slug,
+    title,
+    shortDescription: 'A record created for a visibility test.',
+    description: null,
+    incidentType: 'DATA_BREACH' as const,
+    verificationStatus: 'REPORTED' as const,
+    status: 'PUBLISHED' as const,
+    severity: 'MEDIUM' as const,
+    organizationId: null,
+    threatActorId: null,
+    country: 'BE',
+    city: null,
+    province: null,
+    latitude: null,
+    longitude: null,
+    attackDate: null,
+    discoveredDate: new Date(),
+    publishedAt: new Date(),
+    peopleImpacted: null,
+    peopleImpactedBasis: null,
+    dataClaimed: false,
+    dataVolume: null,
+    servicesImpacted: null,
+    claimSignals: [],
+    claimConfidence: null,
+    featured: false,
+    heroImageUrl: null,
+    isFixture: false,
+  };
+}
+
 beforeAll(async () => {
   m = {
     sources: await import('@/lib/db/queries/sources'),
@@ -138,36 +171,9 @@ describe('the shared visibility gate', () => {
     // carries the name in its title, and a denylist of rejected statuses
     // leaves it on the page.
     const id = await addItem(incidentSourceId, 'gate-redacted', 'Withdrawn Hospital breached');
-    const incident = await m.incidents.createIncident({
-      slug: 'gate-redacted-record',
-      title: 'Withdrawn Hospital',
-      shortDescription: 'A record that will be withdrawn after publication.',
-      description: null,
-      incidentType: 'DATA_BREACH',
-      verificationStatus: 'REPORTED',
-      status: 'PUBLISHED',
-      severity: 'MEDIUM',
-      organizationId: null,
-      threatActorId: null,
-      country: 'BE',
-      city: null,
-      province: null,
-      latitude: null,
-      longitude: null,
-      attackDate: null,
-      discoveredDate: new Date(),
-      publishedAt: new Date(),
-      peopleImpacted: null,
-      peopleImpactedBasis: null,
-      dataClaimed: false,
-      dataVolume: null,
-      servicesImpacted: null,
-      claimSignals: [],
-      claimConfidence: null,
-      featured: false,
-      heroImageUrl: null,
-      isFixture: false,
-    });
+    const incident = await m.incidents.createIncident(
+      incidentShape('gate-redacted-record', 'Withdrawn Hospital'),
+    );
     await m.raw.updateRawItem(id, { status: 'ACCEPTED', incidentId: incident.id });
 
     const published = await m.live.getLiveSnapshot(50);
@@ -201,6 +207,30 @@ describe('duplicates', () => {
     await m.raw.updateRawItem(second, { duplicateOfId: first, possibleDuplicate: true });
     const snapshot = await m.live.getLiveSnapshot(50);
     expect(snapshot.arrivals.map((a) => a.title)).toContain('Decision 349 of 16 December');
+  });
+});
+
+describe('a withdrawal reaches what was flagged against it', () => {
+  it('hides a suspected duplicate once the original record is withdrawn', async () => {
+    const original = await addItem(incidentSourceId, 'gate-orig', 'Clinic named in a listing');
+    const flagged = await addItem(incidentSourceId, 'gate-flagged', 'Clinic named again');
+    await m.raw.updateRawItem(flagged, { duplicateOfId: original, possibleDuplicate: true });
+
+    const incident = await m.incidents.createIncident(incidentShape('gate-cascade', 'Clinic'));
+    await m.raw.updateRawItem(original, { status: 'ACCEPTED', incidentId: incident.id });
+
+    expect((await m.live.getLiveSnapshot(50)).arrivals.map((a) => a.title)).toContain(
+      'Clinic named again',
+    );
+
+    await m.incidents.redactIncident(incident.id, {
+      reason: 'LEGAL_REQUEST',
+      note: 'Withdrawn for this test.',
+    });
+
+    expect((await m.live.getLiveSnapshot(50)).arrivals.map((a) => a.title)).not.toContain(
+      'Clinic named again',
+    );
   });
 });
 

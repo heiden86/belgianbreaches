@@ -216,6 +216,22 @@ export function visibleRawItem(): SQL {
       isNull(rawFeedItems.duplicateOfId),
       eq(rawFeedItems.possibleDuplicate, true),
     ),
+    // ...unless the row it was flagged against became a record that was then
+    // withdrawn. If the flag is right, the two cover one event, so the name a
+    // redaction exists to remove is still printed here. Narrow on purpose: it
+    // asks whether an editor withdrew a record, not whether they rejected the
+    // original. A rejected original means "this item is not for us", which
+    // says nothing about the one flagged against it -- suppressing on that
+    // would restore the silent-loss bug above, where decision 349 disappears
+    // because something happened to warning 354.
+    sql`not exists (
+      select 1
+      from ${rawFeedItems} as flagged_against
+      join ${incidents} as flagged_against_record
+        on flagged_against_record.id = flagged_against.incident_id
+      where flagged_against.id = ${rawFeedItems.duplicateOfId}
+        and flagged_against_record.status = 'REDACTED'
+    )`,
     // Fixtures never reach a reader, whatever else is true of them.
     sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
   ) as SQL;
