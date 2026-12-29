@@ -135,8 +135,35 @@ export async function updateRawItem(
   return (row as RawFeedItem) ?? null;
 }
 
+/**
+ * Delete a collected item.
+ *
+ * Refuses a row a record was built from. Two reasons, and the second is the
+ * one that made this a guard rather than a comment:
+ *
+ *  - It is the record's provenance. Deleting it leaves the published page
+ *    citing a source trail that no longer exists.
+ *  - Public visibility of the rows *flagged against* it is derived from it. A
+ *    withdrawn record keeps its siblings hidden by pointing at this row and
+ *    finding a record that is not public; delete the row and the subquery
+ *    finds nothing, which reads as nothing to hide, and a name comes back onto
+ *    the live feed after someone asked for it to come down.
+ *
+ * The editor's route for this is to delete the record, which writes a
+ * suppression tombstone and takes the whole thing down together.
+ */
 export async function deleteRawItem(id: string): Promise<void> {
   const db = await getDb();
+  const [row] = await db
+    .select({ incidentId: rawFeedItems.incidentId })
+    .from(rawFeedItems)
+    .where(eq(rawFeedItems.id, id));
+  if (row?.incidentId) {
+    throw new Error(
+      'This item was promoted to a record. Delete the record instead -- removing the item ' +
+        'would strip the record of its provenance and un-hide anything flagged against it.',
+    );
+  }
   await db.delete(rawFeedItems).where(eq(rawFeedItems.id, id));
 }
 

@@ -292,6 +292,34 @@ describe('a withdrawal reaches both sides of a flag', () => {
     );
   });
 
+  it('refuses to delete the row a record was built from', async () => {
+    // The suppression above is derived from that row, so deleting it would
+    // put the flagged sibling back on the page.
+    const original = await addItem(incidentSourceId, 'gate-guard-a', 'Garage named once');
+    const flagged = await addItem(incidentSourceId, 'gate-guard-b', 'Garage named twice');
+    await m.raw.updateRawItem(flagged, { duplicateOfId: original, possibleDuplicate: true });
+
+    const incident = await m.incidents.createIncident(incidentShape('gate-guard', 'Garage'));
+    await m.raw.updateRawItem(original, { status: 'ACCEPTED', incidentId: incident.id });
+    await m.incidents.redactIncident(incident.id, {
+      reason: 'LEGAL_REQUEST',
+      note: 'Withdrawn for this test.',
+    });
+
+    await expect(m.raw.deleteRawItem(original)).rejects.toThrow(/Delete the record instead/);
+    expect((await m.live.getLiveSnapshot(50)).arrivals.map((a) => a.title)).not.toContain(
+      'Garage named twice',
+    );
+  });
+
+  it('still deletes an ordinary unpromoted row', async () => {
+    const id = await addItem(incidentSourceId, 'gate-guard-c', 'Junk row');
+    await m.raw.deleteRawItem(id);
+    expect((await m.live.getLiveSnapshot(50)).arrivals.map((a) => a.title)).not.toContain(
+      'Junk row',
+    );
+  });
+
   it('still shows a row flagged against a never-promoted original', async () => {
     const original = await addItem(incidentSourceId, 'gate-plain-a', 'Bakery listed');
     const flagged = await addItem(incidentSourceId, 'gate-plain-b', 'Bakery listed elsewhere');
