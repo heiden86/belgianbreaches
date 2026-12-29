@@ -561,7 +561,32 @@ export const threatActorsRelations = relations(threatActors, ({ many }) => ({
   incidents: many(incidents),
 }));
 
+/**
+ * Leases for work that must not run twice at once.
+ *
+ * The deployed Worker declares a cron trigger, but this platform has not been
+ * firing it: production went from 6 September to late December without a single
+ * collection. A pipeline whose only trigger is one the host may ignore is not a
+ * pipeline, so collection also runs opportunistically off real traffic — and
+ * that needs a lock, because every concurrent visitor would otherwise start a
+ * run of their own.
+ *
+ * `leaseUntil` is a deadline rather than a boolean: a run that dies mid-flight
+ * (an isolate evicted, a fetch that hangs) would hold a boolean for ever, while
+ * a deadline simply expires and the next caller takes over.
+ */
+export const runtimeLocks = sqliteTable('runtime_locks', {
+  key: text('key').primaryKey(),
+  /** Unix seconds until which the current holder owns the lock. 0 = free. */
+  leaseUntil: integer('lease_until').notNull().default(0),
+  /** Unix seconds of the last completed run, successful or not. */
+  lastRunAt: integer('last_run_at'),
+  /** Short machine-readable outcome of that run, for the dashboard. */
+  lastResult: text('last_result'),
+});
+
 export const schema = {
+  runtimeLocks,
   sources,
   ingestionRuns,
   rawFeedItems,

@@ -35,27 +35,38 @@ const worker = {
   /**
    * Scheduled collection (spec §35).
    *
-   * The cron trigger is declared in vite.config.ts. Each source is additionally
-   * throttled by its own `pollInterval`, so a frequent trigger does not hammer a
-   * slow feed — hence no `force` here.
+   * The cron trigger is declared in vite.config.ts — and this platform has not
+   * been firing it: production went three and a half months without a single
+   * collection while the page said "EN DIRECT". Collection therefore also runs
+   * off real traffic (see lib/feeds/auto-ingest.ts); this handler stays so the
+   * site keeps collecting if the host ever starts honouring the schedule, and
+   * both paths take the same lease so neither duplicates the other.
+   *
+   * Each source is additionally throttled by its own `pollInterval`, so a
+   * frequent trigger does not hammer a slow feed — hence no `force` here.
    *
    * The ingestion pipeline is imported lazily so a request-path invocation never
    * pays for loading the connectors.
    */
   async scheduled(event: ScheduledEvent, _env: Env, ctx: ExecutionContext): Promise<void> {
-    const { runIngestion } = await import('../src/lib/feeds/ingest');
+    const { runOpportunisticIngestion } = await import('../src/lib/feeds/auto-ingest');
     const { log } = await import('../src/lib/feeds/logger');
 
+    // Shares the lease with the traffic-driven path, so a cron that fires while
+    // a visitor's refresh is still running steps aside instead of collecting
+    // the same feeds twice.
     ctx.waitUntil(
-      runIngestion()
-        .then((results) => {
+      runOpportunisticIngestion()
+        .then((result) => {
           log.info({
             event: 'scheduled_ingestion',
             cron: event.cron,
-            sources: results.length,
-            created: results.reduce((sum, r) => sum + r.created, 0),
-            duplicates: results.reduce((sum, r) => sum + r.duplicates, 0),
-            failed: results.filter((r) => r.status === 'ERROR').map((r) => r.sourceSlug),
+            ran: result.ran,
+            skipped: result.skipped ?? null,
+            sources: result.sources,
+            created: result.created,
+            duplicates: result.duplicates,
+            failed: result.failed,
           });
         })
         .catch((error: unknown) => {

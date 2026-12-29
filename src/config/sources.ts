@@ -41,7 +41,7 @@ export const DEFAULT_SOURCES: SourceDefinition[] = [
     language: 'en',
     country: 'BE',
     trustLevel: 'OFFICIAL',
-    pollInterval: 30,
+    pollInterval: 10,
     enabled: true,
     description:
       'Official news feed of the Centre for Cybersecurity Belgium: national announcements, reports and significant events.',
@@ -57,7 +57,7 @@ export const DEFAULT_SOURCES: SourceDefinition[] = [
     language: 'en',
     country: 'BE',
     trustLevel: 'OFFICIAL',
-    pollInterval: 30,
+    pollInterval: 10,
     enabled: true,
     description:
       'Technical advisories and vulnerability warnings published by the CCB / CERT.be. Advisories are alerts, not Belgian incidents — they feed the /alerts stream.',
@@ -79,7 +79,7 @@ export const DEFAULT_SOURCES: SourceDefinition[] = [
     language: 'en',
     country: 'BE',
     trustLevel: 'OFFICIAL',
-    pollInterval: 60,
+    pollInterval: 20,
     enabled: true,
     description:
       'Public awareness feed of Safeonweb: phishing waves, fraud campaigns and data-leak warnings aimed at the Belgian population.',
@@ -119,7 +119,7 @@ export const DEFAULT_SOURCES: SourceDefinition[] = [
     language: 'en',
     country: null,
     trustLevel: 'CRIMINAL_CLAIM',
-    pollInterval: 30,
+    pollInterval: 10,
     enabled: true,
     description:
       'Aggregated ransomware leak-site claims. Only victims explicitly tagged BE are collected. Every item is stored as CLAIMED and never as CONFIRMED.',
@@ -135,7 +135,7 @@ export const DEFAULT_SOURCES: SourceDefinition[] = [
     language: 'en',
     country: 'BE',
     trustLevel: 'CRIMINAL_CLAIM',
-    pollInterval: 60,
+    pollInterval: 20,
     enabled: true,
     description:
       'Ransomware leak-site claims collected by Ransomfeed. Server-side country filtering keeps Belgium only, from 2025 onward. Claims are never treated as confirmed incidents.',
@@ -167,7 +167,7 @@ export const DEFAULT_SOURCES: SourceDefinition[] = [
     language: 'en',
     country: null,
     trustLevel: 'HIGH',
-    pollInterval: 60,
+    pollInterval: 30,
     enabled: true,
     description:
       'Specialist data-breach reporting. Only feed items dated since 2025 that explicitly mention Belgium, a Belgian location, organisation or target domain are retained.',
@@ -231,7 +231,7 @@ export const DEFAULT_SOURCES: SourceDefinition[] = [
     language: 'en',
     country: null,
     trustLevel: 'HIGH',
-    pollInterval: 60,
+    pollInterval: 30,
     enabled: true,
     description:
       'Specialised security media. Filtered down to Belgium-relevant articles by the deterministic scoring engine.',
@@ -246,7 +246,7 @@ export const DEFAULT_SOURCES: SourceDefinition[] = [
     language: 'nl',
     country: 'BE',
     trustLevel: 'HIGH',
-    pollInterval: 60,
+    pollInterval: 30,
     enabled: false,
     description: 'Belgian Dutch-language IT press. Disabled by default — enable once the feed URL is validated.',
   },
@@ -260,7 +260,7 @@ export const DEFAULT_SOURCES: SourceDefinition[] = [
     language: 'fr',
     country: 'BE',
     trustLevel: 'HIGH',
-    pollInterval: 60,
+    pollInterval: 30,
     enabled: false,
     description:
       'Belgian French-language public broadcaster. Disabled by default — a general news feed produces a lot of noise until the keyword rules are tuned.',
