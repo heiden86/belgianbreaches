@@ -125,6 +125,7 @@ export const fr: Dictionary = {
     map: 'Carte',
     alerts: 'Alertes',
     methodology: 'Méthodologie',
+    advisories: 'Avis et alertes',
     liveFeed: 'Flux en direct',
     main: 'Principale',
     mainMobile: 'Principale mobile',
@@ -149,9 +150,20 @@ export const fr: Dictionary = {
     version: 'Prototype V1',
   },
 
+  advisories: {
+    title: 'Avis et alertes',
+    lede: "Ce que le CCB et Safeonweb publient et qui n'est pas un incident : alertes de vulnérabilité, campagnes de prévention, communications officielles. Collecté et consultable, mais tenu hors du registre des incidents, parce qu'un correctif à appliquer n'est pas une attaque subie.",
+    empty: 'Aucun avis collecté pour le moment.',
+    emptyBody: "Les collecteurs interrogent le CCB et Safeonweb quotidiennement. Cette page se remplira d'elle-même.",
+    count: (n: number) => `${n} avis collectés`,
+    readAtSource: 'Lire à la source',
+    whySeparate: 'Pourquoi à part ?',
+    whySeparateBody:
+      "Ces sources sont officielles et fiables, et ne rapportent presque aucun incident belge. Mêlées au flux par ordre d'arrivée, elles passaient devant les attaques : un lecteur venu chercher des fuites de données tombait sur un article de prévention. Les écarter aurait été plus simple et moins utile — un avertissement sur une faille activement exploitée vaut plus pour un administrateur belge que bien des fiches de ce site.",
+  },
   live: {
     title: 'Ce qui arrive',
-    lede: "Tout ce que les collecteurs rapportent des flux belges et internationaux, le plus récent d'abord, au fur et à mesure. Cette page relit la base toutes les vingt secondes et va elle-même interroger les flux quand ce qu'elle détient a vieilli.",
+    lede: "Ce que les collecteurs rapportent des flux d'incidents belges et internationaux, le plus récent d'abord, au fur et à mesure. Les avis de prévention et communications officielles ont leur propre page. Celle-ci relit la base toutes les vingt secondes et va elle-même interroger les flux quand ce qu'elle détient a vieilli.",
     stateLive: 'Collecte active',
     stateCollecting: 'Interrogation des flux',
     stateStale: 'Données vieillies',

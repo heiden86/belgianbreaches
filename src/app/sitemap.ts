@@ -21,6 +21,7 @@ const STATIC_PATHS = [
   '/organisations',
   '/groups',
   '/regulator',
+  '/advisories',
   '/statistics',
   '/map',
   '/alerts',

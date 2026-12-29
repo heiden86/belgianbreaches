@@ -18,6 +18,7 @@ function columns(t: Dictionary) {
         { path: '/organisations', label: t.nav.organisations, localized: true },
         { path: '/groups', label: t.footer.threatActors, localized: true },
         { path: '/regulator', label: t.nav.regulator, localized: true },
+        { path: '/advisories', label: t.nav.advisories, localized: true },
         { path: '/statistics', label: t.nav.statistics, localized: true },
         { path: '/map', label: t.nav.map, localized: true },
       ],

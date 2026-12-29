@@ -27,6 +27,7 @@ import {
   SOURCE_TYPES,
   SUBSCRIPTION_FREQUENCIES,
   SUBSCRIPTION_STATUSES,
+  SOURCE_PUBLISHES,
   TRUST_LEVELS,
   VERIFICATION_STATUSES,
 } from '@/types/enums';
@@ -51,6 +52,8 @@ export const sources = pgTable(
     country: text('country'),
     logoUrl: text('logo_url'),
     trustLevel: text('trust_level', { enum: TRUST_LEVELS }).notNull().default('MEDIUM'),
+    /** Incidents, or advice and self-reporting. See drizzle/0013. */
+    publishes: text('publishes', { enum: SOURCE_PUBLISHES }).notNull().default('INCIDENTS'),
     config: jsonb('config').$type<Record<string, unknown>>(),
     description: text('description'),
     consecutiveErrors: integer('consecutive_errors').notNull().default(0),

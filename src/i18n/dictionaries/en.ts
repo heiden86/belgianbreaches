@@ -126,6 +126,7 @@ export const en = {
     map: 'Map',
     alerts: 'Alerts',
     methodology: 'Methodology',
+    advisories: 'Advisories',
     liveFeed: 'Live feed',
     main: 'Main',
     mainMobile: 'Main mobile',
@@ -150,9 +151,20 @@ export const en = {
     version: 'V1 prototype',
   },
 
+  advisories: {
+    title: 'Advisories and alerts',
+    lede: "What the CCB and Safeonweb publish that is not an incident: vulnerability warnings, awareness campaigns, official communications. Collected and browsable, but kept out of the incident register, because a patch to apply is not an attack suffered.",
+    empty: 'No advisories collected yet.',
+    emptyBody: 'The collectors poll the CCB and Safeonweb daily. This page fills itself.',
+    count: (n: number) => `${n} advisories collected`,
+    readAtSource: 'Read at the source',
+    whySeparate: 'Why separate?',
+    whySeparateBody:
+      "These sources are official and reliable, and report almost no Belgian incidents. Mixed into a feed sorted by arrival time they outranked the attacks: a reader looking for breaches met a prevention article. Dropping them would have been simpler and less useful — a warning about an actively exploited flaw is worth more to a Belgian administrator than many of the records on this site.",
+  },
   live: {
     title: 'What is coming in',
-    lede: 'Everything the collectors have pulled from Belgian and international feeds, newest first, as it lands. This page re-reads the database every twenty seconds and goes out to the feeds itself when what it holds has gone stale.',
+    lede: 'What the collectors have pulled from Belgian and international incident feeds, newest first, as it lands. Advisories and official notices have a page of their own. This one re-reads the database every twenty seconds and goes out to the feeds itself when what it holds has gone stale.',
     stateLive: 'Collecting',
     stateCollecting: 'Fetching feeds',
     stateStale: 'Out of date',

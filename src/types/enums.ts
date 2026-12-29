@@ -187,6 +187,16 @@ export type RawItemStatus = (typeof RAW_ITEM_STATUSES)[number];
 export const SOURCE_TYPES = ['rss', 'api', 'json', 'manual'] as const;
 export type SourceType = (typeof SOURCE_TYPES)[number];
 
+/**
+ * What a source publishes, as opposed to how it is fetched or how far it is
+ * trusted. An advisory source is official and reliable and still carries no
+ * incidents: it warns, advises or reports on itself. Keeping this separate
+ * from trustLevel is the whole point — the feed was swamped by sources that
+ * scored highly on trust and had nothing to do with Belgian breaches.
+ */
+export const SOURCE_PUBLISHES = ['INCIDENTS', 'ADVISORIES'] as const;
+export type SourcePublishes = (typeof SOURCE_PUBLISHES)[number];
+
 /** Editorial confidence attached to a source (drives the source badge). */
 export const TRUST_LEVELS = ['OFFICIAL', 'HIGH', 'MEDIUM', 'LOW', 'CRIMINAL_CLAIM'] as const;
 export type TrustLevel = (typeof TRUST_LEVELS)[number];

@@ -128,6 +128,12 @@ export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> 
             and(eq(rawFeedItems.status, 'ACCEPTED'), eq(incidents.status, 'PUBLISHED')),
           ),
           isNull(rawFeedItems.duplicateOfId),
+          // Incident sources only. CCB News, CCB Advisories and Safeonweb are
+          // official and reliable and publish almost no Belgian incidents:
+          // sorted by arrival time they sat above the ransomware listings, so
+          // a reader looking for breaches met an institution's press releases.
+          // They are not dropped — /advisories is where they go.
+          eq(sources.publishes, 'INCIDENTS'),
           sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
         ),
       )
@@ -136,13 +142,18 @@ export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> 
 
     db.select().from(sources),
 
+    // Counted over incident sources only, so the figure describes the list
+    // beside it. Counting everything collected while showing a filtered feed
+    // would put a number on the page that nothing on the page accounts for.
     db
       .select({
         collected24h: sql<number>`sum(case when ${rawFeedItems.discoveredAt} >= ${timestamp(since(24))} then 1 else 0 end)`,
         collected7d: sql<number>`sum(case when ${rawFeedItems.discoveredAt} >= ${timestamp(since(24 * 7))} then 1 else 0 end)`,
         inbox: sql<number>`sum(case when ${rawFeedItems.status} = 'NEW' then 1 else 0 end)`,
       })
-      .from(rawFeedItems),
+      .from(rawFeedItems)
+      .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
+      .where(eq(sources.publishes, 'INCIDENTS')),
 
     db
       .select({ sourceId: rawFeedItems.sourceId, items: sql<number>`count(*)` })

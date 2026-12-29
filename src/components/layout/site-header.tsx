@@ -18,6 +18,7 @@ const NAV = [
   { path: '/organisations', key: 'organisations' },
   { path: '/groups', key: 'groups' },
   { path: '/regulator', key: 'regulator' },
+  { path: '/advisories', key: 'advisories' },
   { path: '/statistics', key: 'statistics' },
   { path: '/map', key: 'map' },
   { path: '/watchlist', key: 'watchlist' },

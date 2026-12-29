@@ -125,6 +125,7 @@ export const nl: Dictionary = {
     map: 'Kaart',
     alerts: 'Waarschuwingen',
     methodology: 'Methodologie',
+    advisories: 'Adviezen',
     liveFeed: 'Live feed',
     main: 'Hoofdnavigatie',
     mainMobile: 'Hoofdnavigatie mobiel',
@@ -149,9 +150,20 @@ export const nl: Dictionary = {
     version: 'V1-prototype',
   },
 
+  advisories: {
+    title: 'Adviezen en waarschuwingen',
+    lede: 'Wat het CCB en Safeonweb publiceren en geen incident is: kwetsbaarheidswaarschuwingen, bewustmakingscampagnes, officiële mededelingen. Verzameld en raadpleegbaar, maar buiten het incidentenregister gehouden, want een patch die u moet installeren is geen aanval die u onderging.',
+    empty: 'Nog geen adviezen verzameld.',
+    emptyBody: 'De collectoren bevragen het CCB en Safeonweb dagelijks. Deze pagina vult zichzelf.',
+    count: (n: number) => `${n} adviezen verzameld`,
+    readAtSource: 'Lees bij de bron',
+    whySeparate: 'Waarom apart?',
+    whySeparateBody:
+      'Deze bronnen zijn officieel en betrouwbaar, en melden bijna geen Belgische incidenten. Gemengd in een stroom op volgorde van binnenkomst stonden ze boven de aanvallen: wie datalekken zocht, kreeg een preventieartikel. Ze weglaten was eenvoudiger geweest en minder nuttig — een waarschuwing over een actief misbruikt lek is voor een Belgische beheerder meer waard dan veel fiches op deze site.',
+  },
   live: {
     title: 'Wat binnenkomt',
-    lede: 'Alles wat de collectoren uit Belgische en internationale feeds ophalen, het nieuwste eerst, zodra het binnenkomt. Deze pagina leest de database elke twintig seconden opnieuw en gaat zelf de feeds bevragen zodra wat zij heeft verouderd is.',
+    lede: 'Wat de collectoren uit Belgische en internationale incidentfeeds ophalen, het nieuwste eerst, zodra het binnenkomt. Adviezen en officiële mededelingen hebben een eigen pagina. Deze pagina leest de database elke twintig seconden opnieuw en gaat zelf de feeds bevragen zodra wat zij heeft verouderd is.',
     stateLive: 'Collectie actief',
     stateCollecting: 'Feeds bevragen',
     stateStale: 'Verouderde gegevens',
