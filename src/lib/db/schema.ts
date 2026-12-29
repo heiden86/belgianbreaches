@@ -240,6 +240,12 @@ export const incidents = pgTable(
      * source being sure.
      */
     sourceCaveat: text('source_caveat'),
+    /**
+     * Hash of the text an importer last wrote here, so a daily re-import can
+     * tell an untouched record from one an editor has since rewritten and
+     * refresh only the former. Null on anything no importer created.
+     */
+    importFingerprint: text('import_fingerprint'),
     /** People whose data is affected. Null when no figure is available. */
     peopleImpacted: integer('people_impacted'),
     /** Where that figure comes from — never conflate a claim with a count. */

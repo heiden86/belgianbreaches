@@ -21,8 +21,13 @@
  * that nothing indicates the data was read, that line is carried onto the record
  * and shown beside it.
  *
- * Re-running is safe: records are keyed on the register's own stable id, so a
- * second run updates in place rather than duplicating.
+ * Re-running is safe, and safe in a second sense too. Records are keyed on the
+ * register's own stable id, so a second run updates in place rather than
+ * duplicating -- but it refreshes only records that are still PUBLISHED and
+ * whose text still matches the fingerprint of what the importer itself wrote.
+ * A record an editor has rewritten, archived, or withdrawn is left exactly as
+ * they left it, and the run reports how many it stepped around. A nightly job
+ * that can quietly undo a takedown is worse than no nightly job.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -31,6 +36,8 @@ import { config as loadEnv } from 'dotenv';
 import { eq, inArray } from 'drizzle-orm';
 
 import { getDb } from '../src/lib/db/client';
+import { fingerprintOf, refreshVerdict } from '../src/lib/editorial/import-refresh';
+import { safeUrlOrNull } from '../src/lib/security/url-guard';
 import {
   incidentSources,
   incidents,
@@ -216,6 +223,8 @@ async function main(): Promise<void> {
   let createdIncidents = 0;
   let updatedIncidents = 0;
   let createdOrgs = 0;
+  let preserved = 0;
+  let droppedUrls = 0;
 
   for (const row of rows) {
     const { sector, type, unconfirmed } = classify(row.tags);
@@ -280,29 +289,65 @@ async function main(): Promise<void> {
       entityScope: countries.length === 1 && countries[0] === 'BE' ? ('BELGIAN_ENTITY' as const) : ('GROUP' as const),
       updatedAt: new Date(),
     };
+    const fingerprint = fingerprintOf([
+      values.shortDescription,
+      values.description,
+      values.sourceCaveat,
+    ]);
 
-    const existing = await db.select({ id: incidents.id }).from(incidents).where(eq(incidents.id, incidentId));
-    if (existing.length === 0) {
-      await db.insert(incidents).values(values).onConflictDoNothing();
+    const [existing] = await db
+      .select({
+        status: incidents.status,
+        shortDescription: incidents.shortDescription,
+        description: incidents.description,
+        sourceCaveat: incidents.sourceCaveat,
+        importFingerprint: incidents.importFingerprint,
+      })
+      .from(incidents)
+      .where(eq(incidents.id, incidentId));
+
+    if (!existing) {
+      await db.insert(incidents).values({ ...values, importFingerprint: fingerprint }).onConflictDoNothing();
       createdIncidents += 1;
     } else {
-      // Deliberately narrow: an editor may have raised the verification status
-      // or rewritten the title, and a daily re-import must not undo that.
-      await db
-        .update(incidents)
-        .set({
-          shortDescription: values.shortDescription,
-          description: values.description,
-          sourceCaveat: values.sourceCaveat,
-          updatedAt: values.updatedAt,
-        })
-        .where(eq(incidents.id, incidentId));
-      updatedIncidents += 1;
+      const verdict = refreshVerdict({
+        status: existing.status,
+        ownedText: [existing.shortDescription, existing.description, existing.sourceCaveat],
+        importFingerprint: existing.importFingerprint,
+      });
+      if (verdict !== 'refresh') {
+        preserved += 1;
+      } else {
+        // Narrow on purpose: verification status and title stay as they are, so
+        // an editor who raised a record does not find it demoted overnight.
+        await db
+          .update(incidents)
+          .set({
+            shortDescription: values.shortDescription,
+            description: values.description,
+            sourceCaveat: values.sourceCaveat,
+            importFingerprint: fingerprint,
+            updatedAt: values.updatedAt,
+          })
+          .where(eq(incidents.id, incidentId));
+        updatedIncidents += 1;
+      }
     }
 
     // Citations: the outlets that actually reported it, each with its link.
-    const urls = row.source_urls.split(/\s+/).filter((u) => u.startsWith('http'));
+    // Through the shared guard before anything is stored: these URLs come from
+    // a third-party file and end up as links a reader clicks. Pairing happens
+    // before filtering, so dropping one does not shift every outlet name onto
+    // the wrong link.
     const names = row.sources.split(';').map((n) => n.trim()).filter(Boolean);
+    const citations = row.source_urls
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((raw, i) => ({ url: safeUrlOrNull(raw), name: names[i] }))
+      .filter((c): c is { url: string; name: string | undefined } => {
+        if (c.url === null) droppedUrls += 1;
+        return c.url !== null;
+      });
     const existingUrls = new Set(
       (
         await db
@@ -311,7 +356,7 @@ async function main(): Promise<void> {
           .where(eq(incidentSources.incidentId, incidentId))
       ).map((r) => r.url),
     );
-    for (const [i, url] of urls.entries()) {
+    for (const [i, { url, name }] of citations.entries()) {
       if (existingUrls.has(url)) continue;
       await db
         .insert(incidentSources)
@@ -320,7 +365,7 @@ async function main(): Promise<void> {
           incidentId,
           sourceId: SOURCE_ID,
           url,
-          title: names[i] ?? hostnameOf(url),
+          title: name ?? hostnameOf(url),
           publishedAt,
           sourceType: 'MEDIUM',
           isPrimary: i === 0,
@@ -332,8 +377,10 @@ async function main(): Promise<void> {
   if (unmapped.size > 0) {
     console.log(`[fm] tags treated as countries: ${[...unmapped].sort().join(', ')}`);
   }
+  if (droppedUrls > 0) console.log(`[fm] ${droppedUrls} source URL(s) rejected by the URL guard`);
   console.log(
-    `[fm] ${createdIncidents} incidents created, ${updatedIncidents} refreshed, ${createdOrgs} organisations created`,
+    `[fm] ${createdIncidents} incidents created, ${updatedIncidents} refreshed, ` +
+      `${preserved} left untouched (edited or withdrawn), ${createdOrgs} organisations created`,
   );
 
   const published = await db

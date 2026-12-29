@@ -30,6 +30,17 @@ import { schema } from '@/lib/db/schema';
 const DDL_KEYWORDS = /^(create|alter|drop)\b/i;
 
 /**
+ * Leading SQL comments, which the keyword match must look past.
+ *
+ * A migration that opens by explaining itself -- the convention in this
+ * repository -- starts with `--`, not with `alter`, so matching the raw text
+ * skipped the whole file without a word. 0009 was applied to production and
+ * silently absent from every test database, which is the exact drift the note
+ * above warns about, arriving through the check meant to prevent it.
+ */
+const LEADING_COMMENTS = /^(?:\s*--[^\n]*\n)+/;
+
+/**
  * Reference tables whose rows are part of what the schema *means* rather than
  * demonstration data: the compromised-data vocabulary is curated in config and
  * the query layer resolves incident categories against it, so a test database
@@ -50,16 +61,24 @@ export async function setupTestDatabase(): Promise<Database> {
 
   const directory = join(process.cwd(), 'drizzle');
   const files = (await readdir(directory)).filter((name) => name.endsWith('.sql')).sort();
+  let applied = 0;
 
   for (const file of files) {
     const contents = await readFile(join(directory, file), 'utf8');
     for (const statement of contents.split('--> statement-breakpoint')) {
       const sql = statement.trim();
       if (!sql) continue;
-      if (DDL_KEYWORDS.test(sql) || REFERENCE_TABLE_INSERT.test(sql)) {
+      const body = sql.replace(LEADING_COMMENTS, '').trim();
+      if (!body) continue;
+      if (DDL_KEYWORDS.test(body) || REFERENCE_TABLE_INSERT.test(body)) {
         await client.exec(sql);
+        applied += 1;
       }
     }
+  }
+
+  if (applied === 0) {
+    throw new Error('no DDL applied from drizzle/ — the test schema would be empty');
   }
 
   const db = drizzle(client, { schema });
