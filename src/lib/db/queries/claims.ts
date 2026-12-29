@@ -61,7 +61,7 @@ function isCriminalClaim() {
     eq(sources.trustLevel, 'CRIMINAL_CLAIM'),
     // Demonstration rows carry a reserved prefix and must not be presented as
     // real accusations against a real organisation.
-    sql`${rawFeedItems.externalId} not like 'demo-%'`,
+    sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
   );
 }
 
@@ -104,14 +104,14 @@ export interface ClaimCountRange {
 /** Count distinct, still-unreviewed claims inside an optional reporting window. */
 export async function countUnreviewedClaims(range: ClaimCountRange = {}): Promise<number> {
   const db = await getDb();
-  const claimDate = sql<number>`coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt})`;
+  const claimDate = sql<Date>`coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt})`;
   const conditions: Array<SQL | undefined> = [
     isCriminalClaim(),
     inArray(rawFeedItems.status, UNREVIEWED),
     isNull(rawFeedItems.duplicateOfId),
   ];
-  if (range.from) conditions.push(gte(claimDate, Math.floor(range.from.getTime() / 1000)));
-  if (range.to) conditions.push(lte(claimDate, Math.floor(range.to.getTime() / 1000)));
+  if (range.from) conditions.push(gte(claimDate, range.from));
+  if (range.to) conditions.push(lte(claimDate, range.to));
 
   const [row] = await db
     .select({ value: sql<number>`count(*)` })

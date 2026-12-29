@@ -127,7 +127,7 @@ export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> 
             and(eq(rawFeedItems.status, 'ACCEPTED'), eq(incidents.status, 'PUBLISHED')),
           ),
           isNull(rawFeedItems.duplicateOfId),
-          sql`${rawFeedItems.externalId} not like 'demo-%'`,
+          sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
         ),
       )
       .orderBy(desc(rawFeedItems.discoveredAt))
@@ -137,8 +137,8 @@ export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> 
 
     db
       .select({
-        collected24h: sql<number>`sum(case when ${rawFeedItems.discoveredAt} >= ${Math.floor(since(24).getTime() / 1000)} then 1 else 0 end)`,
-        collected7d: sql<number>`sum(case when ${rawFeedItems.discoveredAt} >= ${Math.floor(since(24 * 7).getTime() / 1000)} then 1 else 0 end)`,
+        collected24h: sql<number>`sum(case when ${rawFeedItems.discoveredAt} >= ${since(24)} then 1 else 0 end)`,
+        collected7d: sql<number>`sum(case when ${rawFeedItems.discoveredAt} >= ${since(24 * 7)} then 1 else 0 end)`,
         inbox: sql<number>`sum(case when ${rawFeedItems.status} = 'NEW' then 1 else 0 end)`,
       })
       .from(rawFeedItems),
@@ -212,7 +212,7 @@ export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> 
 export async function getDailyActivity(days = 14): Promise<{ day: string; value: number }[]> {
   const db = await getDb();
   const from = new Date(Date.now() - days * 86_400_000);
-  const day = sql<string>`strftime('%Y-%m-%d', ${rawFeedItems.discoveredAt}, 'unixepoch')`;
+  const day = sql<string>`to_char(${rawFeedItems.discoveredAt} at time zone 'UTC', 'YYYY-MM-DD')`;
 
   const rows = await db
     .select({ day, value: sql<number>`count(*)` })

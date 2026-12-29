@@ -1,13 +1,16 @@
-import { relations, sql } from 'drizzle-orm';
+import { relations } from 'drizzle-orm';
 import {
+  boolean,
   index,
   integer,
+  jsonb,
+  pgTable,
   primaryKey,
   real,
-  sqliteTable,
   text,
+  timestamp,
   uniqueIndex,
-} from 'drizzle-orm/sqlite-core';
+} from 'drizzle-orm/pg-core';
 
 import {
   CLAIM_CONFIDENCES,
@@ -32,7 +35,7 @@ import {
 /* Sources & ingestion                                                       */
 /* ------------------------------------------------------------------------ */
 
-export const sources = sqliteTable(
+export const sources = pgTable(
   'sources',
   {
     id: text('id').primaryKey(),
@@ -42,20 +45,20 @@ export const sources = sqliteTable(
     connector: text('connector').notNull(),
     baseUrl: text('base_url'),
     feedUrl: text('feed_url'),
-    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    enabled: boolean('enabled').notNull().default(true),
     pollInterval: integer('poll_interval').notNull().default(30),
     language: text('language'),
     country: text('country'),
     logoUrl: text('logo_url'),
     trustLevel: text('trust_level', { enum: TRUST_LEVELS }).notNull().default('MEDIUM'),
-    config: text('config', { mode: 'json' }).$type<Record<string, unknown>>(),
+    config: jsonb('config').$type<Record<string, unknown>>(),
     description: text('description'),
     consecutiveErrors: integer('consecutive_errors').notNull().default(0),
-    lastRunAt: integer('last_run_at', { mode: 'timestamp' }),
-    lastSuccessAt: integer('last_success_at', { mode: 'timestamp' }),
+    lastRunAt: timestamp('last_run_at', { withTimezone: true }),
+    lastSuccessAt: timestamp('last_success_at', { withTimezone: true }),
     lastErrorMessage: text('last_error_message'),
-    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     slugIdx: uniqueIndex('sources_slug_idx').on(table.slug),
@@ -63,15 +66,15 @@ export const sources = sqliteTable(
   }),
 );
 
-export const ingestionRuns = sqliteTable(
+export const ingestionRuns = pgTable(
   'ingestion_runs',
   {
     id: text('id').primaryKey(),
     sourceId: text('source_id')
       .notNull()
       .references(() => sources.id, { onDelete: 'cascade' }),
-    startedAt: integer('started_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-    completedAt: integer('completed_at', { mode: 'timestamp' }),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
     status: text('status', { enum: INGESTION_STATUSES }).notNull().default('RUNNING'),
     itemsFetched: integer('items_fetched').notNull().default(0),
     itemsCreated: integer('items_created').notNull().default(0),
@@ -90,7 +93,7 @@ export const ingestionRuns = sqliteTable(
 /* Raw inbox                                                                 */
 /* ------------------------------------------------------------------------ */
 
-export const rawFeedItems = sqliteTable(
+export const rawFeedItems = pgTable(
   'raw_feed_items',
   {
     id: text('id').primaryKey(),
@@ -104,28 +107,28 @@ export const rawFeedItems = sqliteTable(
     url: text('url').notNull(),
     canonicalUrl: text('canonical_url').notNull(),
     author: text('author'),
-    publishedAt: integer('published_at', { mode: 'timestamp' }),
-    discoveredAt: integer('discovered_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
+    discoveredAt: timestamp('discovered_at', { withTimezone: true }).notNull().defaultNow(),
     imageUrl: text('image_url'),
     domain: text('domain'),
     language: text('language'),
     countryCode: text('country_code'),
-    rawPayload: text('raw_payload', { mode: 'json' }).$type<Record<string, unknown>>(),
+    rawPayload: jsonb('raw_payload').$type<Record<string, unknown>>(),
     normalizedTitle: text('normalized_title').notNull(),
     contentHash: text('content_hash').notNull(),
     belgiumScore: integer('belgium_score').notNull().default(0),
-    scoreReasons: text('score_reasons', { mode: 'json' })
+    scoreReasons: jsonb('score_reasons')
       .$type<{ rule: string; points: number; detail: string }[]>()
       .notNull()
       .default([]),
-    matchedKeywords: text('matched_keywords', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    matchedKeywords: jsonb('matched_keywords').$type<string[]>().notNull().default([]),
     status: text('status', { enum: RAW_ITEM_STATUSES }).notNull().default('NEW'),
-    possibleDuplicate: integer('possible_duplicate', { mode: 'boolean' }).notNull().default(false),
+    possibleDuplicate: boolean('possible_duplicate').notNull().default(false),
     duplicateOfId: text('duplicate_of_id'),
     duplicateReason: text('duplicate_reason'),
     incidentId: text('incident_id'),
-    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     externalIdx: uniqueIndex('raw_items_source_external_idx').on(table.sourceId, table.externalId),
@@ -140,7 +143,7 @@ export const rawFeedItems = sqliteTable(
 /* Entities                                                                  */
 /* ------------------------------------------------------------------------ */
 
-export const organizations = sqliteTable(
+export const organizations = pgTable(
   'organizations',
   {
     id: text('id').primaryKey(),
@@ -169,8 +172,8 @@ export const organizations = sqliteTable(
     latitude: real('latitude'),
     longitude: real('longitude'),
     description: text('description'),
-    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     slugIdx: uniqueIndex('organizations_slug_idx').on(table.slug),
@@ -179,26 +182,26 @@ export const organizations = sqliteTable(
   }),
 );
 
-export const threatActors = sqliteTable(
+export const threatActors = pgTable(
   'threat_actors',
   {
     id: text('id').primaryKey(),
     name: text('name').notNull(),
     slug: text('slug').notNull(),
-    aliases: text('aliases', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    aliases: jsonb('aliases').$type<string[]>().notNull().default([]),
     description: text('description'),
     website: text('website'),
-    externalReferences: text('external_references', { mode: 'json' }).$type<string[]>().notNull().default([]),
-    firstSeenAt: integer('first_seen_at', { mode: 'timestamp' }),
-    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    externalReferences: jsonb('external_references').$type<string[]>().notNull().default([]),
+    firstSeenAt: timestamp('first_seen_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     slugIdx: uniqueIndex('threat_actors_slug_idx').on(table.slug),
   }),
 );
 
-export const incidents = sqliteTable(
+export const incidents = pgTable(
   'incidents',
   {
     id: text('id').primaryKey(),
@@ -220,13 +223,13 @@ export const incidents = sqliteTable(
     province: text('province'),
     latitude: real('latitude'),
     longitude: real('longitude'),
-    attackDate: integer('attack_date', { mode: 'timestamp' }),
-    discoveredDate: integer('discovered_date', { mode: 'timestamp' }),
-    publishedAt: integer('published_at', { mode: 'timestamp' }),
+    attackDate: timestamp('attack_date', { withTimezone: true }),
+    discoveredDate: timestamp('discovered_date', { withTimezone: true }),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
     status: text('status', { enum: INCIDENT_STATUSES }).notNull().default('DRAFT'),
-    featured: integer('featured', { mode: 'boolean' }).notNull().default(false),
+    featured: boolean('featured').notNull().default(false),
     heroImageUrl: text('hero_image_url'),
-    dataClaimed: integer('data_claimed', { mode: 'boolean' }).notNull().default(false),
+    dataClaimed: boolean('data_claimed').notNull().default(false),
     dataVolume: text('data_volume'),
     servicesImpacted: text('services_impacted'),
     /** People whose data is affected. Null when no figure is available. */
@@ -239,25 +242,25 @@ export const incidents = sqliteTable(
      */
     claimConfidence: text('claim_confidence', { enum: CLAIM_CONFIDENCES }),
     /** Signal slugs from src/config/claim-signals.ts — the published reasons. */
-    claimSignals: text('claim_signals', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    claimSignals: jsonb('claim_signals').$type<string[]>().notNull().default([]),
     /**
      * Whether the source named the Belgian entity or the group it belongs to.
      * Null while nobody has decided — see ENTITY_SCOPES.
      */
     entityScope: text('entity_scope', { enum: ENTITY_SCOPES }),
-    isFixture: integer('is_fixture', { mode: 'boolean' }).notNull().default(false),
+    isFixture: boolean('is_fixture').notNull().default(false),
     /**
      * Withdrawal, when `status` is REDACTED. Kept on the row rather than in a
      * side table so a record can never be redacted without carrying the reason
      * with it — the tombstone has nothing else to show, and "removed" with no
      * reason reads exactly like a removal made to please someone.
      */
-    redactedAt: integer('redacted_at', { mode: 'timestamp' }),
+    redactedAt: timestamp('redacted_at', { withTimezone: true }),
     redactionReason: text('redaction_reason', { enum: REDACTION_REASONS }),
     /** Published on the tombstone. Must not restate what was withdrawn. */
     redactionNote: text('redaction_note'),
-    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     slugIdx: uniqueIndex('incidents_slug_idx').on(table.slug),
@@ -270,7 +273,7 @@ export const incidents = sqliteTable(
   }),
 );
 
-export const incidentSources = sqliteTable(
+export const incidentSources = pgTable(
   'incident_sources',
   {
     id: text('id').primaryKey(),
@@ -283,10 +286,10 @@ export const incidentSources = sqliteTable(
     }),
     url: text('url').notNull(),
     title: text('title').notNull(),
-    publishedAt: integer('published_at', { mode: 'timestamp' }),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
     sourceType: text('source_type', { enum: TRUST_LEVELS }).notNull().default('MEDIUM'),
-    isPrimary: integer('is_primary', { mode: 'boolean' }).notNull().default(false),
-    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    isPrimary: boolean('is_primary').notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     incidentIdx: index('incident_sources_incident_idx').on(table.incidentId),
@@ -301,7 +304,7 @@ export const incidentSources = sqliteTable(
  * but is an editorial act, not a tidy-up — the whole point is that a reader can
  * see what changed and when.
  */
-export const incidentUpdates = sqliteTable(
+export const incidentUpdates = pgTable(
   'incident_updates',
   {
     id: text('id').primaryKey(),
@@ -311,8 +314,8 @@ export const incidentUpdates = sqliteTable(
     kind: text('kind', { enum: INCIDENT_UPDATE_KINDS }).notNull().default('UPDATE'),
     body: text('body').notNull(),
     /** When the entry was written, editable so a backdated note stays honest. */
-    publishedAt: integer('published_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    publishedAt: timestamp('published_at', { withTimezone: true }).notNull().defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     incidentIdx: index('incident_updates_incident_idx').on(table.incidentId),
@@ -332,7 +335,7 @@ export const incidentUpdates = sqliteTable(
  * `note` carries the editor's reason in their own words, shown to readers
  * beside the link.
  */
-export const incidentRegulatorLinks = sqliteTable(
+export const incidentRegulatorLinks = pgTable(
   'incident_regulator_links',
   {
     id: text('id').primaryKey(),
@@ -346,7 +349,7 @@ export const incidentRegulatorLinks = sqliteTable(
       .notNull()
       .default('SAME_ORGANISATION'),
     note: text('note'),
-    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     incidentIdx: index('incident_regulator_links_incident_idx').on(table.incidentId),
@@ -372,7 +375,7 @@ export const incidentRegulatorLinks = sqliteTable(
  * the row id under the server secret, so every message can regenerate the link
  * without the database ever holding something that grants the capability.
  */
-export const alertSubscriptions = sqliteTable(
+export const alertSubscriptions = pgTable(
   'alert_subscriptions',
   {
     id: text('id').primaryKey(),
@@ -381,18 +384,18 @@ export const alertSubscriptions = sqliteTable(
     status: text('status', { enum: SUBSCRIPTION_STATUSES }).notNull().default('PENDING'),
     frequency: text('frequency', { enum: SUBSCRIPTION_FREQUENCIES }).notNull().default('DAILY'),
     /** Sector slugs; empty means "every sector". */
-    sectors: text('sectors', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    sectors: jsonb('sectors').$type<string[]>().notNull().default([]),
     /** Incident types; empty means "every type". */
-    incidentTypes: text('incident_types', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    incidentTypes: jsonb('incident_types').$type<string[]>().notNull().default([]),
     /** Only send once a record reaches this verification state, when set. */
-    confirmedOnly: integer('confirmed_only', { mode: 'boolean' }).notNull().default(false),
+    confirmedOnly: boolean('confirmed_only').notNull().default(false),
     confirmTokenHash: text('confirm_token_hash'),
-    confirmedAt: integer('confirmed_at', { mode: 'timestamp' }),
-    unsubscribedAt: integer('unsubscribed_at', { mode: 'timestamp' }),
+    confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+    unsubscribedAt: timestamp('unsubscribed_at', { withTimezone: true }),
     /** Watermark: only incidents published after this are ever included. */
-    lastSentAt: integer('last_sent_at', { mode: 'timestamp' }),
-    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
-    updatedAt: integer('updated_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    lastSentAt: timestamp('last_sent_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     emailIdx: uniqueIndex('alert_subscriptions_email_idx').on(table.email),
@@ -401,7 +404,7 @@ export const alertSubscriptions = sqliteTable(
   }),
 );
 
-export const incidentMedia = sqliteTable(
+export const incidentMedia = pgTable(
   'incident_media',
   {
     id: text('id').primaryKey(),
@@ -414,7 +417,7 @@ export const incidentMedia = sqliteTable(
     caption: text('caption'),
     credit: text('credit'),
     sourceUrl: text('source_url'),
-    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     incidentIdx: index('incident_media_incident_idx').on(table.incidentId),
@@ -425,7 +428,7 @@ export const incidentMedia = sqliteTable(
  * Controlled vocabulary of compromised data categories, seeded from
  * src/config/data-types.ts. Rows name a *kind* of data, never a value.
  */
-export const dataTypes = sqliteTable(
+export const dataTypes = pgTable(
   'data_types',
   {
     id: text('id').primaryKey(),
@@ -435,7 +438,7 @@ export const dataTypes = sqliteTable(
     labelFr: text('label_fr').notNull(),
     labelNl: text('label_nl').notNull(),
     /** GDPR special category or otherwise high-risk. */
-    special: integer('special', { mode: 'boolean' }).notNull().default(false),
+    special: boolean('special').notNull().default(false),
   },
   (table) => ({
     slugIdx: uniqueIndex('data_types_slug_idx').on(table.slug),
@@ -443,7 +446,7 @@ export const dataTypes = sqliteTable(
   }),
 );
 
-export const incidentDataTypes = sqliteTable(
+export const incidentDataTypes = pgTable(
   'incident_data_types',
   {
     incidentId: text('incident_id')
@@ -458,7 +461,7 @@ export const incidentDataTypes = sqliteTable(
   }),
 );
 
-export const tags = sqliteTable(
+export const tags = pgTable(
   'tags',
   {
     id: text('id').primaryKey(),
@@ -470,7 +473,7 @@ export const tags = sqliteTable(
   }),
 );
 
-export const incidentTags = sqliteTable(
+export const incidentTags = pgTable(
   'incident_tags',
   {
     incidentId: text('incident_id')
@@ -485,7 +488,7 @@ export const incidentTags = sqliteTable(
   }),
 );
 
-export const auditLogs = sqliteTable(
+export const auditLogs = pgTable(
   'audit_logs',
   {
     id: text('id').primaryKey(),
@@ -493,9 +496,9 @@ export const auditLogs = sqliteTable(
     action: text('action').notNull(),
     entityType: text('entity_type').notNull(),
     entityId: text('entity_id').notNull(),
-    before: text('before', { mode: 'json' }).$type<Record<string, unknown>>(),
-    after: text('after', { mode: 'json' }).$type<Record<string, unknown>>(),
-    createdAt: integer('created_at', { mode: 'timestamp' }).notNull().default(sql`(unixepoch())`),
+    before: jsonb('before').$type<Record<string, unknown>>(),
+    after: jsonb('after').$type<Record<string, unknown>>(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => ({
     createdIdx: index('audit_logs_created_idx').on(table.createdAt),
@@ -575,7 +578,7 @@ export const threatActorsRelations = relations(threatActors, ({ many }) => ({
  * (an isolate evicted, a fetch that hangs) would hold a boolean for ever, while
  * a deadline simply expires and the next caller takes over.
  */
-export const runtimeLocks = sqliteTable('runtime_locks', {
+export const runtimeLocks = pgTable('runtime_locks', {
   key: text('key').primaryKey(),
   /** Unix seconds until which the current holder owns the lock. 0 = free. */
   leaseUntil: integer('lease_until').notNull().default(0),

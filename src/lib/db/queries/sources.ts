@@ -170,14 +170,14 @@ export async function getSourceItemStats(): Promise<Map<string, SourceStat>> {
     .select({
       sourceId: rawFeedItems.sourceId,
       itemCount: sql<number>`count(*)`,
-      lastItemAt: sql<number | null>`max(${rawFeedItems.discoveredAt})`,
+      lastItemAt: sql<Date | null>`max(${rawFeedItems.discoveredAt})`,
     })
     .from(rawFeedItems)
     .groupBy(rawFeedItems.sourceId);
   return new Map(
     rows.map((r) => [
       r.sourceId,
-      { ...r, lastItemAt: r.lastItemAt ? new Date(r.lastItemAt * 1000) : null },
+      { ...r, lastItemAt: r.lastItemAt ? new Date(r.lastItemAt) : null },
     ]),
   );
 }

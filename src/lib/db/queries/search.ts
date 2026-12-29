@@ -1,4 +1,4 @@
-import { and, desc, eq, like, or, sql } from 'drizzle-orm';
+import { and, desc, eq, ilike, or, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
 import {
@@ -39,7 +39,7 @@ export async function globalSearch(query: string, limit = 8): Promise<SearchResu
       .where(
         and(
           eq(incidents.status, 'PUBLISHED'),
-          or(like(incidents.title, needle), like(incidents.shortDescription, needle)),
+          or(ilike(incidents.title, needle), ilike(incidents.shortDescription, needle)),
         ),
       )
       .orderBy(desc(incidents.publishedAt))
@@ -49,7 +49,7 @@ export async function globalSearch(query: string, limit = 8): Promise<SearchResu
       .from(organizations)
       .where(
         and(
-          like(organizations.name, needle),
+          ilike(organizations.name, needle),
           sql`exists (select 1 from ${incidents} where ${incidents.organizationId} = ${organizations.id} and ${incidents.status} = 'PUBLISHED')`,
         ),
       )
@@ -59,23 +59,23 @@ export async function globalSearch(query: string, limit = 8): Promise<SearchResu
       .from(threatActors)
       .where(
         and(
-          like(threatActors.name, needle),
+          ilike(threatActors.name, needle),
           sql`exists (select 1 from ${incidents} where ${incidents.threatActorId} = ${threatActors.id} and ${incidents.status} = 'PUBLISHED')`,
         ),
       )
       .limit(limit),
-    db.select({ slug: tags.slug, name: tags.name }).from(tags).where(like(tags.name, needle)).limit(limit),
+    db.select({ slug: tags.slug, name: tags.name }).from(tags).where(ilike(tags.name, needle)).limit(limit),
     db
       .selectDistinct({ city: incidents.city })
       .from(incidents)
-      .where(and(eq(incidents.status, 'PUBLISHED'), like(incidents.city, needle)))
+      .where(and(eq(incidents.status, 'PUBLISHED'), ilike(incidents.city, needle)))
       .limit(limit),
     db
       .selectDistinct({ sector: organizations.sector })
       .from(organizations)
       .where(
         and(
-          like(organizations.sector, needle),
+          ilike(organizations.sector, needle),
           sql`exists (select 1 from ${incidents} where ${incidents.organizationId} = ${organizations.id} and ${incidents.status} = 'PUBLISHED')`,
         ),
       )

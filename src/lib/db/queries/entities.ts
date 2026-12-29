@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray, like, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, ilike, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
 import { MAX_PAGE_SIZE } from '@/lib/db/filters';
@@ -21,14 +21,14 @@ export async function listOrganizations(options: {
 } = {}): Promise<OrganizationWithCounts[]> {
   const db = await getDb();
   const conditions = [];
-  if (options.search) conditions.push(like(organizations.name, `%${options.search.trim()}%`));
+  if (options.search) conditions.push(ilike(organizations.name, `%${options.search.trim()}%`));
   if (options.sector) conditions.push(eq(organizations.sector, options.sector));
 
   const rows = await db
     .select({
       org: organizations,
       incidentCount: sql<number>`count(${incidents.id})`,
-      lastIncidentAt: sql<number | null>`max(coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}))`,
+      lastIncidentAt: sql<Date | null>`max(coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}))`,
     })
     .from(organizations)
     .leftJoin(
@@ -144,19 +144,17 @@ export async function listThreatActors(limit = MAX_PAGE_SIZE): Promise<ThreatAct
   const db = await getDb();
   const recentStart = new Date(Date.now() - 30 * 86_400_000);
   const previousStart = new Date(Date.now() - 60 * 86_400_000);
-  const recentStartEpoch = epoch(recentStart);
-  const previousStartEpoch = epoch(previousStart);
-  const rows = await db
+    const rows = await db
     .select({
       actor: threatActors,
       incidentCount: sql<number>`count(${incidents.id})`,
-      lastActivityAt: sql<number | null>`max(coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}))`,
+      lastActivityAt: sql<Date | null>`max(coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}))`,
       recentCount: sql<number>`count(${incidents.id}) filter (
-        where coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) >= ${recentStartEpoch}
+        where coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) >= ${recentStart}
       )`,
       previousCount: sql<number>`count(${incidents.id}) filter (
-        where coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) >= ${previousStartEpoch}
-          and coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) < ${recentStartEpoch}
+        where coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) >= ${previousStart}
+          and coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) < ${recentStart}
       )`,
     })
     .from(threatActors)
@@ -199,9 +197,7 @@ export async function listThreatActors(limit = MAX_PAGE_SIZE): Promise<ThreatAct
   }));
 }
 
-const epoch = (value: Date): number => Math.floor(value.getTime() / 1000);
-const fromEpoch = (value: number | null): Date | null =>
-  value === null ? null : new Date(value * 1000);
+const fromEpoch = (value: Date | null): Date | null => (value === null ? null : new Date(value));
 
 export async function getThreatActorBySlug(slug: string): Promise<ThreatActor | null> {
   const db = await getDb();

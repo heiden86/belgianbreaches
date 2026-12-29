@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, like, lte, or, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, ilike, lte, or, sql, type SQL } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
 import {
@@ -39,14 +39,14 @@ function buildConditions(filters: RawItemFilters): SQL[] {
   if (filters.minScore !== undefined) {
     conditions.push(gte(rawFeedItems.belgiumScore, filters.minScore));
   }
-  if (filters.from) conditions.push(gte(rawItemDate(), epoch(filters.from)));
-  if (filters.to) conditions.push(lte(rawItemDate(), epoch(filters.to)));
+  if (filters.from) conditions.push(gte(rawItemDate(), filters.from));
+  if (filters.to) conditions.push(lte(rawItemDate(), filters.to));
   if (filters.search) {
     const needle = `%${filters.search.trim()}%`;
     const clause = or(
-      like(rawFeedItems.title, needle),
-      like(rawFeedItems.description, needle),
-      like(rawFeedItems.domain, needle),
+      ilike(rawFeedItems.title, needle),
+      ilike(rawFeedItems.description, needle),
+      ilike(rawFeedItems.domain, needle),
     );
     if (clause) conditions.push(clause);
   }
@@ -54,11 +54,9 @@ function buildConditions(filters: RawItemFilters): SQL[] {
 }
 
 /** Source publication date when present, otherwise the collection date. */
-function rawItemDate(): SQL<number> {
-  return sql<number>`coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt})`;
+function rawItemDate(): SQL<Date> {
+  return sql<Date>`coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt})`;
 }
-
-const epoch = (value: Date): number => Math.floor(value.getTime() / 1000);
 
 export async function listRawItems(
   filters: RawItemFilters = {},
@@ -224,7 +222,7 @@ export async function listAlertItems(limit = 40): Promise<RawFeedItemWithSource[
     .where(
       and(
         sql`${sources.config} ->> 'stream' = 'alerts'`,
-        sql`${rawFeedItems.externalId} not like 'demo-%'`,
+        sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
       ),
     )
     .orderBy(desc(sql`coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt})`))
@@ -238,9 +236,9 @@ export async function listAlertItems(limit = 40): Promise<RawFeedItemWithSource[
 export async function lastDiscoveredAt(): Promise<Date | null> {
   const db = await getDb();
   const [row] = await db
-    .select({ value: sql<number | null>`max(${rawFeedItems.discoveredAt})` })
+    .select({ value: sql<Date | null>`max(${rawFeedItems.discoveredAt})` })
     .from(rawFeedItems);
-  return row?.value ? new Date(row.value * 1000) : null;
+  return row?.value ? new Date(row.value) : null;
 }
 
 /**
@@ -283,7 +281,7 @@ export interface RegulatorStats {
  */
 export async function getRegulatorStats(): Promise<RegulatorStats> {
   const db = await getDb();
-  const year = sql<string>`strftime('%Y', coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt}), 'unixepoch')`;
+  const year = sql<string>`to_char(coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt}) at time zone 'UTC', 'YYYY')`;
   const kind = sql<string>`${rawFeedItems.rawPayload} ->> 'decision_kind'`;
   const stream = sql`${sources.config} ->> 'stream' = 'regulator'`;
 

@@ -26,11 +26,11 @@ function published() {
 }
 
 function incidentDate() {
-  return sql<number>`coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.discoveredDate}, ${incidents.createdAt})`;
+  return sql<Date>`coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.discoveredDate}, ${incidents.createdAt})`;
 }
 
 function claimActivity() {
-  return sql<string | null>`json_extract(${rawFeedItems.rawPayload}, '$.activity')`;
+  return sql<string | null>`${rawFeedItems.rawPayload} ->> 'activity'`;
 }
 
 function unreviewedCriminalClaim() {
@@ -38,7 +38,7 @@ function unreviewedCriminalClaim() {
     eq(sources.trustLevel, 'CRIMINAL_CLAIM'),
     inArray(rawFeedItems.status, ['NEW', 'REVIEWING']),
     isNull(rawFeedItems.duplicateOfId),
-    sql`${rawFeedItems.externalId} not like 'demo-%'`,
+    sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
   );
 }
 
@@ -129,7 +129,7 @@ export async function getSectorDetail(slug: string): Promise<SectorDetail | null
     slug === 'other' ? or(inArray(activity, labels), isNull(activity)) : inArray(activity, labels);
   const where = and(published(), sectorMatch);
   const rawClaimWhere = and(unreviewedCriminalClaim(), claimSectorMatch);
-  const monthBucket = sql<string>`strftime('%Y-%m', ${incidentDate()}, 'unixepoch')`;
+  const monthBucket = sql<string>`to_char(${incidentDate()} at time zone 'UTC', 'YYYY-MM')`;
 
   const [
     totalRow,

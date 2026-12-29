@@ -42,13 +42,13 @@ export interface ImpactedIncident {
 }
 
 function incidentDate() {
-  return sql<number>`coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.discoveredDate}, ${incidents.createdAt})`;
+  return sql<Date>`coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.discoveredDate}, ${incidents.createdAt})`;
 }
 
 function published(from?: Date) {
   const base = eq(incidents.status, 'PUBLISHED');
   if (!from) return base;
-  return and(base, gte(incidentDate(), Math.floor(from.getTime() / 1000)));
+  return and(base, gte(incidentDate(), from));
 }
 
 /**
@@ -128,7 +128,7 @@ export async function getImpactStats(from?: Date, topN = 8): Promise<ImpactStats
       organisationName: row.organisationName,
       peopleImpacted: row.peopleImpacted ?? 0,
       basis: (row.basis ?? 'ESTIMATED') as ImpactBasis,
-      date: row.date ? new Date(Number(row.date) * 1000) : null,
+      date: row.date ? new Date(row.date) : null,
     })),
   };
 }

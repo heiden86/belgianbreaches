@@ -41,18 +41,17 @@ export interface StatsBundle {
   actorCount: number;
 }
 
-function incidentDate(): SQL<number> {
-  return sql<number>`coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.discoveredDate}, ${incidents.createdAt})`;
+function incidentDate(): SQL<Date> {
+  return sql<Date>`coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.discoveredDate}, ${incidents.createdAt})`;
 }
 
-const epoch = (value: Date): number => Math.floor(value.getTime() / 1000);
-const monthBucket = (): SQL<string> => sql<string>`strftime('%Y-%m', ${incidentDate()}, 'unixepoch')`;
-const yearBucket = (): SQL<string> => sql<string>`strftime('%Y', ${incidentDate()}, 'unixepoch')`;
+const monthBucket = (): SQL<string> => sql<string>`to_char(${incidentDate()} at time zone 'UTC', 'YYYY-MM')`;
+const yearBucket = (): SQL<string> => sql<string>`to_char(${incidentDate()} at time zone 'UTC', 'YYYY')`;
 
 function publishedIn(from: Date | null, to: Date | null = null): SQL | undefined {
   const conditions: SQL[] = [eq(incidents.status, 'PUBLISHED')];
-  if (from) conditions.push(gte(incidentDate(), epoch(from)));
-  if (to) conditions.push(lte(incidentDate(), epoch(to)));
+  if (from) conditions.push(gte(incidentDate(), from));
+  if (to) conditions.push(lte(incidentDate(), to));
   return and(...conditions);
 }
 
@@ -255,8 +254,8 @@ export async function getHomepageKpis(): Promise<HomepageKpis> {
   const trackingStart = new Date(Date.UTC(2025, 0, 1));
 
   const countFor = async (extra?: SQL, from: Date = yearStart, to?: Date): Promise<number> => {
-    const clauses: SQL[] = [eq(incidents.status, 'PUBLISHED'), gte(incidentDate(), epoch(from))];
-    if (to) clauses.push(sql`${incidentDate()} < ${epoch(to)}`);
+    const clauses: SQL[] = [eq(incidents.status, 'PUBLISHED'), gte(incidentDate(), from)];
+    if (to) clauses.push(sql`${incidentDate()} < ${to}`);
     if (extra) clauses.push(extra);
     const [row] = await db
       .select({ value: sql<number>`count(*)` })
@@ -281,7 +280,7 @@ export async function getHomepageKpis(): Promise<HomepageKpis> {
         value: sql<number>`count(*)`,
       })
       .from(incidents)
-      .where(and(eq(incidents.status, 'PUBLISHED'), gte(incidentDate(), epoch(yearStart))))
+      .where(and(eq(incidents.status, 'PUBLISHED'), gte(incidentDate(), yearStart)))
       .groupBy(monthBucket())
       .orderBy(monthBucket()),
   ]);
@@ -307,7 +306,7 @@ export async function getThreatPulse(days = 30): Promise<CountBucket[]> {
   const rows = await db
     .select({ key: incidents.incidentType, value: sql<number>`count(*)` })
     .from(incidents)
-    .where(and(eq(incidents.status, 'PUBLISHED'), gte(incidentDate(), epoch(from))))
+    .where(and(eq(incidents.status, 'PUBLISHED'), gte(incidentDate(), from)))
     .groupBy(incidents.incidentType)
     .orderBy(desc(sql`count(*)`));
   return rows.map((r) => ({ key: r.key, label: r.key, value: r.value }));
@@ -362,6 +361,6 @@ export async function getMapPoints(): Promise<MapPoint[]> {
     ...row,
     latitude: row.latitude as number,
     longitude: row.longitude as number,
-    date: row.date ? new Date(row.date * 1000) : null,
+    date: row.date ? new Date(row.date) : null,
   }));
 }

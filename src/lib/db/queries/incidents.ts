@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, like, lte, or, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, ilike, lte, or, sql, type SQL } from 'drizzle-orm';
 
 import { labelsForSector } from '@/config/sectors';
 import { getDb } from '@/lib/db/client';
@@ -62,8 +62,8 @@ function buildConditions(filters: IncidentFilters): SQL[] {
   if (filters.severities?.length) conditions.push(inArray(incidents.severity, filters.severities));
   if (filters.province) conditions.push(eq(incidents.province, filters.province));
   if (filters.featured !== undefined) conditions.push(eq(incidents.featured, filters.featured));
-  if (filters.from) conditions.push(gte(incidentDate(), epoch(filters.from)));
-  if (filters.to) conditions.push(lte(incidentDate(), epoch(filters.to)));
+  if (filters.from) conditions.push(gte(incidentDate(), filters.from));
+  if (filters.to) conditions.push(lte(incidentDate(), filters.to));
   if (filters.threatActorSlug) conditions.push(eq(threatActors.slug, filters.threatActorSlug));
   if (filters.organisationSlug) conditions.push(eq(organizations.slug, filters.organisationSlug));
   if (filters.sector) conditions.push(eq(organizations.sector, filters.sector));
@@ -94,11 +94,11 @@ function buildConditions(filters: IncidentFilters): SQL[] {
   if (filters.search) {
     const needle = `%${filters.search.trim()}%`;
     const clause = or(
-      like(incidents.title, needle),
-      like(incidents.shortDescription, needle),
-      like(incidents.city, needle),
-      like(organizations.name, needle),
-      like(threatActors.name, needle),
+      ilike(incidents.title, needle),
+      ilike(incidents.shortDescription, needle),
+      ilike(incidents.city, needle),
+      ilike(organizations.name, needle),
+      ilike(threatActors.name, needle),
     );
     if (clause) conditions.push(clause);
   }
@@ -125,11 +125,9 @@ function buildConditions(filters: IncidentFilters): SQL[] {
 }
 
 /** The date an incident is sorted and bucketed by, with sensible fallbacks. */
-function incidentDate(): SQL<number> {
-  return sql<number>`coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.discoveredDate}, ${incidents.createdAt})`;
+function incidentDate(): SQL<Date> {
+  return sql<Date>`coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.discoveredDate}, ${incidents.createdAt})`;
 }
-
-const epoch = (value: Date): number => Math.floor(value.getTime() / 1000);
 
 export async function listIncidents(
   filters: IncidentFilters = {},

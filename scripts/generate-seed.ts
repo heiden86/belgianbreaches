@@ -35,21 +35,22 @@ const claimSignalOutput = join(process.cwd(), 'drizzle', '0006_claim_signals_see
 const statements: string[] = [];
 const dataTypeStatements: string[] = [];
 const claimSignalStatements: string[] = [];
-const now = Math.floor(Date.now() / 1000);
+const now = new Date();
+const nowMs = now.getTime();
 
 function value(input: unknown): string {
   if (input === null || input === undefined) return 'NULL';
-  if (typeof input === 'boolean') return input ? '1' : '0';
+  if (typeof input === 'boolean') return input ? 'true' : 'false';
   if (typeof input === 'number') return String(input);
-  if (input instanceof Date) return String(Math.floor(input.getTime() / 1000));
+  if (input instanceof Date) return `'${input.toISOString()}'`;
   const text = typeof input === 'string' ? input : JSON.stringify(input);
   return `'${text.replaceAll("'", "''")}'`;
 }
 
 function statementFor(table: string, row: Record<string, unknown>): string {
-  const columns = Object.keys(row).map((key) => `\`${key}\``).join(', ');
+  const columns = Object.keys(row).map((key) => `"${key}"`).join(', ');
   const values = Object.values(row).map(value).join(', ');
-  return `INSERT OR IGNORE INTO \`${table}\` (${columns}) VALUES (${values});`;
+  return `INSERT INTO "${table}" (${columns}) VALUES (${values}) ON CONFLICT DO NOTHING;`;
 }
 
 function insert(table: string, row: Record<string, unknown>): void {
@@ -130,8 +131,10 @@ for (const name of tagNames) {
 
 for (const fixture of INCIDENT_FIXTURES) {
   const incidentId = stableId('inc', fixture.slug);
-  const attackDate = now - fixture.daysAgo * 86_400;
-  const discoveredDate = now - Math.max(0, fixture.daysAgo - fixture.discoveredOffsetDays) * 86_400;
+  const attackDate = new Date(nowMs - fixture.daysAgo * 86_400_000);
+  const discoveredDate = new Date(
+    nowMs - Math.max(0, fixture.daysAgo - fixture.discoveredOffsetDays) * 86_400_000,
+  );
   insert('incidents', {
     id: incidentId,
     slug: fixture.slug,
@@ -188,7 +191,7 @@ for (const fixture of INCIDENT_FIXTURES) {
 
 const inserted: RawFeedItem[] = [];
 for (const fixture of RAW_ITEM_FIXTURES) {
-  const discoveredAt = new Date((now - fixture.daysAgo * 86_400) * 1000);
+  const discoveredAt = new Date(nowMs - fixture.daysAgo * 86_400_000);
   const normalizedTitle = normalizeTitle(fixture.title);
   const canonicalUrl = canonicalizeUrl(fixture.url);
   const contentHash = sha256(normalizedTitle);
@@ -298,17 +301,17 @@ for (const fixture of INCIDENT_FIXTURES) {
   // seeded records can never disagree with the published grid.
   if (fixture.claimSignals.length > 0) {
     claimSignalStatements.push(
-      `UPDATE \`incidents\` SET \`claim_signals\` = ${value(JSON.stringify(fixture.claimSignals))}, ` +
-        `\`claim_confidence\` = ${value(confidenceFor(fixture.claimSignals))} ` +
-        `WHERE \`id\` = ${value(incidentId)};`,
+      `UPDATE "incidents" SET "claim_signals" = ${value(JSON.stringify(fixture.claimSignals))}, ` +
+        `"claim_confidence" = ${value(confidenceFor(fixture.claimSignals))} ` +
+        `WHERE "id" = ${value(incidentId)};`,
     );
   }
 
   if (fixture.peopleImpacted !== null) {
     dataTypeStatements.push(
-      `UPDATE \`incidents\` SET \`people_impacted\` = ${value(fixture.peopleImpacted)}, ` +
-        `\`people_impacted_basis\` = ${value(fixture.peopleImpactedBasis)} ` +
-        `WHERE \`id\` = ${value(incidentId)};`,
+      `UPDATE "incidents" SET "people_impacted" = ${value(fixture.peopleImpacted)}, ` +
+        `"people_impacted_basis" = ${value(fixture.peopleImpactedBasis)} ` +
+        `WHERE "id" = ${value(incidentId)};`,
     );
   }
 
@@ -320,9 +323,8 @@ for (const fixture of INCIDENT_FIXTURES) {
   }
 }
 
-statements.push('PRAGMA optimize;');
 await writeFile(output, `${statements.join('\n--> statement-breakpoint\n')}\n`, 'utf8');
-console.log(`[seed] generated ${statements.length - 1} idempotent D1 inserts in ${output}`);
+console.log(`[seed] generated ${statements.length} idempotent inserts in ${output}`);
 
 await writeFile(
   dataTypeOutput,

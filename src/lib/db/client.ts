@@ -1,24 +1,60 @@
-import { env } from 'cloudflare:workers';
-import { drizzle, type DrizzleD1Database } from 'drizzle-orm/d1';
+import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js';
+import postgres, { type Sql } from 'postgres';
 
 import { schema } from './schema';
 
-export type Database = DrizzleD1Database<typeof schema>;
-export type DriverName = 'd1';
+export type Database = PostgresJsDatabase<typeof schema>;
+export type DriverName = 'postgres';
 
+/**
+ * Serverless connection handling.
+ *
+ * Each Vercel function instance gets at most one connection and keeps it for
+ * as long as the instance stays warm, so a burst of requests on one instance
+ * does not open a connection each. `prepare: false` is required: Neon's pooled
+ * endpoint and Supabase's transaction pooler both multiplex statements across
+ * backends, where a named prepared statement from an earlier request is not
+ * guaranteed to exist.
+ */
+const CONNECTION_OPTIONS = {
+  max: 1,
+  idle_timeout: 20,
+  connect_timeout: 10,
+  prepare: false,
+} as const;
+
+let cachedSql: Sql | undefined;
 let cachedDb: Database | undefined;
 
-/** Returns the Sites-provisioned D1 database through its logical DB binding. */
-export async function getDb(): Promise<Database> {
-  if (!env.DB) {
+function connectionString(): string {
+  const url = process.env.DATABASE_URL?.trim();
+  if (!url) {
     throw new Error(
-      'Cloudflare D1 binding `DB` is unavailable. Keep `d1: "DB"` in .openai/hosting.json.',
+      'DATABASE_URL is not set. Point it at the Postgres pooled connection string ' +
+        '(Neon: the -pooler host; Supabase: port 6543).',
     );
   }
-  cachedDb ??= drizzle(env.DB, { schema });
+  return url;
+}
+
+export async function getDb(): Promise<Database> {
+  if (!cachedDb) {
+    cachedSql ??= postgres(connectionString(), CONNECTION_OPTIONS);
+    cachedDb = drizzle(cachedSql, { schema });
+  }
   return cachedDb;
 }
 
 export async function getDriver(): Promise<DriverName> {
-  return 'd1';
+  return 'postgres';
+}
+
+/**
+ * Replaces the cached connection. Only the test harness calls this: it swaps in
+ * a PGlite-backed database so the suite runs against real Postgres semantics
+ * without a server.
+ */
+export function __setDatabaseForTests(db: Database | undefined): void {
+  cachedDb = db;
+  cachedSql = undefined;
 }
