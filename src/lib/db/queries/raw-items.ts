@@ -1,8 +1,8 @@
 import { and, desc, eq, gte, inArray, ilike, or, sql, type SQL } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
-import { atOrAfter, atOrBefore, normalizePagination, toPaged, type Paged, type Pagination, type RawItemFilters } from '@/lib/db/filters';
-import { rawFeedItems, sources } from '@/lib/db/schema';
+import { atOrAfter, atOrBefore, normalizePagination, toPaged, visibleRawItem, type Paged, type Pagination, type RawItemFilters } from '@/lib/db/filters';
+import { incidents, rawFeedItems, sources } from '@/lib/db/schema';
 import type { RawFeedItem, RawFeedItemWithSource, RawItemStatus, Source } from '@/types';
 
 /** Raw inbox reads and writes (spec §11). */
@@ -248,7 +248,13 @@ export async function listRegulatorItems(limit = 60): Promise<RawFeedItemWithSou
     .select({ item: rawFeedItems, source: sources })
     .from(rawFeedItems)
     .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
-    .where(sql`${sources.config} ->> 'stream' = 'regulator'`)
+    .leftJoin(incidents, eq(incidents.id, rawFeedItems.incidentId))
+    // This public list had no editorial gate at all: every regulator row
+    // showed whatever an editor had decided about it, demonstration fixtures
+    // included. Published decisions are less fraught than criminal claims, but
+    // an item pulled for being wrongly matched to an organisation stayed up,
+    // which is the same failure the other feeds were fixed for.
+    .where(and(sql`${sources.config} ->> 'stream' = 'regulator'`, visibleRawItem()))
     .orderBy(desc(sql`coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt})`))
     .limit(limit);
 

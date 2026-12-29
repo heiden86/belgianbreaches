@@ -200,6 +200,19 @@ describe('advisory and incident sources', () => {
     expect(items.map((i) => i.title)).not.toContain('Acme listed by a group');
   });
 
+  it('keeps an advisory an editor pulled off the page', async () => {
+    // The page is dynamic for this: a cached list would go on serving a row
+    // for the rest of its window after somebody asked for it to come down.
+    const id = await addItem(advisorySourceId, 'gate-pulled', 'Advisory pulled by an editor');
+    expect((await m.advisories.listAdvisories()).map((i) => i.title)).toContain(
+      'Advisory pulled by an editor',
+    );
+    await m.raw.updateRawItem(id, { status: 'IGNORED' });
+    expect((await m.advisories.listAdvisories()).map((i) => i.title)).not.toContain(
+      'Advisory pulled by an editor',
+    );
+  });
+
   it('counts the same rows it lists', async () => {
     const [items, count] = await Promise.all([
       m.advisories.listAdvisories(),

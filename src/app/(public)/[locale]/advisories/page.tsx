@@ -24,10 +24,13 @@ import { alternatesFor } from '@/i18n/metadata';
  * people's notices, not our findings, and rehosting them would blur a line
  * this site is built on.
  *
- * Revalidated rather than dynamic: the CCB publishes a few times a week, and
- * an hour-old advisory list costs a reader nothing.
+ * Dynamic, like /claims and /incidents and for their reason rather than for
+ * traffic. The rows are gated on editorial state, and a cached page serves
+ * whatever was true when it was built: an item an editor pulled would stay up
+ * for the rest of the window. An hour is not long unless it is the hour after
+ * someone asked to stop being named.
  */
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 
 export async function generateMetadata({
   params,
