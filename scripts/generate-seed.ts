@@ -38,6 +38,29 @@ const claimSignalStatements: string[] = [];
 const now = new Date();
 const nowMs = now.getTime();
 
+/**
+ * Whether to emit the sample incidents from data/fixtures.
+ *
+ * Off by default, and that default is the point. These fixtures invent Belgian
+ * organisations -- Banque Ardenne, Clinique Saint-Remy, Gemeente Varenbeek and
+ * others -- to exercise the pages during development. They were written as
+ * scaffolding, but the seed carried them into the production database, where
+ * fifteen fabricated incidents sat beside the five reviewed ones, several
+ * marked CONFIRMED and none filtered out of the public pages, the counters or
+ * the map. 0008_drop_fixture_incidents.sql removed them; this keeps them from
+ * being seeded again.
+ *
+ * A site whose purpose is to avoid presenting an unverified claim as a fact
+ * must not ship invented ones. Pass --with-fixtures for a local database to
+ * demonstrate or lay out against; never for one that will be published.
+ */
+const WITH_FIXTURES = process.argv.includes('--with-fixtures');
+
+const threatActorFixtures = WITH_FIXTURES ? THREAT_ACTOR_FIXTURES : [];
+const organizationFixtures = WITH_FIXTURES ? ORGANIZATION_FIXTURES : [];
+const incidentFixtures = WITH_FIXTURES ? INCIDENT_FIXTURES : [];
+const rawItemFixtures = WITH_FIXTURES ? RAW_ITEM_FIXTURES : [];
+
 function value(input: unknown): string {
   if (input === null || input === undefined) return 'NULL';
   if (typeof input === 'boolean') return input ? 'true' : 'false';
@@ -87,7 +110,7 @@ for (const source of DEFAULT_SOURCES) {
   });
 }
 
-for (const actor of THREAT_ACTOR_FIXTURES) {
+for (const actor of threatActorFixtures) {
   insert('threat_actors', {
     id: stableId('act', actor.slug),
     name: actor.name,
@@ -102,7 +125,7 @@ for (const actor of THREAT_ACTOR_FIXTURES) {
   });
 }
 
-for (const org of ORGANIZATION_FIXTURES) {
+for (const org of organizationFixtures) {
   insert('organizations', {
     id: stableId('org', org.slug),
     name: org.name,
@@ -123,13 +146,13 @@ for (const org of ORGANIZATION_FIXTURES) {
   });
 }
 
-const tagNames = [...new Set(INCIDENT_FIXTURES.flatMap((incident) => incident.tags))];
+const tagNames = [...new Set(incidentFixtures.flatMap((incident) => incident.tags))];
 for (const name of tagNames) {
   const slug = slugify(name);
   insert('tags', { id: stableId('tag', slug), name, slug });
 }
 
-for (const fixture of INCIDENT_FIXTURES) {
+for (const fixture of incidentFixtures) {
   const incidentId = stableId('inc', fixture.slug);
   const attackDate = new Date(nowMs - fixture.daysAgo * 86_400_000);
   const discoveredDate = new Date(
@@ -190,7 +213,7 @@ for (const fixture of INCIDENT_FIXTURES) {
 }
 
 const inserted: RawFeedItem[] = [];
-for (const fixture of RAW_ITEM_FIXTURES) {
+for (const fixture of rawItemFixtures) {
   const discoveredAt = new Date(nowMs - fixture.daysAgo * 86_400_000);
   const normalizedTitle = normalizeTitle(fixture.title);
   const canonicalUrl = canonicalizeUrl(fixture.url);
@@ -294,7 +317,7 @@ for (const dataType of DATA_TYPES) {
   });
 }
 
-for (const fixture of INCIDENT_FIXTURES) {
+for (const fixture of incidentFixtures) {
   const incidentId = stableId('inc', fixture.slug);
 
   // The level is computed here from the same function the admin form uses, so
