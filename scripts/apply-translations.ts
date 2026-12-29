@@ -30,17 +30,25 @@
  * Idempotent: run it as often as you like. It only writes rows whose stored
  * translation differs from what the file now says.
  */
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 import { eq, isNotNull } from 'drizzle-orm';
 
 import { getDb } from '../src/lib/db/client';
 import { incidents } from '../src/lib/db/schema';
+import { sourceFingerprint } from '../src/lib/editorial/localize';
 
 interface Pair {
   fr: string;
   nl: string;
+  /**
+   * Fingerprint of the English this pair was translated from. Enforced, not
+   * advisory: if the record's text has moved on, the translation is stale and
+   * is not written. Established once with --adopt; after that a mismatch is a
+   * record somebody edited, and it needs a human, not a re-stamp.
+   */
+  source?: string;
 }
 interface Doc {
   labels: Record<string, Record<string, string>>;
@@ -53,9 +61,11 @@ interface Doc {
 const LOCALES = ['fr', 'nl'] as const;
 type Loc = (typeof LOCALES)[number];
 
-const doc: Doc = JSON.parse(
-  readFileSync(resolve(process.cwd(), 'data/translations/fm-register.json'), 'utf8'),
-);
+const FILE = resolve(process.cwd(), 'data/translations/fm-register.json');
+const doc: Doc = JSON.parse(readFileSync(FILE, 'utf8'));
+
+/** Record the current English as each translation's source. First run only. */
+const ADOPT = process.argv.includes('--adopt');
 
 /**
  * Turn the English scaffolding around a proper noun into the reader's, without
@@ -143,6 +153,7 @@ async function main(): Promise<void> {
   const rows = await db
     .select({
       id: incidents.id,
+      status: incidents.status,
       shortDescription: incidents.shortDescription,
       description: incidents.description,
       sourceCaveat: incidents.sourceCaveat,
@@ -153,15 +164,45 @@ async function main(): Promise<void> {
 
   let written = 0;
   let unchanged = 0;
+  let adopted = 0;
   const missingSummary: string[] = [];
   const missingCaveat = new Set<string>();
   const unknownTail: string[] = [];
+  const withdrawn: string[] = [];
+  const drifted: string[] = [];
 
   for (const row of rows) {
+    // A record an editor withdrew or has not published keeps its own text.
+    // Writing translations onto it would be the same mistake the importer was
+    // taught not to make: a second write path quietly going round the first.
+    if (row.status !== 'PUBLISHED') {
+      withdrawn.push(row.id);
+      continue;
+    }
+
     const key = row.id.slice(-8);
     const summary = doc.summaries[key];
     if (!summary) {
       missingSummary.push(row.id);
+      continue;
+    }
+
+    const fingerprint = sourceFingerprint([
+      row.shortDescription,
+      row.description,
+      row.sourceCaveat,
+    ]);
+    if (!summary.source) {
+      if (!ADOPT) {
+        drifted.push(`${row.id}: no recorded source (run once with --adopt)`);
+        continue;
+      }
+      summary.source = fingerprint;
+      adopted += 1;
+    } else if (summary.source !== fingerprint) {
+      // The English changed after this translation was written. Re-stamping it
+      // would serve a reader the figure an editor had already corrected.
+      drifted.push(`${row.id}: source text changed since translation`);
       continue;
     }
 
@@ -191,6 +232,7 @@ async function main(): Promise<void> {
         }
       }
 
+      entry.source = fingerprint;
       next[locale] = entry;
     }
 
@@ -203,8 +245,20 @@ async function main(): Promise<void> {
     written += 1;
   }
 
+  if (adopted > 0) {
+    writeFileSync(FILE, `${JSON.stringify(doc, null, 2)}\n`, 'utf8');
+    console.log(`[i18n] recorded the source text of ${adopted} translation(s) — commit the file`);
+  }
+
   console.log(`[i18n] ${rows.length} imported records`);
   console.log(`[i18n] ${written} updated, ${unchanged} already current`);
+  if (withdrawn.length > 0) {
+    console.log(`[i18n] ${withdrawn.length} record(s) skipped: withdrawn or unpublished`);
+  }
+  if (drifted.length > 0) {
+    console.log(`[i18n] ${drifted.length} translation(s) held back — the record was edited:`);
+    for (const d of drifted.slice(0, 10)) console.log(`         ${d}`);
+  }
   if (missingSummary.length > 0) {
     console.log(`[i18n] ${missingSummary.length} record(s) with no summary translation:`);
     for (const id of missingSummary.slice(0, 10)) console.log(`         ${id}`);

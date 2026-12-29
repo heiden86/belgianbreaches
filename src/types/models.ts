@@ -279,6 +279,12 @@ export interface IncidentTranslation {
   shortDescription?: string;
   description?: string;
   sourceCaveat?: string;
+  /**
+   * Fingerprint of the source text this translation was made from. A record
+   * whose text has changed since serves its original, not a stale translation.
+   * See lib/editorial/localize.ts.
+   */
+  source?: string;
 }
 
 export interface IncidentWithRelations extends Incident {

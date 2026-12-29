@@ -285,777 +285,970 @@
     }
   },
   "summaries": {
+    "70317198": {
+      "fr": "TWS a confirmé que Brakel avait été touchée par la cyberattaque. La commune part du principe que toutes les données partagées avec le fournisseur ont été dérobées.",
+      "nl": "TWS heeft bevestigd dat Brakel is getroffen door de cyberaanval. De gemeente gaat ervan uit dat alle met de leverancier gedeelde gegevens zijn gestolen.",
+      "source": "6e68e39c"
+    },
     "de98e0ea": {
       "fr": "Inagro indique que des personnes non autorisées ont pu accéder à des coordonnées, dont des adresses e-mail, dans l'environnement de test de son système d'envoi.",
-      "nl": "Inagro zegt dat onbevoegden mogelijk toegang hebben gehad tot contactgegevens, waaronder e-mailadressen, in de testomgeving van zijn mailsysteem."
+      "nl": "Inagro zegt dat onbevoegden mogelijk toegang hebben gehad tot contactgegevens, waaronder e-mailadressen, in de testomgeving van zijn mailsysteem.",
+      "source": "25994644"
     },
     "7cf8dd66": {
       "fr": "La Fédération Wallonie-Bruxelles indique qu'un incident de cybersécurité majeur survenu le 27 décembre perturbe plusieurs systèmes et services informatiques. Le paiement des salaires n'est pas menacé.",
-      "nl": "De Federatie Wallonië-Brussel meldt dat een groot cyberveiligheidsincident op 27 december meerdere IT-systemen en diensten verstoort. De salarisbetalingen lopen geen gevaar."
+      "nl": "De Federatie Wallonië-Brussel meldt dat een groot cyberveiligheidsincident op 27 december meerdere IT-systemen en diensten verstoort. De salarisbetalingen lopen geen gevaar.",
+      "source": "e1e6a219"
     },
     "72fd7bd4": {
       "fr": "Des étudiants de plusieurs universités et hautes écoles belges ont perdu l'accès à leurs supports de cours lorsque Blackboard a fermé sa plateforme après un incident de sécurité.",
-      "nl": "Studenten aan verschillende Belgische universiteiten en hogescholen verloren de toegang tot hun cursusmateriaal toen Blackboard zijn platform sloot na een beveiligingsincident."
+      "nl": "Studenten aan verschillende Belgische universiteiten en hogescholen verloren de toegang tot hun cursusmateriaal toen Blackboard zijn platform sloot na een beveiligingsincident.",
+      "source": "604e4c8b"
     },
     "baa2b6ad": {
       "fr": "Des pirates ont envoyé des courriels aux membres depuis l'adresse même du MR le jour de Noël et publié des données sur des membres et des mandataires. Le parti confirme l'attaque.",
-      "nl": "Hackers mailden op kerstdag leden vanaf het eigen adres van de MR en publiceerden gegevens over leden en mandatarissen. De partij bevestigt de aanval."
+      "nl": "Hackers mailden op kerstdag leden vanaf het eigen adres van de MR en publiceerden gegevens over leden en mandatarissen. De partij bevestigt de aanval.",
+      "source": "79d2cf13"
     },
     "06fc3dfe": {
       "fr": "Proximus a annoncé le 24 décembre que son site avait subi un incident de sécurité le 22 décembre. Des pirates ont pu consulter des coordonnées figurant dans des fichiers journaux.",
-      "nl": "Proximus meldde op 24 december dat zijn website op 22 december een beveiligingsincident onderging. Hackers hebben mogelijk contactgegevens in logbestanden gezien."
+      "nl": "Proximus meldde op 24 december dat zijn website op 22 december een beveiligingsincident onderging. Hackers hebben mogelijk contactgegevens in logbestanden gezien.",
+      "source": "12d7d0a5"
     },
     "3b657322": {
       "fr": "ENGIE en Belgique a suspendu l'envoi de factures électroniques après la compromission de Basware. L'entreprise vérifie si des données de clients sont concernées.",
-      "nl": "ENGIE in België heeft het versturen van e-facturen stilgelegd na het datalek bij Basware. Het onderzoekt of klantgegevens betrokken zijn."
+      "nl": "ENGIE in België heeft het versturen van e-facturen stilgelegd na het datalek bij Basware. Het onderzoekt of klantgegevens betrokken zijn.",
+      "source": "49c8f0f6"
     },
     "c56caae9": {
       "fr": "TotalEnergies en Belgique a constaté un accès non autorisé à son espace client le 23 décembre et l'a fermé. Des coordonnées et des références clients peuvent être concernées.",
-      "nl": "TotalEnergies in België stelde op 23 december onbevoegde toegang tot zijn klantenzone vast en sloot die af. Contactgegevens en klantreferenties kunnen betrokken zijn."
+      "nl": "TotalEnergies in België stelde op 23 december onbevoegde toegang tot zijn klantenzone vast en sloot die af. Contactgegevens en klantreferenties kunnen betrokken zijn.",
+      "source": "b5800f95"
     },
     "fa7365f9": {
       "fr": "Europabank a annoncé le 24 décembre que son partenaire de facturation Basware avait été touché. Les données d'environ 20 000 clients ont pu être consultées.",
-      "nl": "Europabank meldde op 24 december dat zijn factureringspartner Basware getroffen was. Gegevens van ongeveer 20.000 klanten zijn mogelijk ingezien."
+      "nl": "Europabank meldde op 24 december dat zijn factureringspartner Basware getroffen was. Gegevens van ongeveer 20.000 klanten zijn mogelijk ingezien.",
+      "source": "46d5037d"
     },
     "81b23b56": {
       "fr": "Samsung a informé ses clients du Benelux que des données de précommandes sur sa boutique en ligne avaient été exposées via un prestataire informatique externe.",
-      "nl": "Samsung heeft Benelux-klanten laten weten dat gegevens van voorbestellingen in de webshop zijn blootgesteld via een externe IT-leverancier."
+      "nl": "Samsung heeft Benelux-klanten laten weten dat gegevens van voorbestellingen in de webshop zijn blootgesteld via een externe IT-leverancier.",
+      "source": "794a85db"
     },
     "cb163247": {
       "fr": "Le logiciel de facturation ZenFactuur a été victime d'une cyberattaque et des coordonnées bancaires ont pu fuiter, rapporte Het Laatste Nieuws.",
-      "nl": "Facturatiesoftware ZenFactuur is getroffen door een cyberaanval en bankgegevens zijn mogelijk gelekt, meldt Het Laatste Nieuws."
+      "nl": "Facturatiesoftware ZenFactuur is getroffen door een cyberaanval en bankgegevens zijn mogelijk gelekt, meldt Het Laatste Nieuws.",
+      "source": "992c70aa"
     },
     "b13e8e25": {
       "fr": "Des tiers ont brièvement accédé aux données clients de la boutique en ligne EMP (Large) : noms, adresses, adresses e-mail, numéros de téléphone et détails de commandes.",
-      "nl": "Buitenstaanders hadden kort toegang tot klantgegevens van de webshop EMP (Large): namen, adressen, e-mailadressen, telefoonnummers en bestelgegevens."
+      "nl": "Buitenstaanders hadden kort toegang tot klantgegevens van de webshop EMP (Large): namen, adressen, e-mailadressen, telefoonnummers en bestelgegevens.",
+      "source": "c2cb7ce1"
     },
     "fcb2d950": {
       "fr": "Les noms et adresses e-mail d'environ 935 000 clients belges d'IKEA ont été dérobés chez le fournisseur Yotpo. IKEA informe les personnes concernées le 22 décembre.",
-      "nl": "Namen en e-mailadressen van ongeveer 935.000 Belgische IKEA-klanten zijn gestolen bij leverancier Yotpo. IKEA licht de betrokkenen in op 22 december."
+      "nl": "Namen en e-mailadressen van ongeveer 935.000 Belgische IKEA-klanten zijn gestolen bij leverancier Yotpo. IKEA licht de betrokkenen in op 22 december.",
+      "source": "8a6eaf97"
     },
     "e9f482d2": {
       "fr": "Les données de milliers de clients de Tadaam, marque de Telenet, ont été dérobées après une compromission chez un partenaire logistique.",
-      "nl": "Gegevens van duizenden klanten van Telenet-merk Tadaam zijn gestolen na een inbraak bij een logistieke partner."
+      "nl": "Gegevens van duizenden klanten van Telenet-merk Tadaam zijn gestolen na een inbraak bij een logistieke partner.",
+      "source": "bea9f727"
     },
     "5e9616f3": {
       "fr": "La fédération de basket AWBB indique que des données de membres ont fuité de son système BigCaptain. Le 20 décembre, des membres actifs ont reçu un faux courriel réclamant mots de passe et coordonnées bancaires.",
-      "nl": "Basketbalfederatie AWBB meldt dat ledengegevens zijn gelekt uit haar BigCaptain-systeem. Op 20 december kregen actieve leden een valse e-mail waarin om wachtwoorden en bankgegevens werd gevraagd."
+      "nl": "Basketbalfederatie AWBB meldt dat ledengegevens zijn gelekt uit haar BigCaptain-systeem. Op 20 december kregen actieve leden een valse e-mail waarin om wachtwoorden en bankgegevens werd gevraagd.",
+      "source": "74979e77"
     },
     "09d4e21c": {
       "fr": "Le groupe de services RH Securex alerte ses clients après une cyberattaque. Jusqu'à 13 000 dossiers contenant des données d'entreprises et d'indépendants ont pu être dérobés.",
-      "nl": "HR-dienstengroep Securex waarschuwt klanten voor een cyberaanval. Tot 13.000 dossiers met gegevens van bedrijven en zelfstandigen zijn mogelijk gestolen."
+      "nl": "HR-dienstengroep Securex waarschuwt klanten voor een cyberaanval. Tot 13.000 dossiers met gegevens van bedrijven en zelfstandigen zijn mogelijk gestolen.",
+      "source": "66dc5052"
     },
     "e229c335": {
       "fr": "Signpost, fournisseur informatique des écoles, a informé ses utilisateurs le 21 décembre d'une faille survenue le vendredi précédent. Des données personnelles et des numéros de compte ont pu fuiter.",
-      "nl": "Signpost, IT-leverancier voor scholen, informeerde gebruikers op 21 december over een beveiligingsinbreuk van de vrijdag ervoor. Persoonsgegevens en rekeningnummers zijn mogelijk gelekt."
+      "nl": "Signpost, IT-leverancier voor scholen, informeerde gebruikers op 21 december over een beveiligingsinbreuk van de vrijdag ervoor. Persoonsgegevens en rekeningnummers zijn mogelijk gelekt.",
+      "source": "5183cd9d"
     },
     "bc105cc1": {
       "fr": "Des attaquants se sont introduits dans un système lié au programme de fidélité Bonus Card de Carrefour en Belgique. Des données personnelles de clients ont pu être copiées ; les personnes concernées sont averties par courriel.",
-      "nl": "Aanvallers drongen binnen in een systeem achter het Bonus Card-getrouwheidsprogramma van Carrefour in België. Persoonsgegevens van klanten zijn mogelijk gekopieerd; betrokkenen worden per e-mail verwittigd."
+      "nl": "Aanvallers drongen binnen in een systeem achter het Bonus Card-getrouwheidsprogramma van Carrefour in België. Persoonsgegevens van klanten zijn mogelijk gekopieerd; betrokkenen worden per e-mail verwittigd.",
+      "source": "d0f3e2f0"
     },
     "fe69932f": {
       "fr": "Le détaillant en ligne Bol a connu des retards de commandes et de retours en Belgique après l'intrusion dans les plateformes de l'opérateur postal bpost.",
-      "nl": "Webwinkel Bol kampte in België met vertraagde bestellingen en retours nadat indringers binnendrongen in de platformen van postbedrijf bpost."
+      "nl": "Webwinkel Bol kampte in België met vertraagde bestellingen en retours nadat indringers binnendrongen in de platformen van postbedrijf bpost.",
+      "source": "e819d248"
     },
     "28da019e": {
       "fr": "L'administration fédérale des Finances a annoncé le 18 décembre que des attaquants avaient dérobé les données personnelles d'environ 600 000 personnes. Les personnes concernées sont informées via eBox à partir du 21 décembre.",
-      "nl": "De federale administratie Financiën meldde op 18 december dat aanvallers persoonsgegevens van ongeveer 600.000 mensen hebben gestolen. Betrokkenen worden vanaf 21 december via eBox ingelicht."
+      "nl": "De federale administratie Financiën meldde op 18 december dat aanvallers persoonsgegevens van ongeveer 600.000 mensen hebben gestolen. Betrokkenen worden vanaf 21 december via eBox ingelicht.",
+      "source": "59c71e3d"
     },
     "0505dc72": {
       "fr": "Des fraudeurs ont obtenu les données de réservation de clients du Plopsaland Resort après le piratage d'un partenaire du parc. Plopsa a averti ses visiteurs.",
-      "nl": "Fraudeurs bemachtigden boekingsgegevens van gasten van Plopsaland Resort nadat een partner van het park was gehackt. Plopsa heeft zijn gasten gewaarschuwd."
+      "nl": "Fraudeurs bemachtigden boekingsgegevens van gasten van Plopsaland Resort nadat een partner van het park was gehackt. Plopsa heeft zijn gasten gewaarschuwd.",
+      "source": "113c8a66"
     },
     "5aea699a": {
       "fr": "Argenta a mis son site public hors ligne après une cyberattaque détectée le 18 décembre. Les attaquants ont eu accès à environ 3 000 formulaires de contact remplis par des clients.",
-      "nl": "Argenta haalde zijn publieke website offline na een cyberaanval die op 18 december werd opgemerkt. De aanvallers kregen toegang tot ongeveer 3.000 door klanten ingevulde contactformulieren."
+      "nl": "Argenta haalde zijn publieke website offline na een cyberaanval die op 18 december werd opgemerkt. De aanvallers kregen toegang tot ongeveer 3.000 door klanten ingevulde contactformulieren.",
+      "source": "cd3c9797"
     },
     "97482e82": {
       "fr": "bpost a été attaquée juste avant Noël et a confirmé le 22 décembre que les données de carte d'identité de 292 000 personnes avaient été dérobées. De nombreuses boutiques en ligne n'ont pu créer d'étiquettes d'envoi jusqu'au 21 décembre.",
-      "nl": "bpost werd vlak voor Kerstmis aangevallen en bevestigde op 22 december dat identiteitskaartgegevens van 292.000 mensen zijn gestolen. Veel webshops konden tot 21 december geen verzendlabels aanmaken."
+      "nl": "bpost werd vlak voor Kerstmis aangevallen en bevestigde op 22 december dat identiteitskaartgegevens van 292.000 mensen zijn gestolen. Veel webshops konden tot 21 december geen verzendlabels aanmaken.",
+      "source": "2901c7dc"
     },
     "7aa6a0ea": {
       "fr": "C&A a averti les clients de ses boutiques en ligne française et belge que des détails de commandes avaient été dérobés lors de la compromission de son fournisseur Bazaarvoice.",
-      "nl": "C&A waarschuwde klanten van zijn Franse en Belgische webshops dat bestelgegevens zijn gestolen bij het datalek bij leverancier Bazaarvoice."
+      "nl": "C&A waarschuwde klanten van zijn Franse en Belgische webshops dat bestelgegevens zijn gestolen bij het datalek bij leverancier Bazaarvoice.",
+      "source": "e55d4647"
     },
     "9952d6d0": {
       "fr": "Unigift, l'émetteur courtraisien de chèques-cadeaux derrière les cartes Cadeaubon Kortrijk et Bruges, indique qu'un tiers s'est introduit dans ses systèmes et que des données de clients ont pu être consultées.",
-      "nl": "Unigift, de Kortrijkse uitgever van cadeaubonnen achter de kaarten Cadeaubon Kortrijk en Brugge, zegt dat een buitenstaander in zijn systemen is geraakt en dat klantgegevens mogelijk zijn ingezien."
+      "nl": "Unigift, de Kortrijkse uitgever van cadeaubonnen achter de kaarten Cadeaubon Kortrijk en Brugge, zegt dat een buitenstaander in zijn systemen is geraakt en dat klantgegevens mogelijk zijn ingezien.",
+      "source": "0d5b639d"
     },
     "2adca7eb": {
       "fr": "Loop Earplugs a annoncé le 17 décembre que des données de clients avaient été téléchargées lors de la compromission de Yotpo, qui gère ses avis produits et son programme de fidélité.",
-      "nl": "Loop Earplugs meldde op 17 december dat klantgegevens zijn gedownload bij het datalek bij Yotpo, dat zijn productreviews en getrouwheidsprogramma beheert."
+      "nl": "Loop Earplugs meldde op 17 december dat klantgegevens zijn gedownload bij het datalek bij Yotpo, dat zijn productreviews en getrouwheidsprogramma beheert.",
+      "source": "faf7fe0f"
     },
     "83f30856": {
       "fr": "Les services de renseignement belges ont découvert un logiciel espion sophistiqué sur les téléphones de deux journalistes de Politico à Bruxelles. Il a servi à intercepter un appel avec la Commission européenne.",
-      "nl": "De Belgische inlichtingendiensten troffen geavanceerde spyware aan op de telefoons van twee Politico-journalisten in Brussel. Die werd gebruikt om een gesprek met de Europese Commissie te onderscheppen."
+      "nl": "De Belgische inlichtingendiensten troffen geavanceerde spyware aan op de telefoons van twee Politico-journalisten in Brussel. Die werd gebruikt om een gesprek met de Europese Commissie te onderscheppen.",
+      "source": "a2aefcb9"
     },
     "00541436": {
       "fr": "Eurostar a détecté une activité non autorisée dans l'application d'un fournisseur le 17 décembre. Des données de clients ont pu être exposées ; l'entreprise affirme avoir averti toutes les personnes concernées.",
-      "nl": "Eurostar stelde op 17 december onbevoegde activiteit vast in de app van een leverancier. Klantgegevens zijn mogelijk blootgesteld; het bedrijf zegt alle betrokkenen te hebben ingelicht."
+      "nl": "Eurostar stelde op 17 december onbevoegde activiteit vast in de app van een leverancier. Klantgegevens zijn mogelijk blootgesteld; het bedrijf zegt alle betrokkenen te hebben ingelicht.",
+      "source": "32073b4f"
     },
     "b821ad57": {
       "fr": "Dilbeek indique que les données personnelles d'habitants ont été dérobées lors de l'attaque contre TWS, fournisseur du système de recyparc utilisé par Intradura.",
-      "nl": "Dilbeek meldt dat persoonsgegevens van inwoners zijn gestolen bij de aanval op TWS, leverancier van het recyclageparksysteem dat Intradura gebruikt."
+      "nl": "Dilbeek meldt dat persoonsgegevens van inwoners zijn gestolen bij de aanval op TWS, leverancier van het recyclageparksysteem dat Intradura gebruikt.",
+      "source": "2b85621a"
     },
     "08823a19": {
       "fr": "Hoogstraten indique que des données d'usagers de son recyparc ont pu être dérobées chez le fournisseur de logiciels TWS.",
-      "nl": "Hoogstraten meldt dat gegevens van gebruikers van zijn recyclagepark mogelijk zijn gestolen bij softwareleverancier TWS."
+      "nl": "Hoogstraten meldt dat gegevens van gebruikers van zijn recyclagepark mogelijk zijn gestolen bij softwareleverancier TWS.",
+      "source": "db0fb741"
     },
     "88ac1d3a": {
       "fr": "Un attaquant s'est introduit dans l'environnement cloud d'Exalate le 16 décembre et a atteint des bases de données contenant les identifiants de clients. L'entreprise considère ces données comme copiées.",
-      "nl": "Een aanvaller drong op 16 december binnen in de cloudomgeving van Exalate en bereikte databanken met inloggegevens van klanten. Het bedrijf beschouwt die klantgegevens als gekopieerd."
+      "nl": "Een aanvaller drong op 16 december binnen in de cloudomgeving van Exalate en bereikte databanken met inloggegevens van klanten. Het bedrijf beschouwt die klantgegevens als gekopieerd.",
+      "source": "072c1371"
     },
     "9b95e5de": {
       "fr": "Alveringem confirme que d'anciennes données d'habitants et de propriétaires de seconde résidence, de 2013 à 2019, ont été exposées après l'attaque contre TWS.",
-      "nl": "Alveringem bevestigt dat oude gegevens van inwoners en tweedeverblijvers uit 2013 tot 2019 zijn blootgesteld na de aanval op TWS."
+      "nl": "Alveringem bevestigt dat oude gegevens van inwoners en tweedeverblijvers uit 2013 tot 2019 zijn blootgesteld na de aanval op TWS.",
+      "source": "bceafc3a"
     },
     "e6ee1e4e": {
       "fr": "Vleteren indique que d'anciennes données d'habitants antérieures à 2020 peuvent être concernées par l'attaque contre TWS, ancien fournisseur d'IVVO.",
-      "nl": "Vleteren meldt dat oude gegevens van inwoners van voor 2020 betrokken kunnen zijn bij de aanval op TWS, een voormalige leverancier van IVVO."
+      "nl": "Vleteren meldt dat oude gegevens van inwoners van voor 2020 betrokken kunnen zijn bij de aanval op TWS, een voormalige leverancier van IVVO.",
+      "source": "e360e34a"
     },
     "30729cc0": {
       "fr": "Nieuwpoort indique que d'anciennes données d'habitants et de propriétaires de seconde résidence ont pu fuiter après l'attaque contre TWS.",
-      "nl": "Nieuwpoort meldt dat oude gegevens van inwoners en tweedeverblijvers mogelijk zijn gelekt na de aanval op TWS."
+      "nl": "Nieuwpoort meldt dat oude gegevens van inwoners en tweedeverblijvers mogelijk zijn gelekt na de aanval op TWS.",
+      "source": "9e168323"
     },
     "342341da": {
       "fr": "Le fournisseur informatique Sportlink a mis ses systèmes hors ligne après une cyberattaque le 16 décembre. De nombreux matchs de football amateur ont été annulés le 17 décembre ; les applications étaient rétablies le 18 décembre.",
-      "nl": "IT-leverancier Sportlink haalde zijn systemen offline na een cyberaanval op 16 december. Veel amateurvoetbalwedstrijden werden op 17 december afgelast; de apps werkten weer op 18 december."
+      "nl": "IT-leverancier Sportlink haalde zijn systemen offline na een cyberaanval op 16 december. Veel amateurvoetbalwedstrijden werden op 17 december afgelast; de apps werkten weer op 18 december.",
+      "source": "742d2447"
     },
     "c3d35ffb": {
       "fr": "Koksijde indique que des indices clairs montrent que d'anciennes données d'habitants et de propriétaires de seconde résidence ont fuité de TWS, ancien fournisseur d'IVVO.",
-      "nl": "Koksijde meldt dat er duidelijke aanwijzingen zijn dat oude gegevens van inwoners en tweedeverblijvers zijn gelekt bij TWS, een voormalige leverancier van IVVO."
+      "nl": "Koksijde meldt dat er duidelijke aanwijzingen zijn dat oude gegevens van inwoners en tweedeverblijvers zijn gelekt bij TWS, een voormalige leverancier van IVVO.",
+      "source": "0a88af56"
     },
     "43dc498b": {
       "fr": "IVVO confirme que d'anciennes données personnelles d'habitants et de propriétaires de seconde résidence, de 2013 à 2019, ont été exposées lors de la compromission de son ancien fournisseur TWS.",
-      "nl": "IVVO bevestigt dat oude persoonsgegevens van inwoners en tweedeverblijvers uit 2013 tot 2019 zijn blootgesteld bij het datalek bij voormalig leverancier TWS."
+      "nl": "IVVO bevestigt dat oude persoonsgegevens van inwoners en tweedeverblijvers uit 2013 tot 2019 zijn blootgesteld bij het datalek bij voormalig leverancier TWS.",
+      "source": "30ca52cc"
     },
     "2c720d11": {
       "fr": "Adecco alerte des personnes après une compromission chez un fournisseur au cours de laquelle des numéros de registre national et de compte bancaire ont été dérobés. Environ 60 000 personnes seraient concernées en Belgique.",
-      "nl": "Adecco waarschuwt mensen na een datalek bij een leverancier waarbij rijksregister- en bankrekeningnummers zijn gestolen. In België zouden ongeveer 60.000 mensen getroffen zijn."
+      "nl": "Adecco waarschuwt mensen na een datalek bij een leverancier waarbij rijksregister- en bankrekeningnummers zijn gestolen. In België zouden ongeveer 60.000 mensen getroffen zijn.",
+      "source": "34aa1479"
     },
     "44a7a034": {
       "fr": "Ypres indique qu'il est confirmé que d'anciennes données personnelles d'habitants et de propriétaires de seconde résidence sont sorties via TWS.",
-      "nl": "Ieper meldt dat bevestigd is dat oude persoonsgegevens van inwoners en tweedeverblijvers via TWS naar buiten zijn gekomen."
+      "nl": "Ieper meldt dat bevestigd is dat oude persoonsgegevens van inwoners en tweedeverblijvers via TWS naar buiten zijn gekomen.",
+      "source": "c5f76491"
     },
     "9884bd18": {
       "fr": "L'ISSeP, institut scientifique public wallon, a été victime d'une cyberattaque le 15 décembre. L'institut s'est retrouvé privé de son site et de sa messagerie.",
-      "nl": "ISSeP, het Waalse openbare wetenschappelijke instituut, werd op 15 december getroffen door een cyberaanval. Het instituut zat zonder website en e-mail."
+      "nl": "ISSeP, het Waalse openbare wetenschappelijke instituut, werd op 15 december getroffen door een cyberaanval. Het instituut zat zonder website en e-mail.",
+      "source": "85acbeb6"
     },
     "aa9654e9": {
       "fr": "Le site du Parlement de Wallonie a subi une attaque par déni de service le 14 décembre et était de nouveau en ligne l'après-midi même.",
-      "nl": "De website van het Waals Parlement werd op 14 december getroffen door een DDoS-aanval en was dezelfde namiddag weer online."
+      "nl": "De website van het Waals Parlement werd op 14 december getroffen door een DDoS-aanval en was dezelfde namiddag weer online.",
+      "source": "7473ffd7"
     },
     "452b3add": {
       "fr": "Solidaris Brabant a découvert une cyberattaque le 14 décembre. Les attaquants ont emporté des données personnelles de membres, dont des numéros de registre national et de compte bancaire.",
-      "nl": "Solidaris Brabant ontdekte op 14 december een cyberaanval. De aanvallers namen persoonsgegevens van leden mee, waaronder rijksregister- en bankrekeningnummers."
+      "nl": "Solidaris Brabant ontdekte op 14 december een cyberaanval. De aanvallers namen persoonsgegevens van leden mee, waaronder rijksregister- en bankrekeningnummers.",
+      "source": "1d996203"
     },
     "a50159b0": {
       "fr": "Atlas Copco a signalé le 14 décembre un incident de cybersécurité en cours au sein du groupe. Les applications exposées sur Internet ont été déconnectées et l'attaque touche l'entreprise dans le monde entier.",
-      "nl": "Atlas Copco meldde op 14 december een lopend cyberveiligheidsincident binnen de groep. Internetgerichte toepassingen werden losgekoppeld en de aanval treft het bedrijf wereldwijd."
+      "nl": "Atlas Copco meldde op 14 december een lopend cyberveiligheidsincident binnen de groep. Internetgerichte toepassingen werden losgekoppeld en de aanval treft het bedrijf wereldwijd.",
+      "source": "70029e13"
     },
     "d02bcbf6": {
       "fr": "Des intrus se sont introduits dans le portail membres Mon Helan et ont ajouté de faux mandataires aux comptes de 1 276 membres. Helan a supprimé ces mandats et réinitialisé les mots de passe.",
-      "nl": "Indringers drongen binnen in het ledenportaal Mijn Helan en voegden frauduleuze volmachten toe aan de accounts van 1.276 leden. Helan verwijderde de volmachten en reset de wachtwoorden."
+      "nl": "Indringers drongen binnen in het ledenportaal Mijn Helan en voegden frauduleuze volmachten toe aan de accounts van 1.276 leden. Helan verwijderde de volmachten en reset de wachtwoorden.",
+      "source": "96c234f5"
     },
     "fb2f30be": {
       "fr": "Un intrus a téléchargé la liste des membres de la LFFS via un compte administrateur. La ligue a informé ses membres le 11 décembre et averti l'autorité de protection des données.",
-      "nl": "Een indringer downloadde de ledenlijst van de LFFS via een beheerdersaccount. De liga lichtte haar leden op 11 december in en bracht de gegevensbeschermingsautoriteit op de hoogte."
+      "nl": "Een indringer downloadde de ledenlijst van de LFFS via een beheerdersaccount. De liga lichtte haar leden op 11 december in en bracht de gegevensbeschermingsautoriteit op de hoogte.",
+      "source": "0d476247"
     },
     "af39012b": {
       "fr": "ILvA a reçu confirmation le 10 décembre que des données d'habitants de sa zone avaient été dérobées lors de la cyberattaque contre son fournisseur TWS.",
-      "nl": "ILvA kreeg op 10 december bevestiging dat gegevens van inwoners van haar gebied zijn gestolen bij de cyberaanval op leverancier TWS."
+      "nl": "ILvA kreeg op 10 december bevestiging dat gegevens van inwoners van haar gebied zijn gestolen bij de cyberaanval op leverancier TWS.",
+      "source": "597ee37a"
     },
     "c5f12f22": {
       "fr": "Opwijk a informé ses habitants de la compromission de TWS : par précaution, toutes les données transmises via Intradura sont considérées comme potentiellement dérobées.",
-      "nl": "Opwijk informeerde inwoners over het datalek bij TWS: uit voorzorg worden alle via Intradura gedeelde gegevens als mogelijk gestolen beschouwd."
+      "nl": "Opwijk informeerde inwoners over het datalek bij TWS: uit voorzorg worden alle via Intradura gedeelde gegevens als mogelijk gestolen beschouwd.",
+      "source": "43b48734"
     },
     "4be1816b": {
       "fr": "Des intrus ont consulté et copié les données d'identité de 29 946 clients de hey!, la marque numérique d'Orange Belgium. L'entreprise affirme n'avoir constaté aucun usage abusif à ce jour.",
-      "nl": "Indringers bekeken en kopieerden identiteitsgegevens van 29.946 klanten van hey!, het digitale merk van Orange Belgium. Het bedrijf zegt tot nu toe geen misbruik te hebben vastgesteld."
+      "nl": "Indringers bekeken en kopieerden identiteitsgegevens van 29.946 klanten van hey!, het digitale merk van Orange Belgium. Het bedrijf zegt tot nu toe geen misbruik te hebben vastgesteld.",
+      "source": "c2478105"
     },
     "027456ba": {
       "fr": "AG Insurance, premier assureur belge, indique que des copies de données de clients ont pu être dérobées lors d'un incident informatique. On ignore encore combien de ses quelque 3 millions de clients sont concernés.",
-      "nl": "AG Insurance, de grootste verzekeraar van België, zegt dat kopieën van klantgegevens mogelijk zijn gestolen bij een cyberincident. Hoeveel van zijn ongeveer 3 miljoen klanten getroffen zijn, is nog niet bekend."
+      "nl": "AG Insurance, de grootste verzekeraar van België, zegt dat kopieën van klantgegevens mogelijk zijn gestolen bij een cyberincident. Hoeveel van zijn ongeveer 3 miljoen klanten getroffen zijn, is nog niet bekend.",
+      "source": "669456b8"
     },
     "dadc5a79": {
       "fr": "Ternat indique que, par précaution, toutes les données partagées par Intradura avec TWS doivent être considérées comme potentiellement dérobées.",
-      "nl": "Ternat meldt dat uit voorzorg alle gegevens die Intradura met TWS deelde als mogelijk gestolen moeten worden beschouwd."
+      "nl": "Ternat meldt dat uit voorzorg alle gegevens die Intradura met TWS deelde als mogelijk gestolen moeten worden beschouwd.",
+      "source": "1fcaef4a"
     },
     "1254e4b9": {
       "fr": "L'ULB à Bruxelles a été victime d'une cyberattaque le 7 décembre et a coupé son réseau. Le 10 décembre, la plupart des services étaient encore à l'arrêt ; la plateforme pédagogique devait revenir le 14 décembre.",
-      "nl": "De ULB in Brussel werd op 7 december getroffen door een cyberaanval en legde haar netwerk stil. Op 10 december lagen de meeste diensten nog plat; het leerplatform zou op 14 december terugkeren."
+      "nl": "De ULB in Brussel werd op 7 december getroffen door een cyberaanval en legde haar netwerk stil. Op 10 december lagen de meeste diensten nog plat; het leerplatform zou op 14 december terugkeren.",
+      "source": "c060feb7"
     },
     "a78a9c10": {
       "fr": "Des intrus ont emporté environ 90 000 réservations concernant 81 000 clients de 864 campings et parcs de vacances depuis le système de réservation du fournisseur néerlandais Tommy Booking Support.",
-      "nl": "Indringers namen ongeveer 90.000 boekingen voor 81.000 gasten bij 864 campings en vakantieparken mee uit het boekingssysteem van de Nederlandse leverancier Tommy Booking Support."
+      "nl": "Indringers namen ongeveer 90.000 boekingen voor 81.000 gasten bij 864 campings en vakantieparken mee uit het boekingssysteem van de Nederlandse leverancier Tommy Booking Support.",
+      "source": "ce859162"
     },
     "f66400bb": {
       "fr": "Les données des clients du camping De Lilse Bergen à Lille ont été dérobées lors d'une intrusion chez son fournisseur de logiciel de réservation le 7 décembre. Le camping a averti sa clientèle.",
-      "nl": "Gastgegevens van camping De Lilse Bergen in Lille zijn gestolen bij een inbraak bij haar leverancier van boekingssoftware op 7 december. De camping heeft haar klanten gewaarschuwd."
+      "nl": "Gastgegevens van camping De Lilse Bergen in Lille zijn gestolen bij een inbraak bij haar leverancier van boekingssoftware op 7 december. De camping heeft haar klanten gewaarschuwd.",
+      "source": "96501e61"
     },
     "9841ce7d": {
       "fr": "Un intrus s'est introduit le 7 décembre dans les systèmes de réservation de la société gantoise Lighthouse et a copié des données de clients d'hôtels, principalement au Benelux et en Scandinavie. Le CCB met en garde contre des escroqueries.",
-      "nl": "Een indringer drong op 7 december binnen in de reserveringssystemen van het Gentse Lighthouse en kopieerde gastgegevens van hotels, vooral in de Benelux en Scandinavië. Het CCB waarschuwt voor oplichting."
+      "nl": "Een indringer drong op 7 december binnen in de reserveringssystemen van het Gentse Lighthouse en kopieerde gastgegevens van hotels, vooral in de Benelux en Scandinavië. Het CCB waarschuwt voor oplichting.",
+      "source": "d84ef47c"
     },
     "770762f6": {
       "fr": "La chaîne de mode belge JBC informe environ 26 000 clients ayant commandé en ligne entre le 10 septembre et le 22 octobre que leurs données ont été dérobées chez son fournisseur Bazaarvoice.",
-      "nl": "De Belgische modeketen JBC licht ongeveer 26.000 klanten in die tussen 10 september en 22 oktober online bestelden dat hun gegevens zijn gestolen bij leverancier Bazaarvoice."
+      "nl": "De Belgische modeketen JBC licht ongeveer 26.000 klanten in die tussen 10 september en 22 oktober online bestelden dat hun gegevens zijn gestolen bij leverancier Bazaarvoice.",
+      "source": "a69d2f59"
     },
     "46e6e841": {
       "fr": "Roosdaal indique que des données d'habitants ont également été emportées chez TWS, fournisseur du recyparc géré par Intradura.",
-      "nl": "Roosdaal meldt dat ook gegevens van inwoners zijn meegenomen bij TWS, de leverancier van het recyclagepark dat Intradura beheert."
+      "nl": "Roosdaal meldt dat ook gegevens van inwoners zijn meegenomen bij TWS, de leverancier van het recyclagepark dat Intradura beheert.",
+      "source": "ff371096"
     },
     "4b93b595": {
       "fr": "Puurs-Sint-Amands indique que l'intercommunale de déchets IVAREM a été piratée et appelle ses habitants à une vigilance accrue face à la fraude.",
-      "nl": "Puurs-Sint-Amands meldt dat afvalintercommunale IVAREM is gehackt en vraagt inwoners extra alert te zijn voor fraude."
+      "nl": "Puurs-Sint-Amands meldt dat afvalintercommunale IVAREM is gehackt en vraagt inwoners extra alert te zijn voor fraude.",
+      "source": "67968543"
     },
     "85fc992a": {
       "fr": "Messines indique que des données d'habitants datant de 2020 ou avant ont pu fuiter de TWS, ancien fournisseur d'IVVO.",
-      "nl": "Mesen meldt dat gegevens van inwoners van 2020 of eerder mogelijk zijn gelekt bij TWS, een voormalige leverancier van IVVO."
+      "nl": "Mesen meldt dat gegevens van inwoners van 2020 of eerder mogelijk zijn gelekt bij TWS, een voormalige leverancier van IVVO.",
+      "source": "2212739d"
     },
     "19d675bb": {
       "fr": "Intersolve a mis sa plateforme de chèques-cadeaux hors ligne le 2 décembre après une compromission ayant permis la copie de données de cartes. Les cartes Bol, Hema, VVV et d'autres ne fonctionneront probablement pas avant le Nouvel An.",
-      "nl": "Intersolve haalde zijn cadeaukaartplatform op 2 december offline na een inbreuk waarbij kaartgegevens werden gekopieerd. Kaarten van Bol, Hema, VVV en andere werken waarschijnlijk pas na nieuwjaar weer."
+      "nl": "Intersolve haalde zijn cadeaukaartplatform op 2 december offline na een inbreuk waarbij kaartgegevens werden gekopieerd. Kaarten van Bol, Hema, VVV en andere werken waarschijnlijk pas na nieuwjaar weer.",
+      "source": "112367fd"
     },
     "5a50fbe6": {
       "fr": "Liedekerke avertit que des données personnelles d'habitants ont pu être dérobées lors de l'attaque contre TWS, fournisseur de l'intercommunale de déchets ILvA.",
-      "nl": "Liedekerke waarschuwt dat persoonsgegevens van inwoners mogelijk zijn gestolen bij de aanval op TWS, leverancier van afvalintercommunale ILvA."
+      "nl": "Liedekerke waarschuwt dat persoonsgegevens van inwoners mogelijk zijn gestolen bij de aanval op TWS, leverancier van afvalintercommunale ILvA.",
+      "source": "3b00019a"
     },
     "8aed1317": {
       "fr": "Quatre recyparcs gérés par IOK sont touchés par la compromission de TWS. IOK part du principe que des données d'habitants de huit communes ont été emportées.",
-      "nl": "Vier recyclageparken van IOK zijn getroffen door het datalek bij TWS. IOK gaat ervan uit dat gegevens van inwoners van acht gemeenten zijn meegenomen."
+      "nl": "Vier recyclageparken van IOK zijn getroffen door het datalek bij TWS. IOK gaat ervan uit dat gegevens van inwoners van acht gemeenten zijn meegenomen.",
+      "source": "33d29e16"
     },
     "adb2ef9a": {
       "fr": "Lo-Reninge indique que d'anciennes données personnelles des recyparcs peuvent être concernées par l'attaque contre TWS.",
-      "nl": "Lo-Reninge meldt dat oude persoonsgegevens van de recyclageparken betrokken kunnen zijn bij de aanval op TWS."
+      "nl": "Lo-Reninge meldt dat oude persoonsgegevens van de recyclageparken betrokken kunnen zijn bij de aanval op TWS.",
+      "source": "bc227dcd"
     },
     "094d438c": {
       "fr": "Le 1er décembre, Dixmude a averti que d'anciennes données d'habitants détenues par TWS, ancien fournisseur d'IVVO, avaient pu fuiter.",
-      "nl": "Op 1 december waarschuwde Diksmuide dat oude gegevens van inwoners bij TWS, een voormalige leverancier van IVVO, mogelijk zijn gelekt."
+      "nl": "Op 1 december waarschuwde Diksmuide dat oude gegevens van inwoners bij TWS, een voormalige leverancier van IVVO, mogelijk zijn gelekt.",
+      "source": "5e0648d2"
     },
     "bb02ddbe": {
       "fr": "IMOG a indiqué le 1er décembre que des données d'habitants se trouvaient sur le serveur attaqué de TWS. Elles provenaient d'Inovim, qui assure la collecte des déchets à domicile pour IMOG.",
-      "nl": "IMOG meldde op 1 december dat gegevens van inwoners op de aangevallen TWS-server stonden. Die kwamen van Inovim, dat de huis-aan-huisophaling voor IMOG verzorgt."
-    },
-    "70317198": {
-      "fr": "TWS a confirmé que Brakel avait été touchée par la cyberattaque. La commune part du principe que toutes les données partagées avec le fournisseur ont été dérobées.",
-      "nl": "TWS heeft bevestigd dat Brakel is getroffen door de cyberaanval. De gemeente gaat ervan uit dat alle met de leverancier gedeelde gegevens zijn gestolen."
+      "nl": "IMOG meldde op 1 december dat gegevens van inwoners op de aangevallen TWS-server stonden. Die kwamen van Inovim, dat de huis-aan-huisophaling voor IMOG verzorgt.",
+      "source": "79a32b5a"
     },
     "cb87abaa": {
       "fr": "Maldegem figure sur la liste du CCB des communes touchées par l'attaque contre TWS et part du principe que les données partagées avec le fournisseur ont pu être dérobées.",
-      "nl": "Maldegem staat op de CCB-lijst van gemeenten die getroffen zijn door de aanval op TWS en gaat ervan uit dat de met de leverancier gedeelde gegevens mogelijk zijn gestolen."
+      "nl": "Maldegem staat op de CCB-lijst van gemeenten die getroffen zijn door de aanval op TWS en gaat ervan uit dat de met de leverancier gedeelde gegevens mogelijk zijn gestolen.",
+      "source": "dc04a386"
     },
     "12aa06fe": {
       "fr": "Horebeke figure sur la liste des communes touchées par l'attaque contre TWS et part du principe que les données partagées avec le fournisseur ont probablement été dérobées.",
-      "nl": "Horebeke staat op de lijst van gemeenten die getroffen zijn door de TWS-aanval en gaat ervan uit dat de met de leverancier gedeelde gegevens waarschijnlijk zijn gestolen."
+      "nl": "Horebeke staat op de lijst van gemeenten die getroffen zijn door de TWS-aanval en gaat ervan uit dat de met de leverancier gedeelde gegevens waarschijnlijk zijn gestolen.",
+      "source": "bf850f7a"
     },
     "d96d53ad": {
       "fr": "Beveren-Kruibeke-Zwijndrecht figure sur la liste des communes touchées établie par le CCB. L'intercommunale de déchets Ibogem estime qu'il s'agit d'anciennes données détenues par son ancien fournisseur TWS.",
-      "nl": "Beveren-Kruibeke-Zwijndrecht staat op de CCB-lijst van getroffen gemeenten. Afvalintercommunale Ibogem denkt dat het om oude gegevens gaat bij voormalig leverancier TWS."
+      "nl": "Beveren-Kruibeke-Zwijndrecht staat op de CCB-lijst van getroffen gemeenten. Afvalintercommunale Ibogem denkt dat het om oude gegevens gaat bij voormalig leverancier TWS.",
+      "source": "5821c464"
     },
     "61f9b454": {
       "fr": "Putte signale une fuite de données chez l'intercommunale de déchets IVAREM et demande à ses habitants de se méfier des faux messages.",
-      "nl": "Putte meldt een datalek bij afvalintercommunale IVAREM en vraagt inwoners op te letten voor valse berichten."
+      "nl": "Putte meldt een datalek bij afvalintercommunale IVAREM en vraagt inwoners op te letten voor valse berichten.",
+      "source": "3f8963d4"
     },
     "9be515cf": {
       "fr": "Gavere confirme avoir été touchée par la cyberattaque contre TWS et part du principe que toutes les données partagées avec le fournisseur ont probablement été dérobées.",
-      "nl": "Gavere bevestigt getroffen te zijn door de cyberaanval op TWS en gaat ervan uit dat alle met de leverancier gedeelde gegevens waarschijnlijk zijn gestolen."
+      "nl": "Gavere bevestigt getroffen te zijn door de cyberaanval op TWS en gaat ervan uit dat alle met de leverancier gedeelde gegevens waarschijnlijk zijn gestolen.",
+      "source": "a5d63c5c"
     },
     "cd545a1f": {
       "fr": "Overijse indique que des données d'habitants ont pu fuiter après l'attaque contre TWS, fournisseur de logiciels d'Interrand.",
-      "nl": "Overijse meldt dat gegevens van inwoners mogelijk zijn gelekt na de aanval op TWS, softwareleverancier van Interrand."
+      "nl": "Overijse meldt dat gegevens van inwoners mogelijk zijn gelekt na de aanval op TWS, softwareleverancier van Interrand.",
+      "source": "4f03913c"
     },
     "fa6a5fad": {
       "fr": "Assenede ne figurait pas sur les premières listes mais apparaît sur la liste actualisée du CCB des communes touchées par la cyberattaque contre TWS.",
-      "nl": "Assenede ontbrak op de eerste lijsten maar staat op de bijgewerkte CCB-lijst van gemeenten die getroffen zijn door de cyberaanval op TWS."
+      "nl": "Assenede ontbrak op de eerste lijsten maar staat op de bijgewerkte CCB-lijst van gemeenten die getroffen zijn door de cyberaanval op TWS.",
+      "source": "ecc6204e"
     },
     "f6245ea9": {
       "fr": "L'enquête du CCB montre qu'Eeklo figure parmi les communes touchées par la cyberattaque contre TWS.",
-      "nl": "Het CCB-onderzoek toont aan dat Eeklo bij de gemeenten hoort die getroffen zijn door de cyberaanval op TWS."
+      "nl": "Het CCB-onderzoek toont aan dat Eeklo bij de gemeenten hoort die getroffen zijn door de cyberaanval op TWS.",
+      "source": "7669c722"
     },
     "30ab1dcb": {
       "fr": "Merelbeke-Melle indique que des données d'habitants provenant de ses recyparcs ont pu être dérobées lors de l'attaque contre le fournisseur de logiciels TWS.",
-      "nl": "Merelbeke-Melle meldt dat gegevens van inwoners uit haar recyclageparken mogelijk zijn gestolen bij de aanval op softwareleverancier TWS."
+      "nl": "Merelbeke-Melle meldt dat gegevens van inwoners uit haar recyclageparken mogelijk zijn gestolen bij de aanval op softwareleverancier TWS.",
+      "source": "6334e759"
     },
     "375d6a24": {
       "fr": "Espierres-Helchin indique que les noms, adresses et numéros de registre national des habitants enregistrés depuis environ septembre 2024 ont pu être dérobés chez le fournisseur.",
-      "nl": "Spiere-Helkijn meldt dat namen, adressen en rijksregisternummers van inwoners die sinds ongeveer september 2024 geregistreerd zijn, mogelijk bij de leverancier zijn gestolen."
+      "nl": "Spiere-Helkijn meldt dat namen, adressen en rijksregisternummers van inwoners die sinds ongeveer september 2024 geregistreerd zijn, mogelijk bij de leverancier zijn gestolen.",
+      "source": "f6470382"
     },
     "a9fd13f2": {
       "fr": "Herzele indique que le CCB a confirmé que des données d'habitants avaient été emportées lors de l'attaque contre TWS, fournisseur de l'intercommunale de déchets ILvA.",
-      "nl": "Herzele meldt dat het CCB heeft bevestigd dat gegevens van inwoners zijn meegenomen bij de aanval op TWS, leverancier van afvalintercommunale ILvA."
+      "nl": "Herzele meldt dat het CCB heeft bevestigd dat gegevens van inwoners zijn meegenomen bij de aanval op TWS, leverancier van afvalintercommunale ILvA.",
+      "source": "a6f820d6"
     },
     "8c4ed5b7": {
       "fr": "Leeuw-Saint-Pierre figure sur la liste du CCB des communes touchées par la cyberattaque contre TWS. Elle part du principe que des données de ses habitants ont été emportées.",
-      "nl": "Sint-Pieters-Leeuw staat op de CCB-lijst van gemeenten die getroffen zijn door de cyberaanval op TWS. De gemeente gaat ervan uit dat gegevens van haar inwoners zijn meegenomen."
+      "nl": "Sint-Pieters-Leeuw staat op de CCB-lijst van gemeenten die getroffen zijn door de cyberaanval op TWS. De gemeente gaat ervan uit dat gegevens van haar inwoners zijn meegenomen.",
+      "source": "c716a2ae"
     },
     "d398c7d1": {
       "fr": "Zele a confirmé le 30 novembre que des données personnelles d'habitants avaient été emportées lors de la cyberattaque contre le fournisseur du système de ses recyparcs.",
-      "nl": "Zele bevestigde op 30 november dat persoonsgegevens van inwoners zijn meegenomen bij de cyberaanval op de leverancier van haar recyclageparksysteem."
+      "nl": "Zele bevestigde op 30 november dat persoonsgegevens van inwoners zijn meegenomen bij de cyberaanval op de leverancier van haar recyclageparksysteem.",
+      "source": "efb92282"
     },
     "5a9457fe": {
       "fr": "IDM a confirmé le 30 novembre que des fichiers contenant des données d'habitants de ses communes avaient été dérobés chez son fournisseur TWS.",
-      "nl": "IDM bevestigde op 30 november dat bestanden met gegevens van inwoners van haar gemeenten zijn gestolen bij leverancier TWS."
+      "nl": "IDM bevestigde op 30 november dat bestanden met gegevens van inwoners van haar gemeenten zijn gestolen bij leverancier TWS.",
+      "source": "007aa552"
     },
     "f9670923": {
       "fr": "Interrand considère comme ayant fuité toutes les données relatives aux habitants de Hoeilaart, Overijse et Tervuren détenues par son fournisseur TWS après la cyberattaque.",
-      "nl": "Interrand beschouwt alle gegevens over inwoners van Hoeilaart, Overijse en Tervuren bij leverancier TWS als gelekt na de cyberaanval."
+      "nl": "Interrand beschouwt alle gegevens over inwoners van Hoeilaart, Overijse en Tervuren bij leverancier TWS als gelekt na de cyberaanval.",
+      "source": "2e4fef42"
     },
     "5b7fc889": {
       "fr": "Tielt indique que des données personnelles d'habitants ont pu être dérobées lors de l'attaque contre le fournisseur informatique des recyparcs.",
-      "nl": "Tielt meldt dat persoonsgegevens van inwoners mogelijk zijn gestolen bij de aanval op de IT-leverancier van de recyclageparken."
+      "nl": "Tielt meldt dat persoonsgegevens van inwoners mogelijk zijn gestolen bij de aanval op de IT-leverancier van de recyclageparken.",
+      "source": "41b6aa9f"
     },
     "cc188eee": {
       "fr": "Bilzen-Hoeselt figure sur la liste du CCB des communes touchées par la cyberattaque contre TWS et part du principe que toutes les données partagées ont été dérobées.",
-      "nl": "Bilzen-Hoeselt staat op de CCB-lijst van gemeenten die getroffen zijn door de cyberaanval op TWS en gaat ervan uit dat alle gedeelde gegevens zijn gestolen."
+      "nl": "Bilzen-Hoeselt staat op de CCB-lijst van gemeenten die getroffen zijn door de cyberaanval op TWS en gaat ervan uit dat alle gedeelde gegevens zijn gestolen.",
+      "source": "b4644e12"
     },
     "65d4e6f2": {
       "fr": "Heuvelland indique que les noms, adresses et numéros de registre national d'habitants et de propriétaires de seconde résidence, de 2013 à 2019, sont concernés par l'attaque contre TWS.",
-      "nl": "Heuvelland meldt dat namen, adressen en rijksregisternummers van inwoners en tweedeverblijvers uit 2013 tot 2019 getroffen zijn door de TWS-aanval."
+      "nl": "Heuvelland meldt dat namen, adressen en rijksregisternummers van inwoners en tweedeverblijvers uit 2013 tot 2019 getroffen zijn door de TWS-aanval.",
+      "source": "7311fa66"
     },
     "bbaeead2": {
       "fr": "Kruisem indique figurer parmi les communes touchées par l'attaque contre le fournisseur de logiciels des recyparcs et que des données personnelles ont été dérobées.",
-      "nl": "Kruisem meldt dat het bij de gemeenten hoort die getroffen zijn door de aanval op de softwareleverancier van de recyclageparken en dat persoonsgegevens zijn gestolen."
+      "nl": "Kruisem meldt dat het bij de gemeenten hoort die getroffen zijn door de aanval op de softwareleverancier van de recyclageparken en dat persoonsgegevens zijn gestolen.",
+      "source": "d1f57de6"
     },
     "59019a93": {
       "fr": "Zelzate a confirmé le 30 novembre que des fichiers contenant des données personnelles d'habitants des communes IDM avaient été dérobés chez le fournisseur TWS.",
-      "nl": "Zelzate bevestigde op 30 november dat bestanden met persoonsgegevens van inwoners van de IDM-gemeenten zijn gestolen bij leverancier TWS."
+      "nl": "Zelzate bevestigde op 30 november dat bestanden met persoonsgegevens van inwoners van de IDM-gemeenten zijn gestolen bij leverancier TWS.",
+      "source": "fa001826"
     },
     "b34e37f8": {
       "fr": "L'intercommunale de déchets MIWA a obtenu confirmation le 30 novembre que des données d'habitants de Saint-Gilles-Waes et des communes voisines avaient été dérobées chez TWS.",
-      "nl": "Afvalintercommunale MIWA kreeg op 30 november bevestigd dat gegevens van inwoners van Sint-Gillis-Waas en buurgemeenten zijn gestolen bij TWS."
+      "nl": "Afvalintercommunale MIWA kreeg op 30 november bevestigd dat gegevens van inwoners van Sint-Gillis-Waas en buurgemeenten zijn gestolen bij TWS.",
+      "source": "70762382"
     },
     "4145e429": {
       "fr": "L'intercommunale de déchets MIWA a obtenu confirmation le 30 novembre que des données d'habitants, dont ceux de Tamise, avaient été dérobées chez le fournisseur TWS.",
-      "nl": "Afvalintercommunale MIWA kreeg op 30 november bevestigd dat gegevens van inwoners, ook die van Temse, zijn gestolen bij leverancier TWS."
+      "nl": "Afvalintercommunale MIWA kreeg op 30 november bevestigd dat gegevens van inwoners, ook die van Temse, zijn gestolen bij leverancier TWS.",
+      "source": "f9cc1a38"
     },
     "62f1fdf1": {
       "fr": "Le CCB a confirmé que des données d'habitants de la zone MIWA avaient été dérobées lors de la cyberattaque contre son fournisseur TWS.",
-      "nl": "Het CCB heeft bevestigd dat gegevens van inwoners van het MIWA-gebied zijn gestolen bij de cyberaanval op leverancier TWS."
+      "nl": "Het CCB heeft bevestigd dat gegevens van inwoners van het MIWA-gebied zijn gestolen bij de cyberaanval op leverancier TWS.",
+      "source": "97af6f02"
     },
     "682fed82": {
       "fr": "Fourons a appris le 30 novembre que son recyparc avait été touché par la cyberattaque contre TWS. La commune en a informé l'autorité de contrôle.",
-      "nl": "Voeren vernam op 30 november dat haar recyclagepark getroffen was door de cyberaanval op TWS. De gemeente heeft dit bij de toezichthouder gemeld."
+      "nl": "Voeren vernam op 30 november dat haar recyclagepark getroffen was door de cyberaanval op TWS. De gemeente heeft dit bij de toezichthouder gemeld.",
+      "source": "ced29276"
     },
     "bf745522": {
       "fr": "Lokeren a confirmé le 30 novembre que des fichiers contenant des données personnelles d'habitants des communes IDM avaient été dérobés chez le fournisseur TWS.",
-      "nl": "Lokeren bevestigde op 30 november dat bestanden met persoonsgegevens van inwoners van de IDM-gemeenten zijn gestolen bij leverancier TWS."
+      "nl": "Lokeren bevestigde op 30 november dat bestanden met persoonsgegevens van inwoners van de IDM-gemeenten zijn gestolen bij leverancier TWS.",
+      "source": "361aa310"
     },
     "0f6f759d": {
       "fr": "Sint-Laureins figure sur la liste officielle des communes touchées après le vol de données personnelles sur un serveur de TWS.",
-      "nl": "Sint-Laureins staat op de officiële lijst van getroffen gemeenten nadat persoonsgegevens van een server bij TWS zijn gestolen."
+      "nl": "Sint-Laureins staat op de officiële lijst van getroffen gemeenten nadat persoonsgegevens van een server bij TWS zijn gestolen.",
+      "source": "aa1327ca"
     },
     "60224faa": {
       "fr": "TWS a confirmé le 30 novembre que des données personnelles provenant des recyparcs d'IVBO, dans la région brugeoise, avaient fuité.",
-      "nl": "TWS bevestigde op 30 november dat persoonsgegevens uit de recyclageparken van IVBO in de Brugse regio zijn gelekt."
+      "nl": "TWS bevestigde op 30 november dat persoonsgegevens uit de recyclageparken van IVBO in de Brugse regio zijn gelekt.",
+      "source": "376f715a"
     },
     "07793e98": {
       "fr": "L'intercommunale de déchets Verko indique que des données d'habitants font partie de la fuite chez TWS, qui fournit le logiciel d'accès de ses recyparcs.",
-      "nl": "Afvalintercommunale Verko meldt dat gegevens van inwoners deel uitmaken van het lek bij TWS, dat de toegangssoftware voor haar recyclageparken levert."
+      "nl": "Afvalintercommunale Verko meldt dat gegevens van inwoners deel uitmaken van het lek bij TWS, dat de toegangssoftware voor haar recyclageparken levert.",
+      "source": "0efcf010"
     },
     "f1357e29": {
       "fr": "Beveren-Kruibeke-Zwijndrecht figure sur la liste confirmée par le CCB après l'attaque contre TWS. Son intercommunale Ibogem avait changé de fournisseur en 2020.",
-      "nl": "Beveren-Kruibeke-Zwijndrecht staat op de door het CCB bevestigde lijst na de TWS-aanval. Haar gemeentebedrijf Ibogem veranderde in 2020 van leverancier."
+      "nl": "Beveren-Kruibeke-Zwijndrecht staat op de door het CCB bevestigde lijst na de TWS-aanval. Haar gemeentebedrijf Ibogem veranderde in 2020 van leverancier.",
+      "source": "266cc716"
     },
     "19e3ff85": {
       "fr": "Lievegem part du principe que le nom, l'adresse, le numéro de registre national et le numéro de carte d'identité de chaque habitant ont été exposés chez TWS. La commune a déposé plainte le 23 décembre.",
-      "nl": "Lievegem gaat ervan uit dat van elke inwoner naam, adres, rijksregisternummer en identiteitskaartnummer bij TWS zijn blootgesteld. De gemeente deed op 23 december aangifte bij de politie."
+      "nl": "Lievegem gaat ervan uit dat van elke inwoner naam, adres, rijksregisternummer en identiteitskaartnummer bij TWS zijn blootgesteld. De gemeente deed op 23 december aangifte bij de politie.",
+      "source": "34b96d12"
     },
     "c336830b": {
       "fr": "Les données personnelles de tous les habitants de Deinze ont fuité lors de la cyberattaque contre TWS, indique la ville.",
-      "nl": "Persoonsgegevens van elke inwoner van Deinze zijn gelekt bij de cyberaanval op TWS, zegt de stad."
+      "nl": "Persoonsgegevens van elke inwoner van Deinze zijn gelekt bij de cyberaanval op TWS, zegt de stad.",
+      "source": "c89e1c1e"
     },
     "351bd8aa": {
       "fr": "La haute école flamande Thomas More a confirmé que des données personnelles avaient été dérobées de son système de formulaires Webforms. Qilin avait d'abord désigné comme victime une université américaine portant le même nom.",
-      "nl": "De Vlaamse hogeschool Thomas More heeft bevestigd dat persoonsgegevens zijn gestolen uit haar Webforms-formuliersysteem. Qilin noemde aanvankelijk een Amerikaanse universiteit met dezelfde naam als slachtoffer."
+      "nl": "De Vlaamse hogeschool Thomas More heeft bevestigd dat persoonsgegevens zijn gestolen uit haar Webforms-formuliersysteem. Qilin noemde aanvankelijk een Amerikaanse universiteit met dezelfde naam als slachtoffer.",
+      "source": "b0a1dde4"
     },
     "d31e6794": {
       "fr": "Pepingen a alerté sur l'attaque contre TWS et indique que, par précaution, toutes les données transmises via Intradura sont considérées comme potentiellement dérobées.",
-      "nl": "Pepingen waarschuwde voor de TWS-aanval en zegt dat uit voorzorg alle via Intradura gedeelde gegevens als mogelijk gestolen worden beschouwd."
+      "nl": "Pepingen waarschuwde voor de TWS-aanval en zegt dat uit voorzorg alle via Intradura gedeelde gegevens als mogelijk gestolen worden beschouwd.",
+      "source": "12e8ef76"
     },
     "f793e235": {
       "fr": "Aalter indique que des données personnelles d'habitants ont pu fuiter après l'intrusion chez TWS, fournisseur de son recyparc.",
-      "nl": "Aalter meldt dat persoonsgegevens van inwoners mogelijk zijn gelekt na de inbraak bij TWS, de leverancier van haar recyclagepark."
+      "nl": "Aalter meldt dat persoonsgegevens van inwoners mogelijk zijn gelekt na de inbraak bij TWS, de leverancier van haar recyclagepark.",
+      "source": "eaeb20c2"
     },
     "2d7e3fac": {
       "fr": "Des pirates se sont introduits chez ShopWeDo, entrepôt de colis à Malines, et ont obtenu des données de clients de dizaines de boutiques en ligne belges et néerlandaises.",
-      "nl": "Hackers drongen binnen bij ShopWeDo, een pakjesmagazijn in Mechelen, en bemachtigden gegevens van klanten van tientallen Belgische en Nederlandse webshops."
+      "nl": "Hackers drongen binnen bij ShopWeDo, een pakjesmagazijn in Mechelen, en bemachtigden gegevens van klanten van tientallen Belgische en Nederlandse webshops.",
+      "source": "a18f8806"
     },
     "740773ad": {
       "fr": "TWS a indiqué que les données des habitants de toutes les communes de l'intercommunale de déchets Incovo sont concernées par la cyberattaque.",
-      "nl": "TWS heeft gemeld dat gegevens van inwoners van alle gemeenten in afvalintercommunale Incovo getroffen zijn door de cyberaanval."
+      "nl": "TWS heeft gemeld dat gegevens van inwoners van alle gemeenten in afvalintercommunale Incovo getroffen zijn door de cyberaanval.",
+      "source": "cb14f682"
     },
     "749ed02c": {
       "fr": "TWS a indiqué que les données des habitants de toutes les communes de l'intercommunale de déchets Interza sont concernées par la cyberattaque.",
-      "nl": "TWS heeft gemeld dat gegevens van inwoners van alle gemeenten in afvalintercommunale Interza getroffen zijn door de cyberaanval."
+      "nl": "TWS heeft gemeld dat gegevens van inwoners van alle gemeenten in afvalintercommunale Interza getroffen zijn door de cyberaanval.",
+      "source": "ee88c328"
     },
     "8734113a": {
       "fr": "Eneco a confirmé le vol de données de clients, après un avertissement du centre belge de cybersécurité CCB. Un attaquant revendique plus de 100 000 numéros de clients et des dizaines de milliers de numéros de compte.",
-      "nl": "Eneco heeft bevestigd dat klantgegevens zijn gestolen, na een waarschuwing van het Belgische cybercentrum CCB. Een aanvaller claimt meer dan 100.000 klantnummers en tienduizenden rekeningnummers."
+      "nl": "Eneco heeft bevestigd dat klantgegevens zijn gestolen, na een waarschuwing van het Belgische cybercentrum CCB. Een aanvaller claimt meer dan 100.000 klantnummers en tienduizenden rekeningnummers.",
+      "source": "f4bc6463"
     },
     "4138e9b9": {
       "fr": "Maarkedal retient l'hypothèse la plus défavorable : toutes les données jamais échangées avec le fournisseur de logiciels des recyparcs peuvent être entre de mauvaises mains.",
-      "nl": "Maarkedal gaat uit van het ergste scenario: alle gegevens die ooit met de softwareleverancier van de recyclageparken zijn uitgewisseld, kunnen in verkeerde handen zijn."
+      "nl": "Maarkedal gaat uit van het ergste scenario: alle gegevens die ooit met de softwareleverancier van de recyclageparken zijn uitgewisseld, kunnen in verkeerde handen zijn.",
+      "source": "6ece40ce"
     },
     "b5426276": {
       "fr": "Le fournisseur d'énergie Energie.be a confirmé qu'un tiers non autorisé avait accédé à une partie de ses données clients, dont des numéros de compte. Les clients ont été prévenus par courriel.",
-      "nl": "Energieleverancier Energie.be heeft bevestigd dat een onbevoegde partij toegang kreeg tot een deel van zijn klantgegevens, waaronder rekeningnummers. Klanten zijn per e-mail ingelicht."
+      "nl": "Energieleverancier Energie.be heeft bevestigd dat een onbevoegde partij toegang kreeg tot een deel van zijn klantgegevens, waaronder rekeningnummers. Klanten zijn per e-mail ingelicht.",
+      "source": "cf250629"
     },
     "f0d3fb37": {
       "fr": "Zedelgem indique que des données du registre de la population ont pu fuiter de TWS, fournisseur de logiciels des recyparcs gérés par IVBO.",
-      "nl": "Zedelgem meldt dat gegevens uit het bevolkingsregister mogelijk zijn gelekt bij TWS, de softwareleverancier voor de recyclageparken van IVBO."
+      "nl": "Zedelgem meldt dat gegevens uit het bevolkingsregister mogelijk zijn gelekt bij TWS, de softwareleverancier voor de recyclageparken van IVBO.",
+      "source": "4f9dfc96"
     },
     "2e3ce9d5": {
       "fr": "La chaîne de boucheries Renmans a informé ses clients qu'un de ses prestataires informatiques avait été attaqué. Une ancienne base de données clients contenant noms, adresses, courriels et mots de passe a été exposée.",
-      "nl": "Slagerijketen Renmans heeft klanten laten weten dat een van haar IT-leveranciers is aangevallen. Een oudere klantendatabank met namen, adressen, e-mails en wachtwoorden is blootgesteld."
+      "nl": "Slagerijketen Renmans heeft klanten laten weten dat een van haar IT-leveranciers is aangevallen. Een oudere klantendatabank met namen, adressen, e-mails en wachtwoorden is blootgesteld.",
+      "source": "fcd68f71"
     },
     "c584cc65": {
       "fr": "Nazareth-De Pinte part du principe que toutes les données partagées avec TWS ont pu être dérobées, y compris celles de personnes ayant déménagé.",
-      "nl": "Nazareth-De Pinte gaat ervan uit dat alle met TWS gedeelde gegevens mogelijk zijn gestolen, ook die van mensen die zijn verhuisd."
+      "nl": "Nazareth-De Pinte gaat ervan uit dat alle met TWS gedeelde gegevens mogelijk zijn gestolen, ook die van mensen die zijn verhuisd.",
+      "source": "3fd57d82"
     },
     "c5184dd8": {
       "fr": "Haaltert indique que des données personnelles d'habitants ont été dérobées lors de l'attaque contre TWS, fournisseur de l'intercommunale de déchets ILvA.",
-      "nl": "Haaltert meldt dat persoonsgegevens van inwoners zijn gestolen bij de aanval op TWS, leverancier van afvalintercommunale ILvA."
+      "nl": "Haaltert meldt dat persoonsgegevens van inwoners zijn gestolen bij de aanval op TWS, leverancier van afvalintercommunale ILvA.",
+      "source": "6f9da73e"
     },
     "7ba8ed7f": {
       "fr": "Constructiv, le fonds du secteur belge de la construction, a été attaqué le 25 novembre. L'organisme a isolé ses systèmes informatiques, ce qui a perturbé ses services. Les autorités ont été averties.",
-      "nl": "Constructiv, het fonds voor de Belgische bouwsector, werd op 25 november aangevallen. Het isoleerde zijn IT-systemen, wat de dienstverlening verstoorde. De autoriteiten zijn ingelicht."
+      "nl": "Constructiv, het fonds voor de Belgische bouwsector, werd op 25 november aangevallen. Het isoleerde zijn IT-systemen, wat de dienstverlening verstoorde. De autoriteiten zijn ingelicht.",
+      "source": "d6e50019"
     },
     "e3517d97": {
       "fr": "TWS a confirmé le 4 décembre que les données des habitants des neuf communes de l'intercommunale de déchets IVIO se trouvaient sur le serveur attaqué.",
-      "nl": "TWS bevestigde op 4 december dat gegevens van inwoners van alle negen gemeenten in afvalintercommunale IVIO op de aangevallen server stonden."
+      "nl": "TWS bevestigde op 4 december dat gegevens van inwoners van alle negen gemeenten in afvalintercommunale IVIO op de aangevallen server stonden.",
+      "source": "bdbc6d22"
     },
     "ae29f9a1": {
       "fr": "IVAREM et les dix communes de sa zone figurent parmi les entités touchées par la cyberattaque contre son fournisseur TWS. Les systèmes propres d'IVAREM n'ont pas été atteints.",
-      "nl": "IVAREM en alle tien gemeenten in haar gebied behoren tot de getroffenen van de cyberaanval op leverancier TWS. De eigen systemen van IVAREM werden niet geraakt."
+      "nl": "IVAREM en alle tien gemeenten in haar gebied behoren tot de getroffenen van de cyberaanval op leverancier TWS. De eigen systemen van IVAREM werden niet geraakt.",
+      "source": "25d0222e"
     },
     "04f88243": {
       "fr": "Pittem renvoie ses habitants à l'intercommunale de déchets IVIO, qui indique que des données personnelles des neuf communes membres figuraient dans le jeu de données emporté chez TWS.",
-      "nl": "Pittem verwijst inwoners naar afvalintercommunale IVIO, die meldt dat persoonsgegevens van alle negen aangesloten gemeenten in de bij TWS buitgemaakte dataset zaten."
+      "nl": "Pittem verwijst inwoners naar afvalintercommunale IVIO, die meldt dat persoonsgegevens van alle negen aangesloten gemeenten in de bij TWS buitgemaakte dataset zaten.",
+      "source": "a638d21a"
     },
     "52375fcc": {
       "fr": "Damme confirme que des données de ses habitants ont été dérobées lors de la cyberattaque contre un serveur utilisé par des recyparcs à travers la Flandre.",
-      "nl": "Damme bevestigt dat gegevens van haar inwoners zijn gestolen bij de cyberaanval op een server die door recyclageparken in heel Vlaanderen wordt gebruikt."
+      "nl": "Damme bevestigt dat gegevens van haar inwoners zijn gestolen bij de cyberaanval op een server die door recyclageparken in heel Vlaanderen wordt gebruikt.",
+      "source": "1b37e2e6"
     },
     "d35c1390": {
       "fr": "Kaprijke a alerté le 25 novembre sur la fuite de données chez TWS. La commune partage un recyparc avec Sint-Laureins et figure sur la liste officielle.",
-      "nl": "Kaprijke waarschuwde op 25 november voor het datalek bij TWS. De gemeente deelt een recyclagepark met Sint-Laureins en staat op de officiële lijst."
+      "nl": "Kaprijke waarschuwde op 25 november voor het datalek bij TWS. De gemeente deelt een recyclagepark met Sint-Laureins en staat op de officiële lijst.",
+      "source": "62da875e"
     },
     "a19e4c5a": {
       "fr": "TWS a reconstitué le jeu de données de Zulte qui se trouvait sur le serveur attaqué. Il contient des noms, des adresses et des numéros de registre national.",
-      "nl": "TWS heeft de Zulte-dataset gereconstrueerd die op de aangevallen server stond. Die bevat namen, adressen en rijksregisternummers."
+      "nl": "TWS heeft de Zulte-dataset gereconstrueerd die op de aangevallen server stond. Die bevat namen, adressen en rijksregisternummers.",
+      "source": "40b18f72"
     },
     "79ddf86f": {
       "fr": "Des données d'habitants de la zone de l'intercommunale de déchets Intradura ont été dérobées lors de la cyberattaque contre TWS. Les données de douze communes se trouvaient sur le serveur.",
-      "nl": "Gegevens van inwoners uit het gebied van afvalintercommunale Intradura zijn gestolen bij de cyberaanval op TWS. Gegevens van twaalf gemeenten stonden op de server."
+      "nl": "Gegevens van inwoners uit het gebied van afvalintercommunale Intradura zijn gestolen bij de cyberaanval op TWS. Gegevens van twaalf gemeenten stonden op de server.",
+      "source": "f3961b80"
     },
     "62cf8f6f": {
       "fr": "IGEAN considère comme potentiellement dérobées les données de tous les habitants de 28 communes de la région anversoise après la compromission de son fournisseur TWS.",
-      "nl": "IGEAN beschouwt gegevens van alle inwoners van 28 gemeenten rond Antwerpen als mogelijk gestolen na het datalek bij leverancier TWS."
+      "nl": "IGEAN beschouwt gegevens van alle inwoners van 28 gemeenten rond Antwerpen als mogelijk gestolen na het datalek bij leverancier TWS.",
+      "source": "59872396"
     },
     "13bde606": {
       "fr": "Schelle indique que les données de tous les habitants de la région IGEAN sont concernées par l'attaque contre le fournisseur de logiciels des recyparcs.",
-      "nl": "Schelle meldt dat gegevens van alle inwoners van de IGEAN-regio betrokken zijn bij de aanval op de softwareleverancier van de recyclageparken."
+      "nl": "Schelle meldt dat gegevens van alle inwoners van de IGEAN-regio betrokken zijn bij de aanval op de softwareleverancier van de recyclageparken.",
+      "source": "4450809e"
     },
     "9da73c28": {
       "fr": "Les données d'environ 1,2 million d'habitants et d'agents de communes flamandes ont été dérobées sur un serveur de TWS, qui fournit des systèmes aux recyparcs. L'attaquant a eu recours à l'intelligence artificielle.",
-      "nl": "Gegevens van ongeveer 1,2 miljoen inwoners en medewerkers in Vlaamse gemeenten zijn gestolen van een server bij TWS, dat systemen levert aan recyclageparken. De aanvaller gebruikte AI."
+      "nl": "Gegevens van ongeveer 1,2 miljoen inwoners en medewerkers in Vlaamse gemeenten zijn gestolen van een server bij TWS, dat systemen levert aan recyclageparken. De aanvaller gebruikte AI.",
+      "source": "26ae2e61"
     },
     "41ca2bc9": {
       "fr": "Merksplas indique qu'une attaque contre le fournisseur de logiciels de son recyparc a pu toucher des données d'habitants.",
-      "nl": "Merksplas meldt dat een aanval op de softwareleverancier van haar recyclagepark mogelijk gegevens van inwoners heeft geraakt."
+      "nl": "Merksplas meldt dat een aanval op de softwareleverancier van haar recyclagepark mogelijk gegevens van inwoners heeft geraakt.",
+      "source": "9dfae785"
     },
     "ec32c9c2": {
       "fr": "Des intrus se sont introduits chez le prestataire de la plateforme de courriel de Neckermann Belgique et ont téléchargé les adresses e-mail et codes de réduction de clients. Les mots de passe et données bancaires n'ont pas été touchés.",
-      "nl": "Indringers drongen binnen bij de aanbieder van het e-mailplatform van Neckermann België en downloadden e-mailadressen en kortingscodes van klanten. Wachtwoorden en bankgegevens bleven buiten schot."
+      "nl": "Indringers drongen binnen bij de aanbieder van het e-mailplatform van Neckermann België en downloadden e-mailadressen en kortingscodes van klanten. Wachtwoorden en bankgegevens bleven buiten schot.",
+      "source": "0da1cf60"
     },
     "d0afe57d": {
       "fr": "Des intrus se sont introduits dans le système publicitaire de PXR NextDay et ont inséré du code malveillant dans des annonces sur au moins quatorze sites néerlandais et un site belge. Des données de visite ont été envoyées aux attaquants.",
-      "nl": "Indringers drongen binnen in het advertentiesysteem van PXR NextDay en plaatsten kwaadaardige code in advertenties op minstens veertien Nederlandse en één Belgische website. Bezoekgegevens werden naar de aanvallers gestuurd."
+      "nl": "Indringers drongen binnen in het advertentiesysteem van PXR NextDay en plaatsten kwaadaardige code in advertenties op minstens veertien Nederlandse en één Belgische website. Bezoekgegevens werden naar de aanvallers gestuurd.",
+      "source": "c7eb036a"
     },
     "c4b3fcf6": {
       "fr": "Saint-Hubert a mis le site de la commune hors ligne après qu'un intrus eut conservé un accès administrateur pendant plus de deux mois. Le bourgmestre affirme qu'aucune donnée d'habitant n'a été compromise.",
-      "nl": "Saint-Hubert haalde de gemeentelijke website offline nadat een indringer ruim twee maanden beheerderstoegang had gehad. De burgemeester zegt dat geen gegevens van inwoners zijn gecompromitteerd."
+      "nl": "Saint-Hubert haalde de gemeentelijke website offline nadat een indringer ruim twee maanden beheerderstoegang had gehad. De burgemeester zegt dat geen gegevens van inwoners zijn gecompromitteerd.",
+      "source": "c6ffc545"
     },
     "e364dec6": {
       "fr": "Le groupe Smartbox, propriétaire également de Bongo, a informé ses clients d'une cyberattaque survenue le 3 novembre. Des noms et adresses e-mail ont pu être consultés. L'attaquant n'a obtenu ni données de carte ni mots de passe.",
-      "nl": "De Smartbox-groep, die ook Bongo bezit, heeft klanten ingelicht over een cyberaanval op 3 november. Namen en e-mailadressen zijn mogelijk ingezien. De aanvaller bemachtigde geen kaartgegevens of wachtwoorden."
+      "nl": "De Smartbox-groep, die ook Bongo bezit, heeft klanten ingelicht over een cyberaanval op 3 november. Namen en e-mailadressen zijn mogelijk ingezien. De aanvaller bemachtigde geen kaartgegevens of wachtwoorden.",
+      "source": "364ab3e9"
     },
     "da969fee": {
       "fr": "Pluxee Belgique avertit les détenteurs de cartes qu'un tiers non autorisé a pu accéder à des noms, adresses e-mail et numéros de téléphone à la suite d'une activité malveillante sur l'un de ses serveurs.",
-      "nl": "Pluxee België waarschuwt kaarthouders dat een onbevoegde partij mogelijk toegang kreeg tot namen, e-mailadressen en telefoonnummers na kwaadaardige activiteit op een van zijn servers."
+      "nl": "Pluxee België waarschuwt kaarthouders dat een onbevoegde partij mogelijk toegang kreeg tot namen, e-mailadressen en telefoonnummers na kwaadaardige activiteit op een van zijn servers.",
+      "source": "8ec9305a"
     },
     "e1fae9a4": {
       "fr": "Des réfrigérateurs et congélateurs de supermarchés dans au moins six pays ont été basculés en mode chauffage. Des banques du sang en France ont également été touchées. La Commission européenne parle d'une attaque délibérée.",
-      "nl": "Koelkasten en diepvriezers in supermarkten in minstens zes landen werden op verwarmen gezet. Ook bloedbanken in Frankrijk werden getroffen. De Europese Commissie spreekt van een opzettelijke aanval."
+      "nl": "Koelkasten en diepvriezers in supermarkten in minstens zes landen werden op verwarmen gezet. Ook bloedbanken in Frankrijk werden getroffen. De Europese Commissie spreekt van een opzettelijke aanval.",
+      "source": "8a77d576"
     },
     "90874bef": {
       "fr": "Goudwisselkantoor a averti qu'un tiers avait pu consulter des données d'identité et de commande de clients. Le 24 décembre, l'entreprise a confirmé une fuite de données et indiqué que ses sites avaient été fermés un temps.",
-      "nl": "Goudwisselkantoor waarschuwde dat een buitenstaander mogelijk identiteits- en bestelgegevens van klanten heeft gezien. Op 24 december bevestigde het een datalek en zei het dat zijn websites een tijd offline waren gehaald."
+      "nl": "Goudwisselkantoor waarschuwde dat een buitenstaander mogelijk identiteits- en bestelgegevens van klanten heeft gezien. Op 24 december bevestigde het een datalek en zei het dat zijn websites een tijd offline waren gehaald.",
+      "source": "89b6503f"
     },
     "327770f0": {
       "fr": "Un tiers inconnu a copié des données d'une base de l'institut. La plupart étaient pseudonymisées, mais environ 2 300 personnes aux données identifiables ont été averties.",
-      "nl": "Een onbekende partij kopieerde gegevens uit een databank van het instituut. Het meeste was gepseudonimiseerd, maar ongeveer 2.300 mensen met identificeerbare gegevens zijn ingelicht."
+      "nl": "Een onbekende partij kopieerde gegevens uit een databank van het instituut. Het meeste was gepseudonimiseerd, maar ongeveer 2.300 mensen met identificeerbare gegevens zijn ingelicht.",
+      "source": "a5542547"
     },
     "f61f74d4": {
       "fr": "Des données de contact ont été dérobées du système de gestion de dossiers de l'ordre des barreaux AVOCATS.BE et mises en vente. Environ 27 500 contacts non-avocats sont concernés.",
-      "nl": "Contactgegevens zijn gestolen uit het dossierbeheersysteem van de Belgische balievereniging AVOCATS.BE en te koop aangeboden. Ongeveer 27.500 contacten die geen advocaat zijn, zijn getroffen."
+      "nl": "Contactgegevens zijn gestolen uit het dossierbeheersysteem van de Belgische balievereniging AVOCATS.BE en te koop aangeboden. Ongeveer 27.500 contacten die geen advocaat zijn, zijn getroffen.",
+      "source": "ed802691"
     },
     "8b043f2f": {
       "fr": "Les noms et adresses professionnelles d'agents du Service public régional de Bruxelles ont été exposés lors d'une compromission chez son fournisseur de signature électronique.",
-      "nl": "Namen en werk-e-mailadressen van medewerkers van de Gewestelijke Overheidsdienst Brussel zijn blootgesteld bij een datalek bij haar leverancier van elektronisch ondertekenen."
+      "nl": "Namen en werk-e-mailadressen van medewerkers van de Gewestelijke Overheidsdienst Brussel zijn blootgesteld bij een datalek bij haar leverancier van elektronisch ondertekenen.",
+      "source": "d035de0d"
     },
     "15524d6a": {
       "fr": "Une cyberattaque a conduit le SPF Finances à mettre MyMinfin et plusieurs autres services en ligne hors service. Les délais fiscaux ont été prolongés et l'administration n'a constaté aucun indice de vol de données.",
-      "nl": "Een cyberaanval deed de FOD Financiën MyMinfin en verschillende andere onlinediensten offline halen. Fiscale termijnen werden verlengd en de administratie zag geen aanwijzingen van gegevensdiefstal."
+      "nl": "Een cyberaanval deed de FOD Financiën MyMinfin en verschillende andere onlinediensten offline halen. Fiscale termijnen werden verlengd en de administratie zag geen aanwijzingen van gegevensdiefstal.",
+      "source": "e03d9249"
     },
     "6cc4b5d9": {
       "fr": "Une attaque par rançongiciel a paralysé une partie du Labo Maenhout à Waregem. Depuis le 1er décembre, le laboratoire informe ses patients, les intrus ayant pu consulter des rapports d'analyse.",
-      "nl": "Een ransomware-aanval legde een deel van Labo Maenhout in Waregem lam. Sinds 1 december licht het laboratorium patiënten in, omdat indringers mogelijk labverslagen hebben gezien."
+      "nl": "Een ransomware-aanval legde een deel van Labo Maenhout in Waregem lam. Sinds 1 december licht het laboratorium patiënten in, omdat indringers mogelijk labverslagen hebben gezien.",
+      "source": "a3583ff5"
     },
     "82fb58da": {
       "fr": "Bilzen-Hoeselt a été touchée par la compromission du système de signature eSignFlow le 22 octobre. Des données de tâches et des connexions sécurisées ont été lues.",
-      "nl": "Bilzen-Hoeselt werd op 22 oktober getroffen door de inbreuk op het ondertekensysteem eSignFlow. Taakgegevens en beveiligde verbindingen werden uitgelezen."
+      "nl": "Bilzen-Hoeselt werd op 22 oktober getroffen door de inbreuk op het ondertekensysteem eSignFlow. Taakgegevens en beveiligde verbindingen werden uitgelezen.",
+      "source": "404ed61c"
     },
     "eeea4d77": {
       "fr": "Un tiers a eu accès aux données du système de signature qu'IGEAN utilise pour les amendes administratives communales. IGEAN ne constate aucun indice d'usage abusif.",
-      "nl": "Een buitenstaander had toegang tot gegevens in het ondertekensysteem dat IGEAN gebruikt voor gemeentelijke administratieve sancties. IGEAN ziet geen aanwijzingen van misbruik."
+      "nl": "Een buitenstaander had toegang tot gegevens in het ondertekensysteem dat IGEAN gebruikt voor gemeentelijke administratieve sancties. IGEAN ziet geen aanwijzingen van misbruik.",
+      "source": "50b0b31a"
     },
     "cfe0d18c": {
       "fr": "Un attaquant a extrait une liste de documents d'IOK du système de signature eSignFlow les 22 et 23 octobre. Certains intitulés contenaient des noms et adresses d'habitants.",
-      "nl": "Een aanvaller haalde op 22 en 23 oktober een lijst met IOK-documenten uit het ondertekensysteem eSignFlow. Sommige titels bevatten namen en adressen van inwoners."
+      "nl": "Een aanvaller haalde op 22 en 23 oktober een lijst met IOK-documenten uit het ondertekensysteem eSignFlow. Sommige titels bevatten namen en adressen van inwoners.",
+      "source": "0881637a"
     },
     "705f4b9d": {
       "fr": "Un attaquant s'est introduit dans le système de signature eSignFlow de Vanden Broele, utilisé par plus de 120 pouvoirs locaux. Plusieurs communes mettent leurs habitants en garde contre la fraude.",
-      "nl": "Een aanvaller brak in in het eSignFlow-ondertekensysteem van Vanden Broele, dat meer dan 120 lokale besturen gebruiken. Verschillende gemeenten waarschuwen inwoners voor fraude."
+      "nl": "Een aanvaller brak in in het eSignFlow-ondertekensysteem van Vanden Broele, dat meer dan 120 lokale besturen gebruiken. Verschillende gemeenten waarschuwen inwoners voor fraude.",
+      "source": "f0263171"
     },
     "558b906c": {
       "fr": "Des intrus ont copié la base de données des membres de Taekwondo Vlaanderen début octobre. Ces données ont depuis servi à envoyer de faux courriels aux membres.",
-      "nl": "Indringers kopieerden begin oktober de ledendatabank van Taekwondo Vlaanderen. Die gegevens zijn sindsdien gebruikt in valse e-mails aan leden."
+      "nl": "Indringers kopieerden begin oktober de ledendatabank van Taekwondo Vlaanderen. Die gegevens zijn sindsdien gebruikt in valse e-mails aan leden.",
+      "source": "490ae955"
     },
     "1331bf85": {
       "fr": "Des données concernant des joueurs inactifs et non affiliés de l'association de padel AFPadel ont été publiées en ligne. L'association a corrigé la faille et déposera plainte.",
-      "nl": "Gegevens over inactieve en niet-aangesloten spelers van padelvereniging AFPadel zijn online gepubliceerd. De vereniging heeft het lek gedicht en zal klacht indienen bij de politie."
+      "nl": "Gegevens over inactieve en niet-aangesloten spelers van padelvereniging AFPadel zijn online gepubliceerd. De vereniging heeft het lek gedicht en zal klacht indienen bij de politie.",
+      "source": "2e8d817f"
     },
     "b584c01e": {
       "fr": "Le site de la fédération colombophile belge a été attaqué les 6 et 7 octobre. Des données de membres ont pu être dérobées et l'autorité de protection des données a été avertie.",
-      "nl": "De website van de Belgische duivenbond werd op 6 en 7 oktober aangevallen. Gegevens van leden zijn mogelijk gestolen en de gegevensbeschermingsautoriteit is ingelicht."
+      "nl": "De website van de Belgische duivenbond werd op 6 en 7 oktober aangevallen. Gegevens van leden zijn mogelijk gestolen en de gegevensbeschermingsautoriteit is ingelicht.",
+      "source": "f35f710e"
     },
     "124aabec": {
       "fr": "Les données de 8 840 personnes de la fédération de karaté SKIF Belgium ont été mises en vente sur un forum criminel. La fédération enquête et a averti les personnes susceptibles d'être concernées.",
-      "nl": "Gegevens van 8.840 mensen van karatefederatie SKIF Belgium zijn te koop aangeboden op een crimineel forum. De federatie onderzoekt de zaak en heeft mogelijk getroffenen gewaarschuwd."
+      "nl": "Gegevens van 8.840 mensen van karatefederatie SKIF Belgium zijn te koop aangeboden op een crimineel forum. De federatie onderzoekt de zaak en heeft mogelijk getroffenen gewaarschuwd.",
+      "source": "2ec2f5ad"
     },
     "3bd96848": {
       "fr": "Des attaquants ont exploité une faille d'un logiciel d'études cliniques pour atteindre des données RH du personnel de l'HUB à Bruxelles. L'hôpital a fermé cet accès le 12 octobre.",
-      "nl": "Aanvallers gebruikten een lek in software voor klinische studies om bij HR-gegevens van personeel van het HUB in Brussel te komen. Het ziekenhuis sloot de toegang op 12 oktober."
+      "nl": "Aanvallers gebruikten een lek in software voor klinische studies om bij HR-gegevens van personeel van het HUB in Brussel te komen. Het ziekenhuis sloot de toegang op 12 oktober.",
+      "source": "62a75f15"
     },
     "566db2bf": {
       "fr": "Une activité suspecte sur son réseau a conduit Ahold Delhaize à mettre des systèmes hors ligne. Les achats en ligne et les applications d'enseignes telles qu'Albert Heijn et Delhaize ont été indisponibles plusieurs jours, les magasins restant ouverts.",
-      "nl": "Verdachte activiteit op zijn netwerk deed Ahold Delhaize systemen offline halen. Online winkelen en apps van ketens als Albert Heijn en Delhaize lagen dagenlang plat, terwijl de winkels openbleven."
+      "nl": "Verdachte activiteit op zijn netwerk deed Ahold Delhaize systemen offline halen. Online winkelen en apps van ketens als Albert Heijn en Delhaize lagen dagenlang plat, terwijl de winkels openbleven.",
+      "source": "cc561967"
     },
     "52bac0a6": {
       "fr": "Le voyagiste TUI Belgium a confirmé une fuite de données après que des clients eurent reçu de faux messages mentionnant leur nom, leur hôtel et leurs dates de voyage. L'entreprise a appelé tous ses clients à la vigilance.",
-      "nl": "Touroperator TUI België bevestigde een datalek nadat klanten valse berichten kregen waarin hun naam, hotel en reisdata stonden. Het bedrijf riep al zijn klanten op waakzaam te zijn."
+      "nl": "Touroperator TUI België bevestigde een datalek nadat klanten valse berichten kregen waarin hun naam, hotel en reisdata stonden. Het bedrijf riep al zijn klanten op waakzaam te zijn.",
+      "source": "eab83a03"
     },
     "e55cd6a0": {
       "fr": "Des données personnelles issues d'une base de Judo Vlaanderen ont été copiées et proposées en ligne. Chacun doit définir un nouveau mot de passe pour le système des membres.",
-      "nl": "Persoonsgegevens uit een databank van Judo Vlaanderen zijn gekopieerd en online aangeboden. Iedereen moet een nieuw wachtwoord instellen voor het ledensysteem."
+      "nl": "Persoonsgegevens uit een databank van Judo Vlaanderen zijn gekopieerd en online aangeboden. Iedereen moet een nieuw wachtwoord instellen voor het ledensysteem.",
+      "source": "68c390f7"
     },
     "2ed3d9d2": {
       "fr": "L'administration de l'enseignement de la Fédération Wallonie-Bruxelles a confirmé le vol de données sur sa plateforme d'apprentissage en ligne EAD-online. Environ 19 500 personnes pourraient être concernées.",
-      "nl": "De onderwijsadministratie van de Federatie Wallonië-Brussel heeft bevestigd dat gegevens zijn gestolen van haar e-learningplatform EAD-online. Ongeveer 19.500 mensen kunnen getroffen zijn."
+      "nl": "De onderwijsadministratie van de Federatie Wallonië-Brussel heeft bevestigd dat gegevens zijn gestolen van haar e-learningplatform EAD-online. Ongeveer 19.500 mensen kunnen getroffen zijn.",
+      "source": "00f8ee9a"
     },
     "fe912d1b": {
       "fr": "Le négociant en or Comptoir de l'Or a confirmé qu'un tiers non autorisé avait accédé à des systèmes contenant des données de clients dans son agence de Woluwe, à Bruxelles.",
-      "nl": "Goudhandelaar Comptoir de l'Or heeft bevestigd dat een onbevoegde partij toegang kreeg tot systemen met klantgegevens in zijn kantoor in Woluwe, Brussel."
+      "nl": "Goudhandelaar Comptoir de l'Or heeft bevestigd dat een onbevoegde partij toegang kreeg tot systemen met klantgegevens in zijn kantoor in Woluwe, Brussel.",
+      "source": "f88205a1"
     },
     "7e3b391a": {
       "fr": "Le groupe scolaire Bernardusscholen à Audenarde a confirmé une cyberattaque. Les données d'environ 4 200 élèves et membres du personnel ont été dérobées.",
-      "nl": "Scholengroep Bernardusscholen in Oudenaarde heeft een cyberaanval bevestigd. Gegevens van ongeveer 4.200 leerlingen en personeelsleden zijn gestolen."
+      "nl": "Scholengroep Bernardusscholen in Oudenaarde heeft een cyberaanval bevestigd. Gegevens van ongeveer 4.200 leerlingen en personeelsleden zijn gestolen.",
+      "source": "928d0925"
     },
     "f76343c9": {
       "fr": "Un tiers non autorisé a copié des données personnelles du système des membres de la chaîne de salles de sport belge Jims. Elles comprennent des noms, des dates de naissance et, dans certains cas, des numéros IBAN.",
-      "nl": "Een onbevoegde partij kopieerde persoonsgegevens uit het ledensysteem van de Belgische fitnessketen Jims. Het gaat om namen, geboortedata en in sommige gevallen IBAN-nummers."
+      "nl": "Een onbevoegde partij kopieerde persoonsgegevens uit het ledensysteem van de Belgische fitnessketen Jims. Het gaat om namen, geboortedata en in sommige gevallen IBAN-nummers.",
+      "source": "c8fe4695"
     },
     "01f6c3d9": {
       "fr": "La fédération d'échecs confirme une fuite de données confidentielles le 26 septembre. Un utilisateur d'un forum criminel affirme détenir des données sur 5 914 joueurs et 210 clubs.",
-      "nl": "De schaakfederatie bevestigt dat op 26 september vertrouwelijke gegevens zijn gelekt. Een gebruiker op een crimineel forum beweert gegevens te hebben van 5.914 spelers en 210 clubs."
+      "nl": "De schaakfederatie bevestigt dat op 26 september vertrouwelijke gegevens zijn gelekt. Een gebruiker op een crimineel forum beweert gegevens te hebben van 5.914 spelers en 210 clubs.",
+      "source": "24c9cd6b"
     },
     "51db4623": {
       "fr": "Un tiers non autorisé a copié des données de Twizzit, utilisé par plus de 5 500 clubs sportifs et organisations de jeunesse. Le mouvement de jeunesse Chirojeugd Vlaanderen figure parmi les entités touchées.",
-      "nl": "Een onbevoegde partij kopieerde gegevens uit Twizzit, dat door meer dan 5.500 sportclubs en jeugdorganisaties wordt gebruikt. Jeugdbeweging Chirojeugd Vlaanderen is een van de getroffenen."
+      "nl": "Een onbevoegde partij kopieerde gegevens uit Twizzit, dat door meer dan 5.500 sportclubs en jeugdorganisaties wordt gebruikt. Jeugdbeweging Chirojeugd Vlaanderen is een van de getroffenen.",
+      "source": "ccdcb56f"
     },
     "5eeeb4eb": {
       "fr": "Le service de la population de Merbes-le-Château a été victime d'une intrusion informatique et la commune a déposé plainte auprès de la police.",
-      "nl": "De bevolkingsdienst van Merbes-le-Château werd getroffen door een computerinbraak en de gemeente heeft klacht ingediend bij de politie."
+      "nl": "De bevolkingsdienst van Merbes-le-Château werd getroffen door een computerinbraak en de gemeente heeft klacht ingediend bij de politie.",
+      "source": "bdd136d2"
     },
     "69ed8521": {
       "fr": "Des attaquants ont exploité une faille inédite et copié pendant deux mois tous les courriels entrants des domaines de Belnet, avec les pièces jointes et les liens de téléchargement vers des fichiers partagés.",
-      "nl": "Aanvallers misbruikten een zerodaylek en kopieerden twee maanden lang alle inkomende e-mail naar de domeinen van Belnet, inclusief bijlagen en downloadlinks naar gedeelde bestanden."
+      "nl": "Aanvallers misbruikten een zerodaylek en kopieerden twee maanden lang alle inkomende e-mail naar de domeinen van Belnet, inclusief bijlagen en downloadlinks naar gedeelde bestanden.",
+      "source": "49b385e7"
     },
     "64b32e89": {
       "fr": "Une cyberattaque a mis hors ligne une grande partie du site de l'organisation belge. Celle-ci n'a précisé ni comment les attaquants sont entrés, ni si des données ont été dérobées.",
-      "nl": "Een cyberaanval haalde grote delen van de website van de Belgische organisatie offline. Die heeft niet gezegd hoe de aanvallers binnenkwamen of dat er gegevens zijn buitgemaakt."
+      "nl": "Een cyberaanval haalde grote delen van de website van de Belgische organisatie offline. Die heeft niet gezegd hoe de aanvallers binnenkwamen of dat er gegevens zijn buitgemaakt.",
+      "source": "008232f5"
     },
     "ea708852": {
       "fr": "La fédération belge de tennis de table et son aile francophone, l'AFTT, ont confirmé une cyberattaque. L'attaquant revendique des données sur 66 852 membres et 17 441 utilisateurs.",
-      "nl": "De Belgische tafeltennisfederatie en haar Franstalige vleugel AFTT hebben een cyberaanval bevestigd. De aanvaller claimt gegevens van 66.852 leden en 17.441 gebruikers."
+      "nl": "De Belgische tafeltennisfederatie en haar Franstalige vleugel AFTT hebben een cyberaanval bevestigd. De aanvaller claimt gegevens van 66.852 leden en 17.441 gebruikers.",
+      "source": "05a307e7"
     },
     "bac19916": {
       "fr": "Des pirates ont envoyé, depuis l'adresse officielle du département, des courriels d'hameçonnage en allemand réclamant des coordonnées bancaires à 17 600 destinataires flamands et 160 000 Autrichiens.",
-      "nl": "Hackers stuurden vanaf het officiële adres van het departement Duitstalige phishingmails waarin om bankgegevens werd gevraagd, naar 17.600 Vlaamse en 160.000 Oostenrijkse ontvangers."
+      "nl": "Hackers stuurden vanaf het officiële adres van het departement Duitstalige phishingmails waarin om bankgegevens werd gevraagd, naar 17.600 Vlaamse en 160.000 Oostenrijkse ontvangers.",
+      "source": "087270ad"
     },
     "8343390d": {
       "fr": "Le Faculteiten Konvent, organe étudiant gantois, a informé les étudiants que des pirates avaient pu obtenir leurs données personnelles depuis l'un de ses serveurs.",
-      "nl": "Het Gentse studentenorgaan Faculteiten Konvent liet studenten weten dat hackers mogelijk hun persoonsgegevens van een van zijn servers hebben bemachtigd."
+      "nl": "Het Gentse studentenorgaan Faculteiten Konvent liet studenten weten dat hackers mogelijk hun persoonsgegevens van een van zijn servers hebben bemachtigd.",
+      "source": "07ab7745"
     },
     "ba2535bd": {
       "fr": "La fédération de gymnastique FfG a confirmé que des données de membres avaient été extraites par des personnes non autorisées. L'attaquant revendique des données sur plus de 200 000 membres.",
-      "nl": "Gymfederatie FfG heeft bevestigd dat ledengegevens door onbevoegden zijn weggehaald. De aanvaller claimt gegevens van meer dan 200.000 leden."
+      "nl": "Gymfederatie FfG heeft bevestigd dat ledengegevens door onbevoegden zijn weggehaald. De aanvaller claimt gegevens van meer dan 200.000 leden.",
+      "source": "671035f0"
     },
     "f6725cd8": {
       "fr": "Des fraudeurs se faisant passer pour une administration ont obtenu de Revolut la remise de données de clients, dont des copies de passeports et de permis de conduire. Revolut affirme que ses systèmes et les fonds de ses clients n'ont pas été touchés.",
-      "nl": "Fraudeurs die zich voordeden als een overheidsdienst kregen Revolut zover klantgegevens af te geven, waaronder kopieën van paspoorten en rijbewijzen. Revolut zegt dat zijn systemen en de tegoeden van klanten niet geraakt zijn."
+      "nl": "Fraudeurs die zich voordeden als een overheidsdienst kregen Revolut zover klantgegevens af te geven, waaronder kopieën van paspoorten en rijbewijzen. Revolut zegt dat zijn systemen en de tegoeden van klanten niet geraakt zijn.",
+      "source": "67a2b84d"
     },
     "e6ddb8aa": {
       "fr": "Une cyberattaque a paralysé les systèmes numériques de la commune de Machelen à partir du 11 septembre. Les guichets ont fermé et la messagerie est tombée. Des données personnelles d'habitants ont été dérobées.",
-      "nl": "Een cyberaanval legde de digitale systemen van de gemeente Machelen vanaf 11 september stil. Loketten sloten en de e-mail viel uit. Persoonsgegevens van inwoners zijn gestolen."
+      "nl": "Een cyberaanval legde de digitale systemen van de gemeente Machelen vanaf 11 september stil. Loketten sloten en de e-mail viel uit. Persoonsgegevens van inwoners zijn gestolen.",
+      "source": "0c4967ad"
     },
     "8758dd2e": {
       "fr": "La radio locale Studio S a vu un ordinateur chiffré et ses données dérobées. La station refuse de payer une rançon et demande à ses auditeurs de l'aider à financer une nouvelle machine.",
-      "nl": "Lokale radio Studio S zag een computer versleuteld en zijn gegevens gestolen. De zender weigert losgeld te betalen en vraagt luisteraars te helpen een nieuwe machine te betalen."
+      "nl": "Lokale radio Studio S zag een computer versleuteld en zijn gegevens gestolen. De zender weigert losgeld te betalen en vraagt luisteraars te helpen een nieuwe machine te betalen.",
+      "source": "4083dd0d"
     },
     "3ea0a92c": {
       "fr": "Après une intrusion, Dustin a mis hors ligne une partie de son environnement informatique et sa boutique en ligne dans plusieurs pays. FulcrumSec a ensuite diffusé des données, dont certaines concernant des clients comme la commune de Copenhague.",
-      "nl": "Na een inbraak haalde Dustin delen van zijn IT-omgeving en zijn webshop in meerdere landen offline. FulcrumSec lekte later gegevens, deels over klanten zoals de gemeente Kopenhagen."
+      "nl": "Na een inbraak haalde Dustin delen van zijn IT-omgeving en zijn webshop in meerdere landen offline. FulcrumSec lekte later gegevens, deels over klanten zoals de gemeente Kopenhagen.",
+      "source": "8fc4a10b"
     },
     "4bf3289e": {
       "fr": "Christeyns a confirmé le 28 août qu'un attaquant s'était introduit à la mi-mai dans une partie de son environnement informatique à l'aide d'identifiants dérobés. L'entreprise n'a trouvé aucun indice de vol de données.",
-      "nl": "Christeyns bevestigde op 28 augustus dat een aanvaller half mei met gestolen inloggegevens een deel van zijn IT-omgeving was binnengedrongen. Het bedrijf vond geen aanwijzingen dat gegevens zijn buitgemaakt."
+      "nl": "Christeyns bevestigde op 28 augustus dat een aanvaller half mei met gestolen inloggegevens een deel van zijn IT-omgeving was binnengedrongen. Het bedrijf vond geen aanwijzingen dat gegevens zijn buitgemaakt.",
+      "source": "dc8cf061"
     },
     "3eed6308": {
       "fr": "L'équipementier automobile Van Wezel Autoparts à Tirlemont a été victime d'une cyberattaque le jeudi 27 août. Ses systèmes informatiques étaient encore perturbés une semaine plus tard.",
-      "nl": "Auto-onderdelenfabrikant Van Wezel Autoparts in Tienen werd op donderdag 27 augustus getroffen door een cyberaanval. Zijn computersystemen waren een week later nog steeds verstoord."
+      "nl": "Auto-onderdelenfabrikant Van Wezel Autoparts in Tienen werd op donderdag 27 augustus getroffen door een cyberaanval. Zijn computersystemen waren een week later nog steeds verstoord.",
+      "source": "354a94e2"
     },
     "4a9b08b0": {
       "fr": "Des pirates ont dérobé des données d'identité chez l'agence de voyages belge Connections. L'entreprise a également informé ses clients par précaution.",
-      "nl": "Hackers stalen identiteitsgegevens bij het Belgische reisbureau Connections. Het bedrijf lichtte uit voorzorg ook zijn klanten in."
+      "nl": "Hackers stalen identiteitsgegevens bij het Belgische reisbureau Connections. Het bedrijf lichtte uit voorzorg ook zijn klanten in.",
+      "source": "6a2a0306"
     },
     "a4a26aaa": {
       "fr": "Des attaquants ont placé une fausse page de sécurité sur le site des pompiers le 19 août. Les visiteurs ayant suivi ses instructions ont pu exécuter un logiciel malveillant sur leur ordinateur.",
-      "nl": "Aanvallers plaatsten op 19 augustus een valse beveiligingspagina op de website van de brandweer. Bezoekers die de instructies volgden, hebben mogelijk malware op hun computer uitgevoerd."
+      "nl": "Aanvallers plaatsten op 19 augustus een valse beveiligingspagina op de website van de brandweer. Bezoekers die de instructies volgden, hebben mogelijk malware op hun computer uitgevoerd.",
+      "source": "73f1ed9d"
     },
     "dd697afe": {
       "fr": "L'imprimeur en ligne Simian, qui compte environ 500 000 clients, a vu des adresses e-mail et des mots de passe hachés consultés par des attaquants. Les données de carte d'un petit nombre de clients ont également été interceptées.",
-      "nl": "Onlinedrukkerij Simian, met ongeveer 500.000 klanten, zag e-mailadressen en gehashte wachtwoorden door aanvallers ingezien. Ook kaartgegevens van een klein aantal klanten werden onderschept."
+      "nl": "Onlinedrukkerij Simian, met ongeveer 500.000 klanten, zag e-mailadressen en gehashte wachtwoorden door aanvallers ingezien. Ook kaartgegevens van een klein aantal klanten werden onderschept.",
+      "source": "807b9cfd"
     },
     "9ad45f20": {
       "fr": "La chaîne de meubles WEBA a été touchée par un rançongiciel qui a partiellement paralysé ses activités pendant deux jours. Les attaquants ont dérobé des données de clients et Qilin a revendiqué l'attaque.",
-      "nl": "Meubelketen WEBA werd getroffen door ransomware die haar werking twee dagen deels lamlegde. De aanvallers stalen klantgegevens en Qilin eiste de aanval op."
+      "nl": "Meubelketen WEBA werd getroffen door ransomware die haar werking twee dagen deels lamlegde. De aanvallers stalen klantgegevens en Qilin eiste de aanval op.",
+      "source": "f29a6561"
     },
     "45c7b205": {
       "fr": "Lidl a confirmé que des attaquants avaient emporté un fichier de données clients détenu par un prestataire informatique externe. Noms, adresses e-mail, téléphones, dates de naissance et numéros de clients français et belges peuvent être concernés.",
-      "nl": "Lidl bevestigde dat aanvallers een klantgegevensbestand hebben meegenomen dat bij een externe IT-leverancier stond. Namen, e-mailadressen, telefoonnummers, geboortedata en klantnummers van Franse en Belgische klanten kunnen getroffen zijn."
+      "nl": "Lidl bevestigde dat aanvallers een klantgegevensbestand hebben meegenomen dat bij een externe IT-leverancier stond. Namen, e-mailadressen, telefoonnummers, geboortedata en klantnummers van Franse en Belgische klanten kunnen getroffen zijn.",
+      "source": "d2c07fa3"
     },
     "1b8dad3d": {
       "fr": "Le 10 juillet, Lidl a informé les clients de sa boutique en ligne que des noms, numéros de téléphone, adresses e-mail, dates de naissance et numéros de clients avaient été dérobés chez un prestataire informatique. Les mots de passe et données de paiement n'ont pas été emportés.",
-      "nl": "Op 10 juli liet Lidl klanten van zijn webshop weten dat namen, telefoonnummers, e-mailadressen, geboortedata en klantnummers bij een IT-leverancier waren gestolen. Wachtwoorden en betaalgegevens werden niet meegenomen."
+      "nl": "Op 10 juli liet Lidl klanten van zijn webshop weten dat namen, telefoonnummers, e-mailadressen, geboortedata en klantnummers bij een IT-leverancier waren gestolen. Wachtwoorden en betaalgegevens werden niet meegenomen.",
+      "source": "b10b6f2d"
     },
     "afa2e146": {
       "fr": "Au moins 270 organisations belges ont vu leur pare-feu compromis après le vol d'identifiants de partenaires informatiques de Fortinet. Plus d'une centaine étaient encore exposées en juin.",
-      "nl": "Minstens 270 Belgische organisaties zagen hun firewall gecompromitteerd nadat inloggegevens van Fortinet-IT-partners waren gestolen. Meer dan honderd waren in juni nog steeds blootgesteld."
+      "nl": "Minstens 270 Belgische organisaties zagen hun firewall gecompromitteerd nadat inloggegevens van Fortinet-IT-partners waren gestolen. Meer dan honderd waren in juni nog steeds blootgesteld.",
+      "source": "6d6c3251"
     },
     "12f9cc4a": {
       "fr": "Le service de renseignement civil belge, la VSSE, a été la cible d'une cyberattaque entre mai 2025 et le printemps 2026, rapportent la VRT et la RTBF. Des noms, numéros de téléphone et données de messagerie d'agents ont pu être dérobés.",
-      "nl": "De Belgische civiele inlichtingendienst VSSE werd tussen mei 2025 en het voorjaar van 2026 getroffen door een cyberaanval, melden VRT en RTBF. Namen, telefoonnummers en e-mailgegevens van personeel zijn mogelijk gestolen."
+      "nl": "De Belgische civiele inlichtingendienst VSSE werd tussen mei 2025 en het voorjaar van 2026 getroffen door een cyberaanval, melden VRT en RTBF. Namen, telefoonnummers en e-mailgegevens van personeel zijn mogelijk gestolen.",
+      "source": "9a738383"
     },
     "50545d95": {
       "fr": "Au moins une centaine d'hôtels néerlandais ont été touchés par une fuite ayant permis le vol de données de clients, et près d'une centaine d'hôtels en Flandre ont signalé la même chose. Des clients reçoivent de fausses demandes de paiement.",
-      "nl": "Minstens honderd Nederlandse hotels werden getroffen door een lek waarbij gastgegevens zijn gestolen, en bijna honderd hotels in Vlaanderen meldden hetzelfde. Gasten krijgen valse betaalverzoeken."
+      "nl": "Minstens honderd Nederlandse hotels werden getroffen door een lek waarbij gastgegevens zijn gestolen, en bijna honderd hotels in Vlaanderen meldden hetzelfde. Gasten krijgen valse betaalverzoeken.",
+      "source": "31041e93"
     },
     "d7cd6203": {
       "fr": "Le système de contrôle, le logiciel et le pont-bascule du recyparc ont été mis hors service après une attaque chez le fournisseur, puis redémarrés le jour même.",
-      "nl": "Het besturingssysteem, de software en de weegbrug van het recyclagepark werden uitgeschakeld na een aanval bij de leverancier, en dezelfde dag weer opgestart."
+      "nl": "Het besturingssysteem, de software en de weegbrug van het recyclagepark werden uitgeschakeld na een aanval bij de leverancier, en dezelfde dag weer opgestart.",
+      "source": "e742a379"
     },
     "1e66cdc7": {
       "fr": "Des attaquants se sont introduits le 5 mai dans le serveur de l'Instituut voor de Nederlandse Taal. De nombreux sites linguistiques et sa messagerie ont été indisponibles plus de deux semaines. Le groupe The Gentlemen aurait revendiqué l'attaque.",
-      "nl": "Aanvallers braken op 5 mei in op de server van het Instituut voor de Nederlandse Taal. Veel taalwebsites en de e-mail lagen meer dan twee weken plat. De groep The Gentlemen zou de aanval hebben opgeëist."
+      "nl": "Aanvallers braken op 5 mei in op de server van het Instituut voor de Nederlandse Taal. Veel taalwebsites en de e-mail lagen meer dan twee weken plat. De groep The Gentlemen zou de aanval hebben opgeëist.",
+      "source": "87667306"
     },
     "b0d98c20": {
       "fr": "La compromission de la plateforme d'apprentissage Canvas a touché au moins sept universités et hautes écoles flamandes. Les données de milliers d'étudiants et de membres du personnel ont pu être dérobées.",
-      "nl": "Het datalek bij leerplatform Canvas trof minstens zeven Vlaamse universiteiten en hogescholen. Gegevens van duizenden studenten en personeelsleden zijn mogelijk gestolen."
+      "nl": "Het datalek bij leerplatform Canvas trof minstens zeven Vlaamse universiteiten en hogescholen. Gegevens van duizenden studenten en personeelsleden zijn mogelijk gestolen.",
+      "source": "bfb8006b"
     },
     "8ac06601": {
       "fr": "Rituals a confirmé que des fichiers de membres avaient été téléchargés sans autorisation en avril. Ils contiennent les noms, dates de naissance, adresses, courriels et numéros de téléphone de clients en Europe et au Royaume-Uni.",
-      "nl": "Rituals bevestigde dat ledenbestanden in april zonder toestemming zijn gedownload. Die bevatten namen, geboortedata, adressen, e-mailadressen en telefoonnummers van klanten in Europa en het Verenigd Koninkrijk."
+      "nl": "Rituals bevestigde dat ledenbestanden in april zonder toestemming zijn gedownload. Die bevatten namen, geboortedata, adressen, e-mailadressen en telefoonnummers van klanten in Europa en het Verenigd Koninkrijk.",
+      "source": "27829f0b"
     },
     "d66ffe25": {
       "fr": "La commune de Tamise a fermé tous ses services en ligne après que son service informatique eut découvert sur ses serveurs un logiciel d'accès à distance utilisé par des pirates. La commune affirme qu'aucune donnée n'a fuité.",
-      "nl": "De gemeente Temse legde al haar onlinediensten stil nadat haar IT-dienst op de servers software voor toegang op afstand aantrof die door hackers werd gebruikt. De gemeente zegt dat er geen gegevens zijn gelekt."
+      "nl": "De gemeente Temse legde al haar onlinediensten stil nadat haar IT-dienst op de servers software voor toegang op afstand aantrof die door hackers werd gebruikt. De gemeente zegt dat er geen gegevens zijn gelekt.",
+      "source": "586f758d"
     },
     "c2239d20": {
       "fr": "Des pirates ont téléchargé les données d'environ 1 million de membres de la chaîne de salles de sport Basic-Fit dans six pays, dont 200 000 aux Pays-Bas. Elles comprennent des noms, adresses et coordonnées bancaires.",
-      "nl": "Hackers downloadden gegevens van ongeveer 1 miljoen leden van fitnessketen Basic-Fit in zes landen, waarvan 200.000 in Nederland. Het gaat om namen, adressen en bankgegevens."
+      "nl": "Hackers downloadden gegevens van ongeveer 1 miljoen leden van fitnessketen Basic-Fit in zes landen, waarvan 200.000 in Nederland. Het gaat om namen, adressen en bankgegevens.",
+      "source": "41ebdaeb"
     },
     "ed48275b": {
       "fr": "L'IFAPME a confirmé la compromission d'une de ses bases de données en avril. En octobre, les données de plus de 700 000 personnes ont été publiées gratuitement sur un forum du dark web.",
-      "nl": "IFAPME bevestigde in april een inbreuk op een van zijn databanken. In oktober werden gegevens van meer dan 700.000 mensen gratis gepubliceerd op een darkwebforum."
+      "nl": "IFAPME bevestigde in april een inbreuk op een van zijn databanken. In oktober werden gegevens van meer dan 700.000 mensen gratis gepubliceerd op een darkwebforum.",
+      "source": "c0760263"
     },
     "adbb96d8": {
       "fr": "Des pirates ont chiffré le 9 avril des données sur le réseau de l'Athénée royal d'Izel, dont les registres de présence et les bulletins. L'école compte environ 1 000 élèves et affirme qu'aucune donnée personnelle n'a été dérobée.",
-      "nl": "Hackers versleutelden op 9 april gegevens op het netwerk van het Athénée royal d'Izel, waaronder aanwezigheidsregisters en rapporten. De school telt ongeveer 1.000 leerlingen en zegt dat geen persoonsgegevens zijn gestolen."
+      "nl": "Hackers versleutelden op 9 april gegevens op het netwerk van het Athénée royal d'Izel, waaronder aanwezigheidsregisters en rapporten. De school telt ongeveer 1.000 leerlingen en zegt dat geen persoonsgegevens zijn gestolen.",
+      "source": "fc6be85d"
     },
     "5b9d2019": {
       "fr": "Une cyberattaque a paralysé l'ensemble du système informatique de la commune d'Anderlues. Le bourgmestre a confirmé le vol de données et indiqué qu'un retour à la normale prendrait une dizaine de jours.",
-      "nl": "Een cyberaanval legde het volledige IT-systeem van de gemeente Anderlues lam. De burgemeester bevestigde dat gegevens zijn gestolen en zei dat een terugkeer naar normaal ongeveer tien dagen zou duren."
+      "nl": "Een cyberaanval legde het volledige IT-systeem van de gemeente Anderlues lam. De burgemeester bevestigde dat gegevens zijn gestolen en zei dat een terugkeer naar normaal ongeveer tien dagen zou duren.",
+      "source": "e6d7f7f1"
     },
     "257eccfe": {
       "fr": "Des pirates se sont introduits chez ChipSoft, fournisseur du système de dossier patient d'environ 70 % des hôpitaux néerlandais. Des données de patients ont été dérobées et de nombreux hôpitaux ont fermé leur portail patient.",
-      "nl": "Hackers braken in bij ChipSoft, dat het patiëntendossiersysteem levert voor ongeveer 70 procent van de Nederlandse ziekenhuizen. Patiëntgegevens zijn gestolen en veel ziekenhuizen sloten hun patiëntenportaal."
+      "nl": "Hackers braken in bij ChipSoft, dat het patiëntendossiersysteem levert voor ongeveer 70 procent van de Nederlandse ziekenhuizen. Patiëntgegevens zijn gestolen en veel ziekenhuizen sloten hun patiëntenportaal.",
+      "source": "251776e1"
     },
     "427e76e4": {
       "fr": "Le fournisseur coté de café pour entreprises Fountain a révélé une attaque par rançongiciel au cours de laquelle des données ont été extraites de ses systèmes informatiques.",
-      "nl": "Beursgenoteerd koffieleverancier voor bedrijven Fountain heeft een ransomware-aanval bekendgemaakt waarbij gegevens uit zijn IT-systemen zijn weggehaald."
+      "nl": "Beursgenoteerd koffieleverancier voor bedrijven Fountain heeft een ransomware-aanval bekendgemaakt waarbij gegevens uit zijn IT-systemen zijn weggehaald.",
+      "source": "3b1ab777"
     },
     "a30c8b10": {
       "fr": "La commune de Nandrin, en province de Liège, a été touchée par un rançongiciel en mars. Elle avertit ses habitants que des données personnelles ont pu être exposées.",
-      "nl": "De gemeente Nandrin in de provincie Luik werd in maart getroffen door ransomware. Ze waarschuwt inwoners dat persoonsgegevens mogelijk zijn blootgesteld."
+      "nl": "De gemeente Nandrin in de provincie Luik werd in maart getroffen door ransomware. Ze waarschuwt inwoners dat persoonsgegevens mogelijk zijn blootgesteld.",
+      "source": "2211c208"
     },
     "57b17ebc": {
       "fr": "Une cyberattaque contre le prestataire de billetterie de la Citadelle de Namur a interrompu la vente en ligne de mars à fin mai. Les données personnelles des acheteurs peuvent être concernées.",
-      "nl": "Een cyberaanval op de ticketleverancier van de Citadel van Namen legde de onlineverkoop van maart tot eind mei stil. Persoonsgegevens van kopers kunnen getroffen zijn."
+      "nl": "Een cyberaanval op de ticketleverancier van de Citadel van Namen legde de onlineverkoop van maart tot eind mei stil. Persoonsgegevens van kopers kunnen getroffen zijn.",
+      "source": "9e94f9ab"
     },
     "69952c64": {
       "fr": "La fabrique d'église de Peizegem, à Merchtem, a été escroquée d'environ 100 000 euros au moyen d'une fausse facture pour des travaux à l'église.",
-      "nl": "De kerkfabriek van Peizegem in Merchtem werd voor ongeveer 100.000 euro opgelicht met een valse factuur voor werken aan de kerk."
+      "nl": "De kerkfabriek van Peizegem in Merchtem werd voor ongeveer 100.000 euro opgelicht met een valse factuur voor werken aan de kerk.",
+      "source": "0956e641"
     },
     "5e2a8a0d": {
       "fr": "L'association de seniors OKRA de Schilde et le conseil consultatif des aînés ont perdu 45 000 euros après que des fraudeurs eurent incité un membre du conseil à se connecter à la banque.",
-      "nl": "Seniorenvereniging OKRA in Schilde en de lokale seniorenraad verloren 45.000 euro nadat fraudeurs een bestuurslid hadden verleid in te loggen bij de bank."
+      "nl": "Seniorenvereniging OKRA in Schilde en de lokale seniorenraad verloren 45.000 euro nadat fraudeurs een bestuurslid hadden verleid in te loggen bij de bank.",
+      "source": "33bbeaa7"
     },
     "796ad98e": {
       "fr": "Des attaquants se sont introduits les 7 et 8 février dans le système de contact clients d'Odido, qui contient les données de 6,2 millions de comptes. ShinyHunters a publié les données après le refus d'Odido de payer une rançon.",
-      "nl": "Aanvallers drongen op 7 en 8 februari binnen in het klantcontactsysteem van Odido, dat gegevens van 6,2 miljoen accounts bevat. ShinyHunters publiceerde de gegevens nadat Odido weigerde losgeld te betalen."
+      "nl": "Aanvallers drongen op 7 en 8 februari binnen in het klantcontactsysteem van Odido, dat gegevens van 6,2 miljoen accounts bevat. ShinyHunters publiceerde de gegevens nadat Odido weigerde losgeld te betalen.",
+      "source": "77320f3e"
     },
     "976f119b": {
       "fr": "L'école OLV Pulhof à Berchem a été attaquée peu après les vacances de Noël, comme on l'a appris le 30 janvier. L'école ayant refusé de payer, 50 euros par enfant ont été demandés aux parents. Le parquet enquête.",
-      "nl": "OLV Pulhof in Berchem werd kort na de kerstvakantie aangevallen, zo bleek op 30 januari. De school weigerde te betalen, waarna ouders 50 euro per kind werd gevraagd. Het parket onderzoekt de zaak."
+      "nl": "OLV Pulhof in Berchem werd kort na de kerstvakantie aangevallen, zo bleek op 30 januari. De school weigerde te betalen, waarna ouders 50 euro per kind werd gevraagd. Het parket onderzoekt de zaak.",
+      "source": "450d96b9"
     },
     "8163eece": {
       "fr": "Blijdorp, organisation de soins à Buggenhout, a été victime d'une cyberattaque et a mis ses serveurs locaux hors service. Blijdorp affirme que ses bénéficiaires n'ont pas été touchés.",
-      "nl": "Blijdorp, een zorgorganisatie in Buggenhout, werd getroffen door een cyberaanval en legde haar lokale servers stil. Blijdorp zegt dat haar cliënten niet getroffen zijn."
+      "nl": "Blijdorp, een zorgorganisatie in Buggenhout, werd getroffen door een cyberaanval en legde haar lokale servers stil. Blijdorp zegt dat haar cliënten niet getroffen zijn.",
+      "source": "648df5ba"
     },
     "b5eebb40": {
       "fr": "Environ 71 000 fiches personnelles d'au moins cinq hôpitaux belges étaient accessibles via un fournisseur de logiciel d'enregistrement en ligne des patients, selon la société de sécurité Secutec.",
-      "nl": "Ongeveer 71.000 persoonsdossiers bij minstens vijf Belgische ziekenhuizen lagen open via een leverancier van software voor online patiëntenregistratie, aldus beveiligingsbedrijf Secutec."
+      "nl": "Ongeveer 71.000 persoonsdossiers bij minstens vijf Belgische ziekenhuizen lagen open via een leverancier van software voor online patiëntenregistratie, aldus beveiligingsbedrijf Secutec.",
+      "source": "d339cd72"
     },
     "7a1d548c": {
       "fr": "La salle de concert De Casino à Saint-Nicolas a été piratée et met ses visiteurs en garde contre des courriels d'hameçonnage envoyés en son nom.",
-      "nl": "Concertzaal De Casino in Sint-Niklaas is gehackt en waarschuwt bezoekers voor phishingmails die in haar naam worden verstuurd."
+      "nl": "Concertzaal De Casino in Sint-Niklaas is gehackt en waarschuwt bezoekers voor phishingmails die in haar naam worden verstuurd.",
+      "source": "1475485d"
     },
     "0d1658e4": {
       "fr": "L'hôpital AZ Monica à Anvers a mis ses serveurs hors service après une cyberattaque le 13 janvier. Environ 70 opérations ont été annulées et sept patients de soins intensifs ont été transférés vers d'autres hôpitaux.",
-      "nl": "Ziekenhuis AZ Monica in Antwerpen legde zijn servers stil na een cyberaanval op 13 januari. Ongeveer 70 operaties werden geannuleerd en zeven intensievezorgpatiënten werden naar andere ziekenhuizen overgebracht."
+      "nl": "Ziekenhuis AZ Monica in Antwerpen legde zijn servers stil na een cyberaanval op 13 januari. Ongeveer 70 operaties werden geannuleerd en zeven intensievezorgpatiënten werden naar andere ziekenhuizen overgebracht.",
+      "source": "4a49a225"
     }
   },
   "terms": {

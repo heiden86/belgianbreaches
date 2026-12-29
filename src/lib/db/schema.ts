@@ -517,6 +517,8 @@ export interface IncidentTranslation {
   shortDescription?: string;
   description?: string;
   sourceCaveat?: string;
+  /** Fingerprint of the source text; see lib/editorial/localize.ts. */
+  source?: string;
 }
 
 /**
