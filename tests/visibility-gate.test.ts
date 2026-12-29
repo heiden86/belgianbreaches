@@ -231,6 +231,19 @@ describe('a withdrawal reaches what was flagged against it', () => {
     expect((await m.live.getLiveSnapshot(50)).arrivals.map((a) => a.title)).not.toContain(
       'Clinic named again',
     );
+
+    // And it stays hidden when the record is moved out of REDACTED without
+    // being republished: the reason it came down has not gone away.
+    await m.incidents.updateIncident(incident.id, { status: 'DRAFT' });
+    expect((await m.live.getLiveSnapshot(50)).arrivals.map((a) => a.title)).not.toContain(
+      'Clinic named again',
+    );
+
+    // It comes back only when the record is public again.
+    await m.incidents.updateIncident(incident.id, { status: 'PUBLISHED' });
+    expect((await m.live.getLiveSnapshot(50)).arrivals.map((a) => a.title)).toContain(
+      'Clinic named again',
+    );
   });
 });
 

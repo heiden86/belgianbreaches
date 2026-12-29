@@ -216,21 +216,37 @@ export function visibleRawItem(): SQL {
       isNull(rawFeedItems.duplicateOfId),
       eq(rawFeedItems.possibleDuplicate, true),
     ),
-    // ...unless the row it was flagged against became a record that was then
-    // withdrawn. If the flag is right, the two cover one event, so the name a
-    // redaction exists to remove is still printed here. Narrow on purpose: it
-    // asks whether an editor withdrew a record, not whether they rejected the
-    // original. A rejected original means "this item is not for us", which
-    // says nothing about the one flagged against it -- suppressing on that
-    // would restore the silent-loss bug above, where decision 349 disappears
-    // because something happened to warning 354.
+    // ...unless the row it was flagged against became a record that is not
+    // public. If the flag is right, the two cover one event, so a name taken
+    // off the site is still printed here.
+    //
+    // The test is "not PUBLISHED", not "is REDACTED", so that restoring a
+    // withdrawn record to DRAFT does not quietly put this row back: the
+    // reason for the withdrawal has not gone away just because the status
+    // moved. It matches how the allowlist above treats a promoted row.
+    //
+    // Narrow on purpose: it asks what happened to the *record*, not whether an
+    // editor rejected the original row. A rejected original means "this item
+    // is not for us", which says nothing about the item flagged against it;
+    // suppressing on that would restore the silent-loss bug this file was just
+    // fixed for, where decision 349 disappears because something happened to
+    // warning 354.
+    //
+    // Known limit: one hop. Flags chain -- 341 against 349, 349 against 354 --
+    // so withdrawing 354's record hides 349 and leaves 341. Walking the
+    // cluster recursively would close that and would also mean one withdrawal
+    // can hide a chain of rows whose only link is a heuristic that is wrong
+    // far more often than it is right on this data. Doing it properly means
+    // resolving the cluster when an editor withdraws, once and visibly, rather
+    // than re-deriving it on every public read; that is a schema change and it
+    // is not done.
     sql`not exists (
       select 1
       from ${rawFeedItems} as flagged_against
       join ${incidents} as flagged_against_record
         on flagged_against_record.id = flagged_against.incident_id
       where flagged_against.id = ${rawFeedItems.duplicateOfId}
-        and flagged_against_record.status = 'REDACTED'
+        and flagged_against_record.status <> 'PUBLISHED'
     )`,
     // Fixtures never reach a reader, whatever else is true of them.
     sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
