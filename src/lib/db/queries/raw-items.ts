@@ -1,13 +1,7 @@
-import { and, desc, eq, gte, inArray, ilike, lte, or, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, ilike, or, sql, type SQL } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
-import {
-  normalizePagination,
-  toPaged,
-  type Paged,
-  type Pagination,
-  type RawItemFilters,
-} from '@/lib/db/filters';
+import { atOrAfter, atOrBefore, normalizePagination, toPaged, type Paged, type Pagination, type RawItemFilters } from '@/lib/db/filters';
 import { rawFeedItems, sources } from '@/lib/db/schema';
 import type { RawFeedItem, RawFeedItemWithSource, RawItemStatus, Source } from '@/types';
 
@@ -39,8 +33,8 @@ function buildConditions(filters: RawItemFilters): SQL[] {
   if (filters.minScore !== undefined) {
     conditions.push(gte(rawFeedItems.belgiumScore, filters.minScore));
   }
-  if (filters.from) conditions.push(gte(rawItemDate(), filters.from));
-  if (filters.to) conditions.push(lte(rawItemDate(), filters.to));
+  if (filters.from) conditions.push(atOrAfter(rawItemDate(), filters.from));
+  if (filters.to) conditions.push(atOrBefore(rawItemDate(), filters.to));
   if (filters.search) {
     const needle = `%${filters.search.trim()}%`;
     const clause = or(

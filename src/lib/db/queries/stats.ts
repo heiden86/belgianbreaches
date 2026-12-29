@@ -1,7 +1,7 @@
-import { and, desc, eq, gte, lte, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, sql, type SQL } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
-import { periodStart, timestamp, type PeriodKey } from '@/lib/db/filters';
+import { atOrAfter, atOrBefore, periodStart, timestamp, type PeriodKey } from '@/lib/db/filters';
 import { incidents, organizations, threatActors } from '@/lib/db/schema';
 import { monthKey } from '@/lib/utils/dates';
 import type { IncidentType, Severity, VerificationStatus } from '@/types';
@@ -50,8 +50,8 @@ const yearBucket = (): SQL<string> => sql<string>`to_char(${incidentDate()} at t
 
 function publishedIn(from: Date | null, to: Date | null = null): SQL | undefined {
   const conditions: SQL[] = [eq(incidents.status, 'PUBLISHED')];
-  if (from) conditions.push(gte(incidentDate(), from));
-  if (to) conditions.push(lte(incidentDate(), to));
+  if (from) conditions.push(atOrAfter(incidentDate(), from));
+  if (to) conditions.push(atOrBefore(incidentDate(), to));
   return and(...conditions);
 }
 
@@ -254,7 +254,7 @@ export async function getHomepageKpis(): Promise<HomepageKpis> {
   const trackingStart = new Date(Date.UTC(2025, 0, 1));
 
   const countFor = async (extra?: SQL, from: Date = yearStart, to?: Date): Promise<number> => {
-    const clauses: SQL[] = [eq(incidents.status, 'PUBLISHED'), gte(incidentDate(), from)];
+    const clauses: SQL[] = [eq(incidents.status, 'PUBLISHED'), atOrAfter(incidentDate(), from)];
     if (to) clauses.push(sql`${incidentDate()} < ${timestamp(to)}`);
     if (extra) clauses.push(extra);
     const [row] = await db
@@ -280,7 +280,7 @@ export async function getHomepageKpis(): Promise<HomepageKpis> {
         value: sql<number>`count(*)`,
       })
       .from(incidents)
-      .where(and(eq(incidents.status, 'PUBLISHED'), gte(incidentDate(), yearStart)))
+      .where(and(eq(incidents.status, 'PUBLISHED'), atOrAfter(incidentDate(), yearStart)))
       .groupBy(monthBucket())
       .orderBy(monthBucket()),
   ]);
@@ -306,7 +306,7 @@ export async function getThreatPulse(days = 30): Promise<CountBucket[]> {
   const rows = await db
     .select({ key: incidents.incidentType, value: sql<number>`count(*)` })
     .from(incidents)
-    .where(and(eq(incidents.status, 'PUBLISHED'), gte(incidentDate(), from)))
+    .where(and(eq(incidents.status, 'PUBLISHED'), atOrAfter(incidentDate(), from)))
     .groupBy(incidents.incidentType)
     .orderBy(desc(sql`count(*)`));
   return rows.map((r) => ({ key: r.key, label: r.key, value: r.value }));

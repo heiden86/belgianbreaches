@@ -1,6 +1,7 @@
-import { and, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
+import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
+import { atOrAfter } from '@/lib/db/filters';
 import { incidents, organizations } from '@/lib/db/schema';
 import type { ImpactBasis } from '@/types';
 
@@ -48,7 +49,7 @@ function incidentDate() {
 function published(from?: Date) {
   const base = eq(incidents.status, 'PUBLISHED');
   if (!from) return base;
-  return and(base, gte(incidentDate(), from));
+  return and(base, atOrAfter(incidentDate(), from));
 }
 
 /**

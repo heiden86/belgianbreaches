@@ -147,5 +147,28 @@ export function periodStart(period: PeriodKey, now = new Date()): Date | null {
  * spliced into a larger expression does not reliably have.
  */
 export function timestamp(value: Date): SQL {
+  if (Number.isNaN(value.getTime())) {
+    // Invalid Dates arrive from arithmetic on an unmapped key, and an ISO cast
+    // would otherwise fail deep in the driver with no hint of the caller.
+    throw new TypeError('timestamp() was given an invalid Date');
+  }
   return sql`${value.toISOString()}::timestamptz`;
+}
+
+/**
+ * `expression >= value` and `expression <= value` for a date, where the left
+ * side is a SQL expression rather than a column.
+ *
+ * drizzle's gte/lte read the mapper off the column they are given. Handed a
+ * SQL<Date> -- a coalesce over several date columns, say -- there is no column
+ * and no mapper, so the Date goes to the driver untyped and the query throws at
+ * runtime having type-checked cleanly. These two take the typed route through
+ * timestamp(), so the trap is not reachable from the call site.
+ */
+export function atOrAfter(expression: SQL, value: Date): SQL {
+  return sql`${expression} >= ${timestamp(value)}`;
+}
+
+export function atOrBefore(expression: SQL, value: Date): SQL {
+  return sql`${expression} <= ${timestamp(value)}`;
 }

@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, inArray, isNull, or, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
+import { timestamp } from '@/lib/db/filters';
 import { incidents, organizations, rawFeedItems, sources, threatActors } from '@/lib/db/schema';
 import { sourceHealth } from '@/lib/db/queries/sources';
 import type { RawItemStatus, Source } from '@/types';
@@ -137,8 +138,8 @@ export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> 
 
     db
       .select({
-        collected24h: sql<number>`sum(case when ${rawFeedItems.discoveredAt} >= ${since(24)} then 1 else 0 end)`,
-        collected7d: sql<number>`sum(case when ${rawFeedItems.discoveredAt} >= ${since(24 * 7)} then 1 else 0 end)`,
+        collected24h: sql<number>`sum(case when ${rawFeedItems.discoveredAt} >= ${timestamp(since(24))} then 1 else 0 end)`,
+        collected7d: sql<number>`sum(case when ${rawFeedItems.discoveredAt} >= ${timestamp(since(24 * 7))} then 1 else 0 end)`,
         inbox: sql<number>`sum(case when ${rawFeedItems.status} = 'NEW' then 1 else 0 end)`,
       })
       .from(rawFeedItems),

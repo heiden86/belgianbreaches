@@ -1,14 +1,8 @@
-import { and, desc, eq, gte, inArray, ilike, lte, or, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, inArray, ilike, or, sql, type SQL } from 'drizzle-orm';
 
 import { labelsForSector } from '@/config/sectors';
 import { getDb } from '@/lib/db/client';
-import {
-  normalizePagination,
-  toPaged,
-  type IncidentFilters,
-  type Paged,
-  type Pagination,
-} from '@/lib/db/filters';
+import { atOrAfter, atOrBefore, normalizePagination, toPaged, type IncidentFilters, type Paged, type Pagination } from '@/lib/db/filters';
 import {
   dataTypes as dataTypesTable,
   incidentDataTypes,
@@ -62,8 +56,8 @@ function buildConditions(filters: IncidentFilters): SQL[] {
   if (filters.severities?.length) conditions.push(inArray(incidents.severity, filters.severities));
   if (filters.province) conditions.push(eq(incidents.province, filters.province));
   if (filters.featured !== undefined) conditions.push(eq(incidents.featured, filters.featured));
-  if (filters.from) conditions.push(gte(incidentDate(), filters.from));
-  if (filters.to) conditions.push(lte(incidentDate(), filters.to));
+  if (filters.from) conditions.push(atOrAfter(incidentDate(), filters.from));
+  if (filters.to) conditions.push(atOrBefore(incidentDate(), filters.to));
   if (filters.threatActorSlug) conditions.push(eq(threatActors.slug, filters.threatActorSlug));
   if (filters.organisationSlug) conditions.push(eq(organizations.slug, filters.organisationSlug));
   if (filters.sector) conditions.push(eq(organizations.sector, filters.sector));
