@@ -320,6 +320,19 @@ describe('a withdrawal reaches both sides of a flag', () => {
     );
   });
 
+  it('still deletes a source whose items were never promoted', async () => {
+    const spare = await m.sources.createSource({
+      ...sourceShape,
+      name: 'Test spare feed',
+      slug: 'test-spare',
+      trustLevel: 'CRIMINAL_CLAIM',
+      publishes: 'INCIDENTS',
+    });
+    await addItem(spare.id, 'gate-spare', 'Collected and never promoted');
+    await m.sources.deleteSource(spare.id);
+    expect(await m.sources.getSourceById(spare.id)).toBeNull();
+  });
+
   it('still deletes an ordinary unpromoted row', async () => {
     const id = await addItem(incidentSourceId, 'gate-guard-c', 'Junk row');
     await m.raw.deleteRawItem(id);

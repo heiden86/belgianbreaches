@@ -89,18 +89,34 @@ export async function updateSource(id: string, patch: Partial<SourceInput>): Pro
  */
 export async function deleteSource(id: string): Promise<void> {
   const db = await getDb();
-  const [promoted] = await db
-    .select({ id: rawFeedItems.id })
-    .from(rawFeedItems)
-    .where(and(eq(rawFeedItems.sourceId, id), isNotNull(rawFeedItems.incidentId)))
-    .limit(1);
-  if (promoted) {
-    throw new Error(
-      'Items from this source were promoted to records. Disable the source instead -- ' +
-        'deleting it would take those records’ provenance with it.',
-    );
-  }
-  await db.delete(sources).where(eq(sources.id, id));
+  await db.transaction(async (tx) => {
+    // Lock every row of the source, not just the promoted ones: a row becomes
+    // promoted by being updated, so locking only the rows that already carry
+    // an incident id would leave exactly the row that is about to become one
+    // free to change under the check. Putting the condition in the delete's
+    // WHERE narrows the window but does not close it -- under READ COMMITTED
+    // an uncommitted promotion is invisible to a NOT EXISTS. These are
+    // admin-only operations on one source at a time, so the lock is cheap.
+    await tx
+      .select({ id: rawFeedItems.id })
+      .from(rawFeedItems)
+      .where(eq(rawFeedItems.sourceId, id))
+      .for('update');
+
+    const [promoted] = await tx
+      .select({ id: rawFeedItems.id })
+      .from(rawFeedItems)
+      .where(and(eq(rawFeedItems.sourceId, id), isNotNull(rawFeedItems.incidentId)))
+      .limit(1);
+    if (promoted) {
+      throw new Error(
+        'Items from this source were promoted to records. Disable the source instead -- ' +
+          'deleting it would take those records’ provenance with it.',
+      );
+    }
+
+    await tx.delete(sources).where(eq(sources.id, id));
+  });
 }
 
 /**
