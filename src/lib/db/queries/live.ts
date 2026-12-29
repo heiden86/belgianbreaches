@@ -115,8 +115,16 @@ export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> 
       .where(
         and(
           or(
-            inArray(rawFeedItems.status, UNJUDGED),
-            eq(incidents.status, 'PUBLISHED'),
+            // Unjudged, and not already attached to a record: a row carrying an
+            // incident id while its status says nobody has looked at it is an
+            // inconsistent state, and the record it points at may be withdrawn.
+            and(inArray(rawFeedItems.status, UNJUDGED), isNull(rawFeedItems.incidentId)),
+            // Promoted, and the record it became is public. Both halves are
+            // required: mergeRawItemIntoIncident sets MERGED with an incident
+            // id and no duplicate id, so testing only the incident's status
+            // would show every merged row — and an IGNORED row attached to a
+            // published record too.
+            and(eq(rawFeedItems.status, 'ACCEPTED'), eq(incidents.status, 'PUBLISHED')),
           ),
           isNull(rawFeedItems.duplicateOfId),
           sql`${rawFeedItems.externalId} not like 'demo-%'`,
