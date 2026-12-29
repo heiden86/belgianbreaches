@@ -28,8 +28,38 @@ describe('Postgres TLS policy', () => {
     expect(sslFor(`${LOCAL}?sslmode=verify-full`)).toBe('verify-full');
   });
 
-  it('allows an explicit, deliberate downgrade to encryption without verification', () => {
-    expect(sslFor(`${REMOTE}?sslmode=require`)).toBe('require');
+  /**
+   * The case that matters most in practice: Supabase and Neon both hand out
+   * connection strings carrying ?sslmode=require, so reading it as a ceiling
+   * would quietly strip verification from the ordinary copy-paste path.
+   */
+  it('reads sslmode=require as a floor, not a ceiling, on a remote host', () => {
+    expect(sslFor(`${REMOTE}?sslmode=require`)).toBe('verify-full');
+  });
+
+  it('honours sslmode=require on a loopback host, where it is not a downgrade', () => {
+    expect(sslFor(`${LOCAL}?sslmode=require`)).toBe('require');
+  });
+
+  it('drops verification only on an operator opt-in no provider emits', () => {
+    const previous = process.env.DATABASE_TLS_INSECURE;
+    process.env.DATABASE_TLS_INSECURE = '1';
+    try {
+      expect(sslFor(REMOTE)).toBe('require');
+      // Even then, an explicit request to verify still wins.
+      expect(sslFor(`${REMOTE}?sslmode=verify-full`)).toBe('verify-full');
+    } finally {
+      if (previous === undefined) delete process.env.DATABASE_TLS_INSECURE;
+      else process.env.DATABASE_TLS_INSECURE = previous;
+    }
+  });
+
+  it('throws on conflicting sslmode values rather than picking one', () => {
+    expect(() => sslFor(`${REMOTE}?sslmode=require&sslmode=disable`)).toThrow(/conflicting/);
+  });
+
+  it('accepts a repeated sslmode that agrees with itself', () => {
+    expect(sslFor(`${REMOTE}?sslmode=verify-full&sslmode=verify-full`)).toBe('verify-full');
   });
 
   /**
@@ -47,7 +77,8 @@ describe('Postgres TLS policy', () => {
 
   it('is case-insensitive about the mode', () => {
     expect(sslFor(`${REMOTE}?sslmode=VERIFY-FULL`)).toBe('verify-full');
-    expect(sslFor(`${REMOTE}?sslmode=Require`)).toBe('require');
+    // Checked on a loopback host, the one place `require` is taken as written.
+    expect(sslFor(`${LOCAL}?sslmode=Require`)).toBe('require');
   });
 
   /**
@@ -64,6 +95,13 @@ describe('Postgres TLS policy', () => {
     expect(isLoopback('postgresql://user:pw@localhost:5432/db?host=localhost,db.example.com')).toBe(
       false,
     );
+  });
+
+  /** A repeated parameter read as its first occurrence would look local. */
+  it('considers every occurrence of a repeated host parameter', () => {
+    const url = 'postgresql://user:pw@localhost:5432/db?host=localhost&host=db.example.com';
+    expect(isLoopback(url)).toBe(false);
+    expect(sslFor(url)).toBe('verify-full');
   });
 
   it('does not fall back to cleartext when the URL cannot be parsed', () => {

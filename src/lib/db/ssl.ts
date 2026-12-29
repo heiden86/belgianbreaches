@@ -11,9 +11,15 @@
  *
  *   - a URL that explicitly asks for verification (`verify-full`, `verify-ca`)
  *     gets it, wherever it points;
- *   - a URL that explicitly asks for `require` gets encryption without
- *     certificate checking. That is a deliberate downgrade, and the only reason
- *     to write it is a provider whose CA is not in the trust store;
+ *   - `require` does NOT lower a remote host to unverified TLS. Providers emit
+ *     `?sslmode=require` in the connection strings they hand out — Supabase and
+ *     Neon both do — so honouring it would mean the ordinary copy-paste path
+ *     silently loses certificate checking, which is the invisible downgrade
+ *     this module exists to prevent. It is read as a floor, not a ceiling;
+ *   - dropping below verification on a remote host therefore takes an operator
+ *     saying so out of band, through DATABASE_TLS_INSECURE=1, which no provider
+ *     ever sets. On a loopback host `require` is honoured as written, since the
+ *     default there is no encryption at all and asking for some is no downgrade;
  *   - `disable`, `allow` and `prefer` are ignored rather than obeyed: each
  *     permits a cleartext session, which is what this module exists to prevent.
  *     Anything else unrecognised is a mistake and throws, because guessing at a
@@ -47,11 +53,17 @@ const PERMISSIVE = new Set(['disable', 'allow', 'prefer']);
  * the query through it would therefore silently lose `sslmode` on exactly the
  * URLs whose host is hardest to pin down.
  */
-function queryParam(url: string, name: string): string | null {
+function queryParamAll(url: string, name: string): string[] {
   const start = url.indexOf('?');
-  if (start === -1) return null;
-  const query = new URLSearchParams(url.slice(start + 1));
-  return query.get(name);
+  if (start === -1) return [];
+  // getAll, not get: a repeated parameter would otherwise be read as its first
+  // occurrence only, so `?host=localhost&host=db.example.com` would look local.
+  return new URLSearchParams(url.slice(start + 1)).getAll(name);
+}
+
+/** Opt-out of certificate checking, deliberately not expressible in a URL. */
+function insecureOptIn(): boolean {
+  return process.env.DATABASE_TLS_INSECURE?.trim() === '1';
 }
 
 /**
@@ -61,8 +73,9 @@ function queryParam(url: string, name: string): string | null {
 function hostsOf(url: string): string[] {
   const hosts: string[] = [];
 
-  const override = queryParam(url, 'host');
-  if (override) hosts.push(...override.split(',').map((h) => h.trim()).filter(Boolean));
+  for (const override of queryParamAll(url, 'host')) {
+    hosts.push(...override.split(',').map((h) => h.trim()).filter(Boolean));
+  }
 
   try {
     const { hostname } = new URL(url);
@@ -86,18 +99,29 @@ export function isLoopback(url: string): boolean {
 }
 
 export function sslFor(url: string): SslSetting {
-  const mode = queryParam(url, 'sslmode')?.trim().toLowerCase();
+  const declared = [
+    ...new Set(queryParamAll(url, 'sslmode').map((value) => value.trim().toLowerCase())),
+  ];
 
-  if (mode) {
-    if (VERIFYING.has(mode)) return 'verify-full';
-    if (mode === 'require') return 'require';
-    if (!PERMISSIVE.has(mode)) {
-      throw new Error(
-        `DATABASE_URL has sslmode=${mode}, which is not a recognised value. ` +
-          'Use verify-full, or require only when the provider\'s CA is not trusted.',
-      );
-    }
+  if (declared.length > 1) {
+    // Which one the driver would pick is a guess, and guessing here decides
+    // whether the session is encrypted.
+    throw new Error(
+      `DATABASE_URL declares conflicting sslmode values (${declared.join(', ')}). Keep one.`,
+    );
   }
 
-  return isLoopback(url) ? false : 'verify-full';
+  const mode = declared[0];
+  if (mode && !VERIFYING.has(mode) && mode !== 'require' && !PERMISSIVE.has(mode)) {
+    throw new Error(
+      `DATABASE_URL has sslmode=${mode}, which is not a recognised value. Use verify-full.`,
+    );
+  }
+
+  // An explicit request to verify is honoured anywhere, local included.
+  if (mode && VERIFYING.has(mode)) return 'verify-full';
+
+  if (isLoopback(url)) return mode === 'require' ? 'require' : false;
+
+  return insecureOptIn() ? 'require' : 'verify-full';
 }
