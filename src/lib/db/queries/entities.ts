@@ -1,7 +1,7 @@
 import { and, asc, desc, eq, inArray, ilike, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
-import { MAX_PAGE_SIZE } from '@/lib/db/filters';
+import { MAX_PAGE_SIZE, timestamp } from '@/lib/db/filters';
 import { incidentTags, incidents, organizations, tags, threatActors } from '@/lib/db/schema';
 import { slugify } from '@/lib/utils/slug';
 import { stableId } from '@/lib/utils/hash';
@@ -144,17 +144,18 @@ export async function listThreatActors(limit = MAX_PAGE_SIZE): Promise<ThreatAct
   const db = await getDb();
   const recentStart = new Date(Date.now() - 30 * 86_400_000);
   const previousStart = new Date(Date.now() - 60 * 86_400_000);
-    const rows = await db
+
+  const rows = await db
     .select({
       actor: threatActors,
       incidentCount: sql<number>`count(${incidents.id})`,
       lastActivityAt: sql<Date | null>`max(coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}))`,
       recentCount: sql<number>`count(${incidents.id}) filter (
-        where coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) >= ${recentStart}
+        where coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) >= ${timestamp(recentStart)}
       )`,
       previousCount: sql<number>`count(${incidents.id}) filter (
-        where coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) >= ${previousStart}
-          and coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) < ${recentStart}
+        where coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) >= ${timestamp(previousStart)}
+          and coalesce(${incidents.attackDate}, ${incidents.publishedAt}, ${incidents.createdAt}) < ${timestamp(recentStart)}
       )`,
     })
     .from(threatActors)

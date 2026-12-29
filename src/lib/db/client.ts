@@ -24,9 +24,23 @@ export type DriverName = 'postgres';
  * Each Vercel function instance gets at most one connection and keeps it for
  * as long as the instance stays warm, so a burst of requests on one instance
  * does not open a connection each. `prepare: false` is required: Neon's pooled
- * endpoint and Supabase's transaction pooler both multiplex statements across
- * backends, where a named prepared statement from an earlier request is not
- * guaranteed to exist.
+ * endpoint and Supabase's poolers multiplex statements across backends, where a
+ * named prepared statement from an earlier request is not guaranteed to exist.
+ *
+ * On Supabase, use the SESSION pooler on port 5432, not the transaction pooler
+ * on 6543, despite 6543 being the documented choice for serverless. Over eight
+ * connect-and-query cycles against this project's database, 6543 had a median
+ * of 3.9 s with peaks near 8 s while 5432 held a steady 246 ms — same host,
+ * same credentials, same certificate, measured back to back from one machine.
+ * A Vercel build on 6543 failed with the matching signature, which is weaker
+ * evidence than the timings but points the same way.
+ *
+ * Four seconds spent opening a connection is enough to exhaust the 60 s
+ * static-generation budget on any page issuing several queries, and that is how
+ * this surfaced: /map, /sources, /sectors and /cross-border all timing out
+ * while every individual query they ran took milliseconds. Re-measure before
+ * moving back; the transaction pooler is the better fit on paper and this may
+ * well have been a capacity problem on one project rather than a rule.
  */
 const CONNECTION_OPTIONS = {
   max: 1,
@@ -46,7 +60,7 @@ function connectionString(): string {
   if (!url) {
     throw new Error(
       'DATABASE_URL is not set. Point it at the Postgres pooled connection string ' +
-        '(Neon: the -pooler host; Supabase: port 6543).',
+        '(Neon: the -pooler host; Supabase: the session pooler on port 5432).',
     );
   }
   return url;

@@ -1,4 +1,4 @@
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, lt, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
 import { alertSubscriptions } from '@/lib/db/schema';
@@ -211,13 +211,16 @@ export async function markSent(id: string, at: Date): Promise<void> {
  */
 export async function purgeUnconfirmed(olderThanDays = 14): Promise<number> {
   const db = await getDb();
-  const cutoff = Math.floor((Date.now() - olderThanDays * 86_400_000) / 1000);
+  // Unix seconds were what the SQLite column stored; created_at is a timestamptz
+  // now, so the comparison goes through drizzle's operator and the column's own
+  // mapper rather than a hand-written fragment.
+  const cutoff = new Date(Date.now() - olderThanDays * 86_400_000);
   const result = await db
     .delete(alertSubscriptions)
     .where(
       and(
         eq(alertSubscriptions.status, 'PENDING'),
-        sql`${alertSubscriptions.createdAt} < ${cutoff}`,
+        lt(alertSubscriptions.createdAt, cutoff),
       ),
     )
     .returning({ id: alertSubscriptions.id });

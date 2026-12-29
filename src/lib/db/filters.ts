@@ -1,3 +1,5 @@
+import { sql, type SQL } from 'drizzle-orm';
+
 import type {
   EntityScope,
   IncidentStatus,
@@ -129,4 +131,21 @@ export function periodStart(period: PeriodKey, now = new Date()): Date | null {
   const days = PERIODS[period];
   if (days === 0) return null;
   return new Date(now.getTime() - days * 86_400_000);
+}
+
+/**
+ * A Date rendered as a typed SQL value, for hand-written fragments only.
+ *
+ * Inside a raw sql`` template drizzle has no column to infer a type from, so a
+ * bare Date reaches the driver as an untyped parameter it cannot serialise, and
+ * the query fails at runtime having compiled perfectly. Comparisons built from
+ * drizzle's own operators (gte, lt and friends) read the column's mapper and
+ * need none of this.
+ *
+ * The cast is explicit rather than implied: an ISO string on its own would be
+ * resolved by Postgres from context, and context is exactly what a fragment
+ * spliced into a larger expression does not reliably have.
+ */
+export function timestamp(value: Date): SQL {
+  return sql`${value.toISOString()}::timestamptz`;
 }

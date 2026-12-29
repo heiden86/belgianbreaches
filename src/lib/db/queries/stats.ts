@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, lte, sql, type SQL } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
-import { periodStart, type PeriodKey } from '@/lib/db/filters';
+import { periodStart, timestamp, type PeriodKey } from '@/lib/db/filters';
 import { incidents, organizations, threatActors } from '@/lib/db/schema';
 import { monthKey } from '@/lib/utils/dates';
 import type { IncidentType, Severity, VerificationStatus } from '@/types';
@@ -255,7 +255,7 @@ export async function getHomepageKpis(): Promise<HomepageKpis> {
 
   const countFor = async (extra?: SQL, from: Date = yearStart, to?: Date): Promise<number> => {
     const clauses: SQL[] = [eq(incidents.status, 'PUBLISHED'), gte(incidentDate(), from)];
-    if (to) clauses.push(sql`${incidentDate()} < ${to}`);
+    if (to) clauses.push(sql`${incidentDate()} < ${timestamp(to)}`);
     if (extra) clauses.push(extra);
     const [row] = await db
       .select({ value: sql<number>`count(*)` })
