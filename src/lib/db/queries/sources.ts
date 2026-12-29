@@ -3,7 +3,7 @@ import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db/client';
 import { ingestionRuns, rawFeedItems, sources } from '@/lib/db/schema';
 import { randomId, stableId } from '@/lib/utils/hash';
-import type { IngestionRun, IngestionStatus, Source } from '@/types';
+import type { IngestionRun, IngestionStatus, Source, SourcePublishes } from '@/types';
 
 /** Source registry + ingestion-run bookkeeping (spec §33, §36). */
 
@@ -31,8 +31,24 @@ export async function getSourceBySlug(slug: string): Promise<Source | null> {
 
 export type SourceInput = Omit<
   Source,
-  'id' | 'createdAt' | 'updatedAt' | 'consecutiveErrors' | 'lastRunAt' | 'lastSuccessAt' | 'lastErrorMessage'
-> & { id?: string };
+  | 'id'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'consecutiveErrors'
+  | 'lastRunAt'
+  | 'lastSuccessAt'
+  | 'lastErrorMessage'
+  | 'publishes'
+> & {
+  id?: string;
+  /**
+   * Optional: a source reports incidents unless it says otherwise. Making the
+   * admin form answer this for every new feed would be asking a question that
+   * has the same answer almost every time, and a wrong default here is visible
+   * immediately — the feed either carries incidents or it does not.
+   */
+  publishes?: SourcePublishes;
+};
 
 export async function createSource(input: SourceInput): Promise<Source> {
   const db = await getDb();

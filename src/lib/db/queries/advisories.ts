@@ -1,7 +1,8 @@
-import { and, desc, eq, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
-import { rawFeedItems, sources } from '@/lib/db/schema';
+import { visibleRawItem } from '@/lib/db/filters';
+import { incidents, rawFeedItems, sources } from '@/lib/db/schema';
 
 /**
  * Advisories: what the official sources publish that is not an incident.
@@ -17,9 +18,13 @@ import { rawFeedItems, sources } from '@/lib/db/schema';
  * administrator than most of what this site records. So they are kept, and
  * given a page where being advice is the point rather than a defect.
  *
- * These rows are never promoted to records and never carry an organisation,
- * so none of the incident gate applies. What does apply: an item an editor
- * rejected stays rejected, and a flagged duplicate is shown once.
+ * Nothing here is exempt from the editorial gate. The first version of this
+ * file said these rows are never promoted to records, which is true of every
+ * one of them today and is not a property anything enforces: the admin can
+ * promote a CCB News item like any other, and the record could later be
+ * withdrawn while this page went on showing the row that named the
+ * organisation. It uses the same visibleRawItem() predicate as the live feed
+ * rather than a second one written from the same assumption.
  */
 export interface Advisory {
   id: string;
@@ -31,9 +36,6 @@ export interface Advisory {
   sourceName: string;
   sourceSlug: string;
 }
-
-/** Statuses an advisory may hold and still be shown: nobody has rejected it. */
-const SHOWN = sql`${rawFeedItems.status} in ('NEW', 'REVIEWING', 'ACCEPTED', 'MERGED')`;
 
 export async function listAdvisories(limit = 60, offset = 0): Promise<Advisory[]> {
   const db = await getDb();
@@ -56,14 +58,8 @@ export async function listAdvisories(limit = 60, offset = 0): Promise<Advisory[]
     })
     .from(rawFeedItems)
     .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
-    .where(
-      and(
-        eq(sources.publishes, 'ADVISORIES'),
-        SHOWN,
-        isNull(rawFeedItems.duplicateOfId),
-        sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
-      ),
-    )
+    .leftJoin(incidents, eq(incidents.id, rawFeedItems.incidentId))
+    .where(and(eq(sources.publishes, 'ADVISORIES'), visibleRawItem()))
     .orderBy(desc(sql`coalesce(${rawFeedItems.publishedAt}, ${rawFeedItems.discoveredAt})`))
     .limit(limit)
     .offset(offset);
@@ -77,13 +73,7 @@ export async function countAdvisories(): Promise<number> {
     .select({ n: sql<number>`count(*)` })
     .from(rawFeedItems)
     .innerJoin(sources, eq(sources.id, rawFeedItems.sourceId))
-    .where(
-      and(
-        eq(sources.publishes, 'ADVISORIES'),
-        SHOWN,
-        isNull(rawFeedItems.duplicateOfId),
-        sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
-      ),
-    );
+    .leftJoin(incidents, eq(incidents.id, rawFeedItems.incidentId))
+    .where(and(eq(sources.publishes, 'ADVISORIES'), visibleRawItem()));
   return Number(row?.n ?? 0);
 }

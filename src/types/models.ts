@@ -13,6 +13,7 @@ import type {
   RegulatorLinkRelation,
   Severity,
   SourceType,
+  SourcePublishes,
   TrustLevel,
   VerificationStatus,
 } from './enums';
@@ -37,6 +38,12 @@ export interface Source extends Timestamped {
   country: string | null;
   logoUrl: string | null;
   trustLevel: TrustLevel;
+  /**
+   * Whether this source reports incidents or publishes advice. Distinct from
+   * trustLevel: the advisory sources are the most trusted on the site and
+   * carry almost no incidents. See drizzle/0013_source_publishes.sql.
+   */
+  publishes: SourcePublishes;
   /** Connector implementation key, see src/lib/feeds/connectors. */
   connector: string;
   /** Free-form connector options (e.g. ransomware.live country filter). */

@@ -1,4 +1,6 @@
-import { sql, type SQL } from 'drizzle-orm';
+import { and, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
+
+import { incidents, rawFeedItems } from '@/lib/db/schema';
 
 import type {
   EntityScope,
@@ -171,4 +173,38 @@ export function atOrAfter(expression: SQL, value: Date): SQL {
 
 export function atOrBefore(expression: SQL, value: Date): SQL {
   return sql`${expression} <= ${timestamp(value)}`;
+}
+
+
+/**
+ * Whether a collected item may be shown to the public.
+ *
+ * One predicate, shared by every public read of raw_feed_items, because this
+ * gate has now been got wrong three times by writing it again somewhere new.
+ * The live feed had none at first and put rejected items on an indexed page;
+ * the advisories page was written assuming its rows are never promoted, which
+ * is true today and is not a property anything enforces.
+ *
+ * It is an allowlist, deliberately. A row shows if nobody has judged it yet
+ * and it carries no record, or if it was promoted and that record is actually
+ * PUBLISHED. Everything else is hidden by construction — including a row whose
+ * record was later withdrawn, which is the case a denylist keeps missing: a
+ * record is redacted precisely so an organisation stops being named, and the
+ * row that produced it still carries the name in its title.
+ *
+ * A denylist would also silently admit every status added after it was written.
+ *
+ * Callers must left join `incidents` on `rawFeedItems.incidentId`.
+ */
+export function visibleRawItem(): SQL {
+  return and(
+    or(
+      and(inArray(rawFeedItems.status, ['NEW', 'REVIEWING']), isNull(rawFeedItems.incidentId)),
+      and(eq(rawFeedItems.status, 'ACCEPTED'), eq(incidents.status, 'PUBLISHED')),
+    ),
+    // A flagged duplicate is the same item a second time.
+    isNull(rawFeedItems.duplicateOfId),
+    // Fixtures never reach a reader, whatever else is true of them.
+    sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
+  ) as SQL;
 }

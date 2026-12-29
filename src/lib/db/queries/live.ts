@@ -1,10 +1,10 @@
-import { and, desc, eq, gte, inArray, isNull, or, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
-import { timestamp } from '@/lib/db/filters';
+import { timestamp, visibleRawItem } from '@/lib/db/filters';
 import { incidents, organizations, rawFeedItems, sources, threatActors } from '@/lib/db/schema';
 import { sourceHealth } from '@/lib/db/queries/sources';
-import type { RawItemStatus, Source } from '@/types';
+import type { Source } from '@/types';
 
 /**
  * Everything the live dashboard reads, in one round of parallel queries.
@@ -14,23 +14,18 @@ import type { RawItemStatus, Source } from '@/types';
  * that fanned out the way `listIncidents` does would put five extra queries on
  * D1 per visitor per tick.
  *
- * The arrivals query carries the same editorial gate as the public claims
- * stream (see queries/claims.ts), and for the same reasons — the first version
- * of this file had none, which put rejected items and outbound links on the
- * homepage, a page that is indexed where /claims deliberately is not:
+ * The arrivals query is gated by visibleRawItem() in db/filters.ts, which is
+ * the one predicate every public read of raw_feed_items shares. It used to be
+ * written out here, and was then written out a second time for /advisories
+ * from a slightly different assumption, which is how that page came to show
+ * promoted rows without checking whether their record still stood. The reasons
+ * for the allowlist, and the redaction case it exists for, are documented
+ * there rather than repeated in each caller.
  *
- *  - Visibility is an allowlist, not a denylist. A row shows if nobody has
- *    judged it yet (NEW, REVIEWING — exactly what /claims publishes) or if it
- *    became a record that is actually PUBLISHED. Everything else is hidden by
- *    construction, which is the point: the first version excluded the three
- *    rejected statuses and so still showed an ACCEPTED row whose incident had
- *    since been REDACTED — a record withdrawn precisely so the organisation
- *    stops being named, with the organisation still named here. A denylist
- *    also silently admits every status added later.
- *  - Duplicates are excluded, so one event collected from three feeds is one
- *    line rather than three.
- *  - Demonstration rows are excluded. They carry a reserved id prefix and must
- *    never be presented as a real accusation against a real organisation.
+ * What remains specific to this query:
+ *
+ *  - Incident sources only. Advisory sources are official, trusted, and
+ *    publish almost no incidents; in arrival order they buried the listings.
  *  - A criminal claim carries no outbound link. The row's `url` is the named
  *    organisation's own website — a non-sequitur beside an unverified
  *    accusation about them — and the leak-site address is dropped at ingestion
@@ -83,13 +78,6 @@ export interface LiveSnapshot {
   lastCollectionAt: Date | null;
 }
 
-/**
- * Collected, nobody has judged it yet — the same pair /claims publishes.
- *
- * An allowlist on purpose. Anything an editor has acted on is visible here only
- * through its incident, and only while that incident is PUBLISHED.
- */
-const UNJUDGED: RawItemStatus[] = ['NEW', 'REVIEWING'];
 
 const since = (hours: number) => new Date(Date.now() - hours * 3_600_000);
 
@@ -115,26 +103,13 @@ export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> 
       .leftJoin(incidents, eq(incidents.id, rawFeedItems.incidentId))
       .where(
         and(
-          or(
-            // Unjudged, and not already attached to a record: a row carrying an
-            // incident id while its status says nobody has looked at it is an
-            // inconsistent state, and the record it points at may be withdrawn.
-            and(inArray(rawFeedItems.status, UNJUDGED), isNull(rawFeedItems.incidentId)),
-            // Promoted, and the record it became is public. Both halves are
-            // required: mergeRawItemIntoIncident sets MERGED with an incident
-            // id and no duplicate id, so testing only the incident's status
-            // would show every merged row — and an IGNORED row attached to a
-            // published record too.
-            and(eq(rawFeedItems.status, 'ACCEPTED'), eq(incidents.status, 'PUBLISHED')),
-          ),
-          isNull(rawFeedItems.duplicateOfId),
+          visibleRawItem(),
           // Incident sources only. CCB News, CCB Advisories and Safeonweb are
           // official and reliable and publish almost no Belgian incidents:
           // sorted by arrival time they sat above the ransomware listings, so
           // a reader looking for breaches met an institution's press releases.
           // They are not dropped — /advisories is where they go.
           eq(sources.publishes, 'INCIDENTS'),
-          sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
         ),
       )
       .orderBy(desc(rawFeedItems.discoveredAt))
