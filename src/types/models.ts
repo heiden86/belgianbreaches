@@ -155,6 +155,15 @@ export interface Incident extends Timestamped {
   dataClaimed: boolean;
   dataVolume: string | null;
   servicesImpacted: string | null;
+  /**
+   * The limit the source itself placed on its account. Rendered beside the
+   * record rather than folded into the description — see the column comment in
+   * lib/db/schema.ts. Null means the source stated no caveat, which is not the
+   * same as the source being certain.
+   */
+  sourceCaveat: string | null;
+  /** Set by an importer; see lib/editorial/import-refresh.ts. */
+  importFingerprint: string | null;
   peopleImpacted: number | null;
   peopleImpactedBasis: ImpactBasis | null;
   /** Derived from claimSignals; null while nobody has assessed the claim. */

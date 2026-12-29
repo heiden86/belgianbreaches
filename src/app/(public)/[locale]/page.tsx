@@ -1,28 +1,37 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ArrowUpRight } from 'lucide-react';
+import { Activity, ArrowUpRight } from 'lucide-react';
 
 import { IncidentCard } from '@/components/incidents/incident-card';
-import { LiveConsole } from '@/components/dashboard/live-console';
 import { Card, Container } from '@/components/ui/primitives';
 import { EmptyState } from '@/components/ui/states';
 import { listIncidents } from '@/lib/db/queries/incidents';
-import { buildLivePayload } from '@/lib/live/payload';
+import { getLiveSnapshot } from '@/lib/db/queries/live';
 import { getDictionary, localePath, resolveLocale } from '@/i18n';
 import { alternatesFor } from '@/i18n/metadata';
 
 /**
- * The homepage is the collection console.
+ * The homepage is the register.
  *
- * It used to open on a billboard and five counters, two of which were empty,
- * above a feed of records that had not moved since September — the site said
- * "EN DIRECT" while nothing had been collected for three and a half months.
- * So the first thing a visitor now sees is the state of the pipeline itself:
- * when it last ran, which feeds answered, and what has just arrived.
+ * It has been three things. A billboard over five counters, two of them empty,
+ * above records that had not moved since September. Then the collection console
+ * itself, which was the right correction at the time — the site said "EN DIRECT"
+ * while nothing had been collected for three and a half months, and showing the
+ * pipeline's own state made that impossible to hide again.
  *
- * Rendered per request, and the payload is built by the same function that
- * serves `/api/live`, so what the server paints and what the first poll
- * replaces it with are the same thing.
+ * But the console shows a queue of raw items in arrival order, and arrival order
+ * is not editorial order. With the collectors working, the top of the homepage
+ * was whichever awareness feed had posted most recently: a reader looking for
+ * Belgian breaches met six Safeonweb articles about recycling an old laptop,
+ * with the ransomware listings pushed below the fold. Two hundred items waiting
+ * and five published records is an operator's screen, not a reader's.
+ *
+ * So the records lead, and the console keeps its page at /live with a strip here
+ * pointing to it. The pipeline's state stays one click away and visible from the
+ * header, which is what made it honest; it just no longer speaks first.
+ *
+ * Rendered per request: the strip reports collection as it stands, and a cached
+ * "collected in the last 24 hours" is a worse lie than no figure at all.
  */
 export const dynamic = 'force-dynamic';
 
@@ -46,25 +55,26 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const locale = resolveLocale((await params).locale);
   const t = getDictionary(locale);
 
-  const [live, reviewed] = await Promise.all([
-    buildLivePayload(),
-    listIncidents({ status: 'PUBLISHED' }, { page: 1, perPage: 6 }),
+  const [reviewed, snapshot] = await Promise.all([
+    listIncidents({ status: 'PUBLISHED' }, { page: 1, perPage: 12 }),
+    getLiveSnapshot(1),
   ]);
 
   return (
     <Container className="space-y-10 py-8 sm:py-10">
       <header className="max-w-3xl">
-        <h1 className="text-3xl font-semibold tracking-tight text-mist-100 sm:text-4xl">
-          {t.live.title}
+        <p className="text-xs font-medium uppercase tracking-[0.14em] text-mist-500">
+          {t.home.eyebrow}
+        </p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-mist-100 sm:text-4xl">
+          {t.home.titleLine1} {t.home.titleLine2}
         </h1>
-        <p className="mt-3 text-[15px] leading-relaxed text-mist-400">{t.live.lede}</p>
+        <p className="mt-3 text-[15px] leading-relaxed text-mist-400">{t.home.lede}</p>
       </header>
 
-      <LiveConsole initial={live} locale={locale} />
-
-      <section aria-labelledby="reviewed-heading">
+      <section aria-labelledby="latest-heading">
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 id="reviewed-heading" className="text-lg font-semibold text-mist-100">
+          <h2 id="latest-heading" className="text-lg font-semibold text-mist-100">
             {t.home.latestIncidents}
           </h2>
           <Link
@@ -85,6 +95,23 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </div>
         )}
       </section>
+
+      {/*
+        The collectors, in one line. Not a teaser for the console but a standing
+        answer to "is this thing still running", which is the question the
+        console was promoted to the homepage to answer in the first place.
+      */}
+      <Link
+        href={localePath(locale, '/live')}
+        className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-white/10 px-4 py-3 text-sm transition-colors duration-200 hover:border-accent-500/40"
+      >
+        <Activity className="size-4 shrink-0 text-accent-500" aria-hidden />
+        <span className="font-medium text-mist-100">{t.home.liveStripTitle}</span>
+        <span className="text-mist-400">{t.home.liveStripBody(snapshot.counts.collected24h)}</span>
+        <span className="ml-auto flex items-center gap-1 text-mist-400">
+          {t.home.openLiveFeed} <ArrowUpRight className="size-3.5" aria-hidden />
+        </span>
+      </Link>
 
       <Card className="flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
         <div className="max-w-2xl">

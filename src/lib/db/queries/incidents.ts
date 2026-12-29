@@ -300,6 +300,8 @@ export type IncidentInput = Omit<
   | 'redactionReason'
   | 'redactionNote'
   | 'entityScope'
+  | 'sourceCaveat'
+  | 'importFingerprint'
 > & {
   id?: string;
   redactedAt?: Date | null;
@@ -311,6 +313,13 @@ export type IncidentInput = Omit<
    * and promotion from the inbox has nothing to base it on.
    */
   entityScope?: EntityScope | null;
+  /**
+   * Written by importers, not typed into the editor: a record created by hand
+   * has no source caveat to carry over and no importer to fingerprint. Optional
+   * so promotion from the inbox and the admin form need not mention them.
+   */
+  sourceCaveat?: string | null;
+  importFingerprint?: string | null;
 };
 
 export async function createIncident(input: IncidentInput): Promise<Incident> {
@@ -342,23 +351,26 @@ export async function updateIncident(
 export async function deleteIncident(id: string): Promise<void> {
   const db = await getDb();
 
-  // A record an importer created has to leave a tombstone behind, or deleting
-  // it only lasts until the next run: the importer keys on an upstream id and
-  // cannot tell a record it has never seen from one somebody removed. Written
-  // before the delete, so a failure here stops the deletion rather than
-  // silently producing a removal that will undo itself overnight.
-  const [row] = await db
-    .select({ importFingerprint: incidents.importFingerprint })
-    .from(incidents)
-    .where(eq(incidents.id, id));
-  if (row?.importFingerprint) {
-    await db
+  // Every deletion leaves a tombstone, not just the ones that look imported.
+  //
+  // An importer keys on an upstream id and cannot tell a record it has never
+  // seen from one somebody removed on purpose, so without this a deletion lasts
+  // until the next run. Deciding who to write a tombstone for by reading
+  // importFingerprint made the protection depend on a nullable column being
+  // right: clear it, or delete a record an importer created before
+  // fingerprinting, and the record quietly comes back. A tombstone nobody ever
+  // looks up costs a row, so every deletion gets one and the question does not
+  // need answering.
+  //
+  // Both in one transaction: a tombstone without a delete blocks a legitimate
+  // re-import for ever, and a delete without a tombstone is the bug above.
+  await db.transaction(async (tx) => {
+    await tx
       .insert(importSuppressions)
       .values({ incidentId: id, reason: 'deleted_by_editor' })
       .onConflictDoNothing();
-  }
-
-  await db.delete(incidents).where(eq(incidents.id, id));
+    await tx.delete(incidents).where(eq(incidents.id, id));
+  });
 }
 
 export async function addIncidentSource(

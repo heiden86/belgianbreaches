@@ -257,6 +257,19 @@ export default async function IncidentPage({
                 {incident.description}
               </p>
             ) : null}
+            {/*
+              The limit the source put on its own account, kept where the
+              account is rather than in a footnote. "The cause has not been
+              given" is the part a reader needs in order to read everything
+              above it correctly, and it is the first thing lost when a record
+              is summarised onward.
+            */}
+            {incident.sourceCaveat ? (
+              <p className="mt-4 border-l-2 border-amber-500/40 pl-3 text-sm leading-relaxed text-mist-400">
+                <span className="font-medium text-mist-200">{t.incident.sourceCaveat} : </span>
+                {incident.sourceCaveat}
+              </p>
+            ) : null}
           </section>
 
           <EditorialTrail updates={incident.updates} locale={locale} />

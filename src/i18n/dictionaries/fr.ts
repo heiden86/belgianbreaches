@@ -263,6 +263,7 @@ export const fr: Dictionary = {
       "Cet incident repose actuellement sur la revendication d'un groupe de rançongiciel et n'a pas été confirmé de façon indépendante.",
     summary: 'Résumé',
     whatIsKnown: 'Ce que l’on sait',
+    sourceCaveat: 'Ce que la source ne dit pas',
     chronology: 'Chronologie',
     timeline: 'Fil du temps',
     attackDate: "Date de l'attaque",

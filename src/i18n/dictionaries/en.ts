@@ -263,6 +263,7 @@ export const en = {
       'This incident is currently based on a ransomware-group claim and has not been independently confirmed.',
     summary: 'Summary',
     whatIsKnown: 'What is known',
+    sourceCaveat: 'What the source stops short of saying',
     chronology: 'Chronology',
     timeline: 'Timeline',
     attackDate: 'Attack date',

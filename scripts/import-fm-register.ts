@@ -319,6 +319,17 @@ async function main(): Promise<void> {
 
     let isNew = false;
     if (!existing) {
+      // Re-read rather than trust the set loaded at startup: a run over a few
+      // hundred records takes long enough for an editor to delete one while it
+      // is in flight, and the record they deleted would be the one recreated.
+      const [tombstone] = await db
+        .select({ id: importSuppressions.incidentId })
+        .from(importSuppressions)
+        .where(eq(importSuppressions.incidentId, incidentId));
+      if (tombstone) {
+        suppressed.add(incidentId);
+        continue;
+      }
       await db.insert(incidents).values({ ...values, importFingerprint: fingerprint }).onConflictDoNothing();
       createdIncidents += 1;
       isNew = true;

@@ -264,6 +264,7 @@ export const nl: Dictionary = {
       'Dit incident berust momenteel op de claim van een gijzelsoftwaregroep en is niet onafhankelijk bevestigd.',
     summary: 'Samenvatting',
     whatIsKnown: 'Wat bekend is',
+    sourceCaveat: 'Wat de bron niet zegt',
     chronology: 'Chronologie',
     timeline: 'Tijdlijn',
     attackDate: 'Datum van de aanval',

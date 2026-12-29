@@ -81,6 +81,14 @@ export function IncidentCard({
 
       <p className="line-clamp-2 text-sm text-mist-400">{incident.shortDescription}</p>
 
+      {/* On the card too, not only on the record: a reader who never opens it
+          should still see where the account stops. */}
+      {incident.sourceCaveat ? (
+        <p className="line-clamp-2 border-l-2 border-amber-500/40 pl-2 text-xs leading-relaxed text-mist-500">
+          {incident.sourceCaveat}
+        </p>
+      ) : null}
+
       {incident.peopleImpacted !== null ? (
         <ImpactFigure
           peopleImpacted={incident.peopleImpacted}

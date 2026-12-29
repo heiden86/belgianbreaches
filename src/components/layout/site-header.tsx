@@ -62,8 +62,10 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         <div className="ml-auto flex items-center gap-2">
           <SearchCommand locale={locale} />
           <LanguageSwitcher locale={locale} className="hidden sm:flex" />
+          {/* Points at the collection console, not the email alerts it used to
+              reach: "live feed" sent readers to a subscription form. */}
           <Link
-            href={localePath(locale, '/alerts')}
+            href={localePath(locale, '/live')}
             className="hidden items-center gap-1.5 rounded border border-white/10 px-2.5 py-1.5 text-xs text-mist-400 transition-colors hover:border-accent-500/40 hover:text-accent-500 sm:flex"
           >
             <Activity className="size-3.5" aria-hidden />
