@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNotNull, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
 import { ingestionRuns, rawFeedItems, sources } from '@/lib/db/schema';
@@ -76,8 +76,30 @@ export async function updateSource(id: string, patch: Partial<SourceInput>): Pro
   return (row as Source) ?? null;
 }
 
+/**
+ * Delete a source.
+ *
+ * Refuses one whose items became records. `raw_feed_items.source_id` cascades,
+ * so this would otherwise delete every row the source collected -- including
+ * the ones published records were built from -- and walk straight past the
+ * guard in deleteRawItem. Same reasoning as there: those rows are provenance,
+ * and the rows flagged against them stay hidden only while they exist.
+ *
+ * Disabling the source stops it collecting and keeps its history.
+ */
 export async function deleteSource(id: string): Promise<void> {
   const db = await getDb();
+  const [promoted] = await db
+    .select({ id: rawFeedItems.id })
+    .from(rawFeedItems)
+    .where(and(eq(rawFeedItems.sourceId, id), isNotNull(rawFeedItems.incidentId)))
+    .limit(1);
+  if (promoted) {
+    throw new Error(
+      'Items from this source were promoted to records. Disable the source instead -- ' +
+        'deleting it would take those records’ provenance with it.',
+    );
+  }
   await db.delete(sources).where(eq(sources.id, id));
 }
 

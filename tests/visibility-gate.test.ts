@@ -312,6 +312,14 @@ describe('a withdrawal reaches both sides of a flag', () => {
     );
   });
 
+  it('refuses to delete the source those rows came from', async () => {
+    // source_id cascades, so deleting the source would wipe the promoted rows
+    // too and walk straight past the guard above.
+    await expect(m.sources.deleteSource(incidentSourceId)).rejects.toThrow(
+      /Disable the source instead/,
+    );
+  });
+
   it('still deletes an ordinary unpromoted row', async () => {
     const id = await addItem(incidentSourceId, 'gate-guard-c', 'Junk row');
     await m.raw.deleteRawItem(id);

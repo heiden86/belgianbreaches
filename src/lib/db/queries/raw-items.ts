@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, ilike, or, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, ilike, isNull, or, sql, type SQL } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
 import { atOrAfter, atOrBefore, normalizePagination, toPaged, visibleRawItem, type Paged, type Pagination, type RawItemFilters } from '@/lib/db/filters';
@@ -154,17 +154,26 @@ export async function updateRawItem(
  */
 export async function deleteRawItem(id: string): Promise<void> {
   const db = await getDb();
+  // The condition is part of the delete rather than a check before it: a
+  // promotion landing in between would otherwise pass the check and delete a
+  // row that had become a record's provenance.
+  const deleted = await db
+    .delete(rawFeedItems)
+    .where(and(eq(rawFeedItems.id, id), isNull(rawFeedItems.incidentId)))
+    .returning({ id: rawFeedItems.id });
+  if (deleted.length > 0) return;
+
   const [row] = await db
-    .select({ incidentId: rawFeedItems.incidentId })
+    .select({ id: rawFeedItems.id })
     .from(rawFeedItems)
     .where(eq(rawFeedItems.id, id));
-  if (row?.incidentId) {
+  if (row) {
     throw new Error(
       'This item was promoted to a record. Delete the record instead -- removing the item ' +
         'would strip the record of its provenance and un-hide anything flagged against it.',
     );
   }
-  await db.delete(rawFeedItems).where(eq(rawFeedItems.id, id));
+  // Already gone: deleting what is not there is the caller's intended state.
 }
 
 export async function countRawByStatus(): Promise<Record<RawItemStatus, number>> {
