@@ -4,6 +4,7 @@ import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres, { type Sql } from 'postgres';
 
 import { schema } from './schema';
+import { sslFor } from './ssl';
 
 /**
  * Deliberately the driver-agnostic drizzle type rather than the postgres.js one:
@@ -34,6 +35,9 @@ const CONNECTION_OPTIONS = {
   prepare: false,
 } as const;
 
+/** TLS is decided from the host, never left to the connection string — see ssl.ts. */
+const optionsFor = (url: string) => ({ ...CONNECTION_OPTIONS, ssl: sslFor(url) });
+
 let cachedSql: Sql | undefined;
 let cachedDb: Database | undefined;
 
@@ -50,7 +54,8 @@ function connectionString(): string {
 
 export async function getDb(): Promise<Database> {
   if (!cachedDb) {
-    cachedSql ??= postgres(connectionString(), CONNECTION_OPTIONS);
+    const url = connectionString();
+    cachedSql ??= postgres(url, optionsFor(url));
     cachedDb = drizzle(cachedSql, { schema });
   }
   return cachedDb;

@@ -17,6 +17,8 @@ import { join } from 'node:path';
 import { config as loadEnv } from 'dotenv';
 import postgres from 'postgres';
 
+import { sslFor } from '../src/lib/db/ssl';
+
 loadEnv({ path: '.env.local' });
 loadEnv({ path: '.env' });
 
@@ -35,7 +37,8 @@ async function main(): Promise<void> {
 
   // `max: 1` keeps the statements in one session: migrations are ordered, and a
   // pooled second connection could run a later file against an earlier schema.
-  const sql = postgres(url, { max: 1, prepare: false, onnotice: () => {} });
+  // TLS comes from the host, not from the URL's sslmode — see src/lib/db/ssl.ts.
+  const sql = postgres(url, { max: 1, prepare: false, ssl: sslFor(url), onnotice: () => {} });
 
   try {
     await sql`
