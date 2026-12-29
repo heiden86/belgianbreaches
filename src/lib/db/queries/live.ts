@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, isNull, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, inArray, isNull, or, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
 import { incidents, organizations, rawFeedItems, sources, threatActors } from '@/lib/db/schema';
@@ -18,8 +18,14 @@ import type { RawItemStatus, Source } from '@/types';
  * of this file had none, which put rejected items and outbound links on the
  * homepage, a page that is indexed where /claims deliberately is not:
  *
- *  - Rejected items are excluded. IGNORED, IRRELEVANT and MERGED are decisions
- *    an editor made; showing them as fresh arrivals misrepresents the decision.
+ *  - Visibility is an allowlist, not a denylist. A row shows if nobody has
+ *    judged it yet (NEW, REVIEWING — exactly what /claims publishes) or if it
+ *    became a record that is actually PUBLISHED. Everything else is hidden by
+ *    construction, which is the point: the first version excluded the three
+ *    rejected statuses and so still showed an ACCEPTED row whose incident had
+ *    since been REDACTED — a record withdrawn precisely so the organisation
+ *    stops being named, with the organisation still named here. A denylist
+ *    also silently admits every status added later.
  *  - Duplicates are excluded, so one event collected from three feeds is one
  *    line rather than three.
  *  - Demonstration rows are excluded. They carry a reserved id prefix and must
@@ -76,8 +82,13 @@ export interface LiveSnapshot {
   lastCollectionAt: Date | null;
 }
 
-/** Statuses that mean an editor looked and said no. */
-const REJECTED: RawItemStatus[] = ['IGNORED', 'IRRELEVANT', 'MERGED'];
+/**
+ * Collected, nobody has judged it yet — the same pair /claims publishes.
+ *
+ * An allowlist on purpose. Anything an editor has acted on is visible here only
+ * through its incident, and only while that incident is PUBLISHED.
+ */
+const UNJUDGED: RawItemStatus[] = ['NEW', 'REVIEWING'];
 
 const since = (hours: number) => new Date(Date.now() - hours * 3_600_000);
 
@@ -103,7 +114,10 @@ export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> 
       .leftJoin(incidents, eq(incidents.id, rawFeedItems.incidentId))
       .where(
         and(
-          notInArray(rawFeedItems.status, REJECTED),
+          or(
+            inArray(rawFeedItems.status, UNJUDGED),
+            eq(incidents.status, 'PUBLISHED'),
+          ),
           isNull(rawFeedItems.duplicateOfId),
           sql`${rawFeedItems.externalId} not like 'demo-%'`,
         ),
