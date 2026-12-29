@@ -1,3 +1,8 @@
+import { readFileSync } from 'node:fs';
+import { rootCertificates } from 'node:tls';
+
+import { SUPABASE_ROOT_2021_CA } from './ca-certificates';
+
 /**
  * TLS policy for the Postgres connection.
  *
@@ -28,12 +33,22 @@
  *     database still runs without certificates, and every other host is
  *     verified in full.
  *
- * Verification is the default for a remote host because `require` stops only
- * passive interception: it accepts any certificate, including one presented by
- * a machine in the middle. Both Neon's and Supabase's pooled endpoints use
- * publicly trusted certificates, so verification costs nothing there.
+ * Verification means the full chain and hostname are checked. `require` would
+ * stop only passive interception: it accepts any certificate, including one
+ * presented by a machine in the middle.
+ *
+ * Verification is checked against the system store plus the extra roots in
+ * {@link ca-certificates}, because Supabase signs its Postgres endpoints with
+ * its own CA rather than a publicly trusted one. An operator can add another
+ * through DATABASE_CA_CERT, as inline PEM or a path to one.
  */
-export type SslSetting = false | 'require' | 'verify-full';
+export type SslSetting = false | 'require' | VerifiedTls;
+
+/** Node TLS options that verify the chain and the hostname. */
+export interface VerifiedTls {
+  rejectUnauthorized: true;
+  ca: string[];
+}
 
 const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
 
@@ -64,6 +79,40 @@ function queryParamAll(url: string, name: string): string[] {
 /** Opt-out of certificate checking, deliberately not expressible in a URL. */
 function insecureOptIn(): boolean {
   return process.env.DATABASE_TLS_INSECURE?.trim() === '1';
+}
+
+/** An operator-supplied root, given inline or as a path to a PEM file. */
+function operatorCa(): string | null {
+  const value = process.env.DATABASE_CA_CERT?.trim();
+  if (!value) return null;
+  if (value.startsWith('-----BEGIN')) return value;
+  try {
+    return readFileSync(value, 'utf8');
+  } catch (cause) {
+    // Refusing here is the point: carrying on would fall back to a trust store
+    // the operator has already said is not the right one.
+    throw new Error(`DATABASE_CA_CERT points at ${value}, which could not be read.`, { cause });
+  }
+}
+
+let trustStore: string[] | null = null;
+
+/**
+ * The system roots plus the extra ones. Appending rather than replacing keeps
+ * publicly trusted providers working while adding the private CAs that managed
+ * Postgres hosts actually use.
+ */
+function verifying(): VerifiedTls {
+  if (!trustStore) {
+    const extra = [SUPABASE_ROOT_2021_CA, operatorCa()].filter((pem): pem is string => pem !== null);
+    trustStore = [...rootCertificates, ...extra];
+  }
+  return { rejectUnauthorized: true, ca: trustStore };
+}
+
+/** Test seam: the trust store is cached, and DATABASE_CA_CERT is read once. */
+export function resetTrustStoreForTests(): void {
+  trustStore = null;
 }
 
 /**
@@ -98,6 +147,11 @@ export function isLoopback(url: string): boolean {
   return hosts.every((host) => LOOPBACK_HOSTS.has(host.toLowerCase()));
 }
 
+/** True when the setting checks the certificate chain. */
+export function verifies(setting: SslSetting): boolean {
+  return typeof setting === 'object' && setting.rejectUnauthorized;
+}
+
 export function sslFor(url: string): SslSetting {
   const declared = [
     ...new Set(queryParamAll(url, 'sslmode').map((value) => value.trim().toLowerCase())),
@@ -119,9 +173,9 @@ export function sslFor(url: string): SslSetting {
   }
 
   // An explicit request to verify is honoured anywhere, local included.
-  if (mode && VERIFYING.has(mode)) return 'verify-full';
+  if (mode && VERIFYING.has(mode)) return verifying();
 
   if (isLoopback(url)) return mode === 'require' ? 'require' : false;
 
-  return insecureOptIn() ? 'require' : 'verify-full';
+  return insecureOptIn() ? 'require' : verifying();
 }
