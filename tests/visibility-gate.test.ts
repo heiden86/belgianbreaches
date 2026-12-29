@@ -247,6 +247,62 @@ describe('a withdrawal reaches what was flagged against it', () => {
   });
 });
 
+describe('a withdrawal reaches both sides of a flag', () => {
+  it('hides the earlier row when the later one is promoted and withdrawn', async () => {
+    // The mirror case. Which row the engine called the original is an accident
+    // of arrival order, so checking one direction only left this open.
+    const earlier = await addItem(incidentSourceId, 'gate-mirror-a', 'Depot named first');
+    const later = await addItem(incidentSourceId, 'gate-mirror-b', 'Depot named later');
+    await m.raw.updateRawItem(later, { duplicateOfId: earlier, possibleDuplicate: true });
+
+    const incident = await m.incidents.createIncident(incidentShape('gate-mirror', 'Depot'));
+    await m.raw.updateRawItem(later, { status: 'ACCEPTED', incidentId: incident.id });
+
+    expect((await m.live.getLiveSnapshot(50)).arrivals.map((a) => a.title)).toContain(
+      'Depot named first',
+    );
+
+    await m.incidents.redactIncident(incident.id, {
+      reason: 'LEGAL_REQUEST',
+      note: 'Withdrawn for this test.',
+    });
+
+    expect((await m.live.getLiveSnapshot(50)).arrivals.map((a) => a.title)).not.toContain(
+      'Depot named first',
+    );
+  });
+
+  it('keeps it hidden when the record is deleted outright', async () => {
+    // incident_id carries no foreign key, so a delete leaves it dangling. An
+    // inner join found no record and read that as nothing to hide.
+    const original = await addItem(incidentSourceId, 'gate-del-a', 'Surgery named once');
+    const flagged = await addItem(incidentSourceId, 'gate-del-b', 'Surgery named twice');
+    await m.raw.updateRawItem(flagged, { duplicateOfId: original, possibleDuplicate: true });
+
+    const incident = await m.incidents.createIncident(incidentShape('gate-del', 'Surgery'));
+    await m.raw.updateRawItem(original, { status: 'ACCEPTED', incidentId: incident.id });
+    await m.incidents.redactIncident(incident.id, {
+      reason: 'LEGAL_REQUEST',
+      note: 'Withdrawn for this test.',
+    });
+    await m.incidents.deleteIncident(incident.id);
+
+    expect((await m.live.getLiveSnapshot(50)).arrivals.map((a) => a.title)).not.toContain(
+      'Surgery named twice',
+    );
+  });
+
+  it('still shows a row flagged against a never-promoted original', async () => {
+    const original = await addItem(incidentSourceId, 'gate-plain-a', 'Bakery listed');
+    const flagged = await addItem(incidentSourceId, 'gate-plain-b', 'Bakery listed elsewhere');
+    await m.raw.updateRawItem(flagged, { duplicateOfId: original, possibleDuplicate: true });
+
+    expect((await m.live.getLiveSnapshot(50)).arrivals.map((a) => a.title)).toContain(
+      'Bakery listed elsewhere',
+    );
+  });
+});
+
 describe('advisory and incident sources', () => {
   it('keeps advisories out of the incident feed', async () => {
     await addItem(advisorySourceId, 'gate-advisory', 'Patch your Fortinet appliance');

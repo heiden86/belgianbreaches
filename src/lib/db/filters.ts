@@ -232,21 +232,39 @@ export function visibleRawItem(): SQL {
     // fixed for, where decision 349 disappears because something happened to
     // warning 354.
     //
-    // Known limit: one hop. Flags chain -- 341 against 349, 349 against 354 --
-    // so withdrawing 354's record hides 349 and leaves 341. Walking the
-    // cluster recursively would close that and would also mean one withdrawal
-    // can hide a chain of rows whose only link is a heuristic that is wrong
-    // far more often than it is right on this data. Doing it properly means
+    // Both directions. A flag is an undirected claim that two rows are one
+    // event, and which of them the dedupe engine happened to call the original
+    // is an accident of arrival order. Checking only the row this one points
+    // at left the mirror case open: promote and withdraw the *later* row and
+    // the earlier one, still unjudged, goes on naming the organisation.
+    //
+    // A missing record counts as not public. `raw_feed_items.incident_id`
+    // carries no foreign key (schema.ts), so hard-deleting a record leaves the
+    // id dangling rather than null -- an inner join here found nothing, which
+    // read as "nothing to hide" for the one case where the record was removed
+    // outright. Hence the left join and `is distinct from`, with
+    // `incident_id is not null` so rows flagged against a never-promoted
+    // original stay visible.
+    //
+    // Known limit: one hop each way. Flags chain -- 341 against 349, 349
+    // against 354 -- so withdrawing 354's record reaches 349 and not 341.
+    // Walking the cluster recursively would close that and would also mean one
+    // withdrawal can hide a chain of rows whose only link is a heuristic that
+    // is wrong far more often than right on this data. Doing it properly means
     // resolving the cluster when an editor withdraws, once and visibly, rather
     // than re-deriving it on every public read; that is a schema change and it
     // is not done.
     sql`not exists (
       select 1
       from ${rawFeedItems} as flagged_against
-      join ${incidents} as flagged_against_record
+      left join ${incidents} as flagged_against_record
         on flagged_against_record.id = flagged_against.incident_id
-      where flagged_against.id = ${rawFeedItems.duplicateOfId}
-        and flagged_against_record.status <> 'PUBLISHED'
+      where (
+          flagged_against.id = ${rawFeedItems.duplicateOfId}
+          or flagged_against.duplicate_of_id = ${rawFeedItems.id}
+        )
+        and flagged_against.incident_id is not null
+        and flagged_against_record.status is distinct from 'PUBLISHED'
     )`,
     // Fixtures never reach a reader, whatever else is true of them.
     sql`${rawFeedItems.externalId} not ilike 'demo-%'`,
