@@ -232,6 +232,14 @@ export const incidents = pgTable(
     dataClaimed: boolean('data_claimed').notNull().default(false),
     dataVolume: text('data_volume'),
     servicesImpacted: text('services_impacted'),
+    /**
+     * The limit the source itself put on its account — "the cause has not been
+     * given", "no sign the data has been read". Rendered beside the record, not
+     * folded into the description: a hedge that reads as prose stops being a
+     * hedge. Null when the source stated none, which is not the same as the
+     * source being sure.
+     */
+    sourceCaveat: text('source_caveat'),
     /** People whose data is affected. Null when no figure is available. */
     peopleImpacted: integer('people_impacted'),
     /** Where that figure comes from — never conflate a claim with a count. */
