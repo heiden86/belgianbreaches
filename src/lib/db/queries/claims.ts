@@ -1,6 +1,7 @@
-import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, sql, type SQL } from 'drizzle-orm';
+import { and, desc, eq, inArray, isNotNull, isNull, sql, type SQL } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
+import { atOrAfter, atOrBefore } from '@/lib/db/filters';
 import { incidents, rawFeedItems, sources } from '@/lib/db/schema';
 import type { RawItemStatus } from '@/types';
 
@@ -110,8 +111,8 @@ export async function countUnreviewedClaims(range: ClaimCountRange = {}): Promis
     inArray(rawFeedItems.status, UNREVIEWED),
     isNull(rawFeedItems.duplicateOfId),
   ];
-  if (range.from) conditions.push(gte(claimDate, range.from));
-  if (range.to) conditions.push(lte(claimDate, range.to));
+  if (range.from) conditions.push(atOrAfter(claimDate, range.from));
+  if (range.to) conditions.push(atOrBefore(claimDate, range.to));
 
   const [row] = await db
     .select({ value: sql<number>`count(*)` })

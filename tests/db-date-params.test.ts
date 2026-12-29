@@ -21,10 +21,13 @@ import { describe, expect, it } from 'vitest';
  * check is on source text because no runtime here can tell the difference.
  */
 const QUERY_DIR = join(process.cwd(), 'src/lib/db/queries');
+const FEED_DIR = join(process.cwd(), 'src/lib/feeds');
 
-const sources = readdirSync(QUERY_DIR)
-  .filter((name) => name.endsWith('.ts'))
-  .map((name) => ({ name, text: readFileSync(join(QUERY_DIR, name), 'utf8') }));
+const sources = [QUERY_DIR, FEED_DIR].flatMap((dir) =>
+  readdirSync(dir)
+    .filter((name) => name.endsWith('.ts'))
+    .map((name) => ({ name, text: readFileSync(join(dir, name), 'utf8') })),
+);
 
 describe('date parameters reaching the driver', () => {
   it('reads the query modules', () => {
@@ -32,8 +35,15 @@ describe('date parameters reaching the driver', () => {
   });
 
   it.each(sources)('$name compares expressions through atOrAfter/atOrBefore', ({ text }) => {
-    // gte(incidentDate(), date) has no column, so no mapper, so no type.
-    const offenders = text.match(/\b(?:gte|lte|lt|gt)\(\s*\w+\(\)/g) ?? [];
+    // The rule is about what the operand IS, not how it is spelled: drizzle can
+    // only type the value when the left side is a real column. An earlier
+    // version of this check looked for a call -- gte(incidentDate(), …) -- and
+    // sailed past gte(claimDate, …), where the same expression sits in a
+    // variable. So the operand must look like table.column; anything else is an
+    // expression and belongs in atOrAfter/atOrBefore.
+    const offenders = [...text.matchAll(/\b(?:gte|lte|lt|gt)\(\s*([^,)]+),/g)]
+      .map((match) => (match[1] ?? "").trim())
+      .filter((operand) => !/^\w+\.\w+$/.test(operand));
     expect(offenders).toEqual([]);
   });
 
