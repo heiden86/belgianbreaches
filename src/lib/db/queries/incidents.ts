@@ -15,6 +15,7 @@ import {
   sources as sourcesTable,
   tags as tagsTable,
   threatActors,
+  importSuppressions,
 } from '@/lib/db/schema';
 import { randomId } from '@/lib/utils/hash';
 import type {
@@ -340,6 +341,23 @@ export async function updateIncident(
 
 export async function deleteIncident(id: string): Promise<void> {
   const db = await getDb();
+
+  // A record an importer created has to leave a tombstone behind, or deleting
+  // it only lasts until the next run: the importer keys on an upstream id and
+  // cannot tell a record it has never seen from one somebody removed. Written
+  // before the delete, so a failure here stops the deletion rather than
+  // silently producing a removal that will undo itself overnight.
+  const [row] = await db
+    .select({ importFingerprint: incidents.importFingerprint })
+    .from(incidents)
+    .where(eq(incidents.id, id));
+  if (row?.importFingerprint) {
+    await db
+      .insert(importSuppressions)
+      .values({ incidentId: id, reason: 'deleted_by_editor' })
+      .onConflictDoNothing();
+  }
+
   await db.delete(incidents).where(eq(incidents.id, id));
 }
 

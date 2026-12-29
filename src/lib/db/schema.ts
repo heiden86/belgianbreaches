@@ -502,6 +502,23 @@ export const incidentTags = pgTable(
   }),
 );
 
+/**
+ * Tombstones for imported records an editor deleted.
+ *
+ * Deleting an imported incident is a hard delete, and an importer keyed on an
+ * upstream id cannot distinguish a record it has never seen from one somebody
+ * removed deliberately — both look new. The delete writes a row here and the
+ * importer consults it before inserting, so a removal survives the next run
+ * instead of lasting until 05:17.
+ */
+export const importSuppressions = pgTable('import_suppressions', {
+  /** The id the importer derives from the upstream id — stable across runs. */
+  incidentId: text('incident_id').primaryKey(),
+  sourceId: text('source_id'),
+  reason: text('reason'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 export const auditLogs = pgTable(
   'audit_logs',
   {

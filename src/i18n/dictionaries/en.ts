@@ -213,6 +213,9 @@ export const en = {
     kpiNoConfirmedFigure: (orgs: number) => `no confirmed figure yet · ${orgs} organisations tracked`,
     feed: 'Feed',
     latestIncidents: 'Latest incidents',
+    liveStripTitle: 'Live collection',
+    liveStripBody: (n: number) => `${n} items collected in the last 24 hours, raw and unreviewed.`,
+    openLiveFeed: 'Open the feed',
     allIncidents: 'All incidents',
     emptyTitle: 'No published incident yet',
     emptyDescription:

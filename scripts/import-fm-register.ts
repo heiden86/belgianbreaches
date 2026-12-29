@@ -39,6 +39,7 @@ import { getDb } from '../src/lib/db/client';
 import { fingerprintOf, refreshVerdict } from '../src/lib/editorial/import-refresh';
 import { safeUrlOrNull } from '../src/lib/security/url-guard';
 import {
+  importSuppressions,
   incidentSources,
   incidents,
   organizations,
@@ -219,12 +220,20 @@ async function main(): Promise<void> {
       set: { lastSuccessAt: new Date(), updatedAt: new Date() },
     });
 
+  // Records an editor deleted outright. Deletion from the admin is a hard
+  // delete, so without this the next run simply recreates them.
+  const suppressed = new Set(
+    (await db.select({ id: importSuppressions.incidentId }).from(importSuppressions)).map((r) => r.id),
+  );
+  if (suppressed.size > 0) console.log(`[fm] ${suppressed.size} record(s) suppressed by an editor`);
+
   const unmapped = new Set<string>();
   let createdIncidents = 0;
   let updatedIncidents = 0;
   let createdOrgs = 0;
   let preserved = 0;
   let droppedUrls = 0;
+  let citationsHeld = 0;
 
   for (const row of rows) {
     const { sector, type, unconfirmed } = classify(row.tags);
@@ -306,17 +315,26 @@ async function main(): Promise<void> {
       .from(incidents)
       .where(eq(incidents.id, incidentId));
 
+    if (suppressed.has(incidentId)) continue;
+
+    let isNew = false;
     if (!existing) {
       await db.insert(incidents).values({ ...values, importFingerprint: fingerprint }).onConflictDoNothing();
       createdIncidents += 1;
+      isNew = true;
     } else {
       const verdict = refreshVerdict({
         status: existing.status,
         ownedText: [existing.shortDescription, existing.description, existing.sourceCaveat],
         importFingerprint: existing.importFingerprint,
+        incomingText: [values.shortDescription, values.description, values.sourceCaveat],
       });
       if (verdict !== 'refresh') {
+        // Citations are part of the record, so a preserved record keeps the
+        // ones it has. Writing sources onto a withdrawn or rewritten incident
+        // would walk straight around the check above.
         preserved += 1;
+        continue;
       } else {
         // Narrow on purpose: verification status and title stay as they are, so
         // an editor who raised a record does not find it demoted overnight.
@@ -348,16 +366,25 @@ async function main(): Promise<void> {
         if (c.url === null) droppedUrls += 1;
         return c.url !== null;
       });
-    const existingUrls = new Set(
-      (
-        await db
-          .select({ url: incidentSources.url })
-          .from(incidentSources)
-          .where(eq(incidentSources.incidentId, incidentId))
-      ).map((r) => r.url),
-    );
+    // Only on creation. An editor can delete a citation from the admin, and the
+    // deletion leaves nothing behind to recognise it by — so re-adding "missing"
+    // URLs on every run would quietly restore every link they removed, which on
+    // this platform could mean restoring a link to a leak site. The cost is that
+    // sources the register adds later do not arrive on their own; the run says
+    // how many are waiting so somebody can look.
+    if (!isNew) {
+      const seenUrls = new Set(
+        (
+          await db
+            .select({ url: incidentSources.url })
+            .from(incidentSources)
+            .where(eq(incidentSources.incidentId, incidentId))
+        ).map((r) => r.url),
+      );
+      citationsHeld += citations.filter((c) => !seenUrls.has(c.url)).length;
+      continue;
+    }
     for (const [i, { url, name }] of citations.entries()) {
-      if (existingUrls.has(url)) continue;
       await db
         .insert(incidentSources)
         .values({
@@ -378,6 +405,9 @@ async function main(): Promise<void> {
     console.log(`[fm] tags treated as countries: ${[...unmapped].sort().join(', ')}`);
   }
   if (droppedUrls > 0) console.log(`[fm] ${droppedUrls} source URL(s) rejected by the URL guard`);
+  if (citationsHeld > 0) {
+    console.log(`[fm] ${citationsHeld} upstream citation(s) not added to existing records — review by hand`);
+  }
   console.log(
     `[fm] ${createdIncidents} incidents created, ${updatedIncidents} refreshed, ` +
       `${preserved} left untouched (edited or withdrawn), ${createdOrgs} organisations created`,

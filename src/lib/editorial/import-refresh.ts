@@ -38,15 +38,23 @@ export interface ExistingRecord {
   ownedText: Array<string | null | undefined>;
   /** What the importer recorded writing last time, or null if never. */
   importFingerprint: string | null;
+  /** What the register says now — needed only when there is no fingerprint. */
+  incomingText: Array<string | null | undefined>;
 }
 
 export function refreshVerdict(existing: ExistingRecord): RefreshVerdict {
   if (existing.status !== 'PUBLISHED') return 'preserve-withdrawn';
 
-  // No fingerprint means the record predates fingerprinting, not that it is
-  // untouched — but refusing to refresh those for ever would freeze the whole
-  // back catalogue, so they are refreshed once and fingerprinted on the way.
-  if (!existing.importFingerprint) return 'refresh';
+  if (!existing.importFingerprint) {
+    // No fingerprint means we do not know whether anyone has been in this
+    // record, and "do not know" must not resolve to "go ahead" in a check whose
+    // only job is protecting edits. A record that still matches the register
+    // verbatim is demonstrably untouched and can be refreshed and stamped;
+    // anything else is left alone and reported, and an editor can clear it.
+    return fingerprintOf(existing.ownedText) === fingerprintOf(existing.incomingText)
+      ? 'refresh'
+      : 'preserve-edited';
+  }
 
   return fingerprintOf(existing.ownedText) === existing.importFingerprint
     ? 'refresh'

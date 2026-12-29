@@ -212,6 +212,10 @@ export const fr: Dictionary = {
     kpiNoConfirmedFigure: (orgs: number) => `aucun chiffre confirmé à ce jour · ${orgs} organisations suivies`,
     feed: 'Flux',
     latestIncidents: 'Derniers incidents',
+    liveStripTitle: 'Collecte en direct',
+    liveStripBody: (n: number) =>
+      `${n} éléments collectés ces dernières 24 heures, bruts et non vérifiés.`,
+    openLiveFeed: 'Ouvrir le flux',
     allIncidents: 'Tous les incidents',
     emptyTitle: 'Aucun incident publié pour le moment',
     emptyDescription:

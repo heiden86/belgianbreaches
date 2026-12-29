@@ -16,6 +16,7 @@ describe('what a nightly importer may rewrite', () => {
         status: 'PUBLISHED',
         ownedText: TEXT,
         importFingerprint: fingerprintOf(TEXT),
+        incomingText: TEXT,
       }),
     ).toBe('refresh');
   });
@@ -24,7 +25,12 @@ describe('what a nightly importer may rewrite', () => {
     'leaves a %s record alone even when its text still matches',
     (status) => {
       expect(
-        refreshVerdict({ status, ownedText: TEXT, importFingerprint: fingerprintOf(TEXT) }),
+        refreshVerdict({
+          status,
+          ownedText: TEXT,
+          importFingerprint: fingerprintOf(TEXT),
+          incomingText: TEXT,
+        }),
       ).toBe('preserve-withdrawn');
     },
   );
@@ -37,6 +43,7 @@ describe('what a nightly importer may rewrite', () => {
         status: 'REDACTED',
         ownedText: ['anything at all'],
         importFingerprint: null,
+        incomingText: TEXT,
       }),
     ).toBe('preserve-withdrawn');
   });
@@ -47,6 +54,7 @@ describe('what a nightly importer may rewrite', () => {
         status: 'PUBLISHED',
         ownedText: ['An editor rewrote this summary.', null, 'No sign the data was read.'],
         importFingerprint: fingerprintOf(TEXT),
+        incomingText: TEXT,
       }),
     ).toBe('preserve-edited');
   });
@@ -59,14 +67,34 @@ describe('what a nightly importer may rewrite', () => {
         status: 'PUBLISHED',
         ownedText: [TEXT[0], null, 'The organisation has since confirmed the breach.'],
         importFingerprint: fingerprintOf(TEXT),
+        incomingText: TEXT,
       }),
     ).toBe('preserve-edited');
   });
 
-  it('refreshes a record written before fingerprinting existed', () => {
+  it('refreshes an unfingerprinted record that still matches the register', () => {
     expect(
-      refreshVerdict({ status: 'PUBLISHED', ownedText: TEXT, importFingerprint: null }),
+      refreshVerdict({
+        status: 'PUBLISHED',
+        ownedText: TEXT,
+        importFingerprint: null,
+        incomingText: TEXT,
+      }),
     ).toBe('refresh');
+  });
+
+  it('preserves an unfingerprinted record that no longer matches', () => {
+    // Unknown must not resolve to "go ahead" in a check whose only job is
+    // protecting edits: a legacy record someone rewrote has no fingerprint to
+    // prove it, and refreshing it anyway would be the one case that matters.
+    expect(
+      refreshVerdict({
+        status: 'PUBLISHED',
+        ownedText: ['An editor rewrote this long before fingerprints existed.'],
+        importFingerprint: null,
+        incomingText: TEXT,
+      }),
+    ).toBe('preserve-edited');
   });
 
   it('does not confuse a null field with an empty one', () => {

@@ -213,6 +213,10 @@ export const nl: Dictionary = {
       `nog geen bevestigd cijfer · ${orgs} organisaties gevolgd`,
     feed: 'Feed',
     latestIncidents: 'Recentste incidenten',
+    liveStripTitle: 'Live verzameling',
+    liveStripBody: (n: number) =>
+      `${n} items verzameld in de afgelopen 24 uur, ruw en niet geverifieerd.`,
+    openLiveFeed: 'Open de stroom',
     allIncidents: 'Alle incidenten',
     emptyTitle: 'Nog geen gepubliceerd incident',
     emptyDescription:
