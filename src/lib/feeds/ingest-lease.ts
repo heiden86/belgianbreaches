@@ -23,7 +23,11 @@
  *    happens at most this often, which is exactly the rate we want anyway.
  *  - LEASE_SECONDS is how long a run may hold the lock. A deadline rather than
  *    a boolean, because a run that dies mid-flight — an evicted isolate, a
- *    fetch that never returns — would hold a boolean for ever.
+ *    fetch that never returns — would hold a boolean for ever. It is longer
+ *    than the interval, and longer than the route's own 60-second ceiling, so
+ *    the lock cannot expire under a run that is still working. A crashed run
+ *    is not held against collection either way: the attempt is stamped when
+ *    the lease is taken, not when the run ends.
  *  - STALE_AFTER_SECONDS is when the dashboard goes and collects again. Well
  *    under the fastest source's ten-minute poll interval, so a feed fires as
  *    soon as it is due rather than waiting for the next visitor.
@@ -35,7 +39,7 @@
 
 export const INGEST_LOCK_KEY = 'ingest';
 export const MIN_INTERVAL_SECONDS = 120;
-export const LEASE_SECONDS = 110;
+export const LEASE_SECONDS = 180;
 export const STALE_AFTER_SECONDS = 300;
 export const OUTDATED_AFTER_SECONDS = 1_200;
 

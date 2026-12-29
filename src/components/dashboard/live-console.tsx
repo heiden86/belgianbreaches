@@ -320,15 +320,17 @@ function ArrivalRow({
               {t.new}
             </span>
           ) : null}
-          <a
-            href={arrival.url}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            className="text-mist-500 transition-colors duration-200 hover:text-accent-500"
-            aria-label={t.openSource}
-          >
-            <ExternalLink className="size-3.5" aria-hidden />
-          </a>
+          {arrival.url ? (
+            <a
+              href={arrival.url}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="text-mist-500 transition-colors duration-200 hover:text-accent-500"
+              aria-label={t.openSource}
+            >
+              <ExternalLink className="size-3.5" aria-hidden />
+            </a>
+          ) : null}
         </div>
       </div>
     </li>

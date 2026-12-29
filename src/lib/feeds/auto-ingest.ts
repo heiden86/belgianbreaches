@@ -36,19 +36,25 @@ export async function readFreshness(now = new Date()): Promise<IngestFreshness> 
 }
 
 /**
- * Takes the lease, or returns false.
+ * Takes the lease, returning an owner token, or null.
  *
  * One guarded UPDATE, so two callers arriving in the same millisecond cannot
  * both win: SQLite applies them in order and the second one's WHERE no longer
  * matches. Reading then writing would race.
+ *
+ * `lastRunAt` is stamped here, at the start. The minimum interval caps how
+ * often collection *begins*; stamped at the end instead, a slow run would
+ * quietly extend it and a crashed one would record no attempt at all, so the
+ * next caller would start again immediately.
  */
-export async function claimLease(now = new Date()): Promise<boolean> {
+export async function claimLease(now = new Date()): Promise<string | null> {
   const db = await getDb();
   const nowS = unixSeconds(now);
+  const owner = crypto.randomUUID();
 
   const claimed = await db
     .update(runtimeLocks)
-    .set({ leaseUntil: nowS + LEASE_SECONDS })
+    .set({ leaseUntil: nowS + LEASE_SECONDS, owner, lastRunAt: nowS })
     .where(
       and(
         eq(runtimeLocks.key, INGEST_LOCK_KEY),
@@ -61,16 +67,23 @@ export async function claimLease(now = new Date()): Promise<boolean> {
     )
     .returning();
 
-  return claimed.length > 0;
+  return claimed.length > 0 ? owner : null;
 }
 
-/** Releases the lease and records when the run finished, whatever its outcome. */
-export async function releaseLease(result: string, now = new Date()): Promise<void> {
+/**
+ * Releases the lease, if this caller still holds it.
+ *
+ * The owner check is the point. A run whose lease expired while it was still
+ * working no longer owns the lock — another run may have taken it — and
+ * clearing it on the way out would hand a third caller a lease that is in use.
+ * Unmatched, this is a no-op, which is the correct outcome.
+ */
+export async function releaseLease(owner: string, result: string): Promise<void> {
   const db = await getDb();
   await db
     .update(runtimeLocks)
-    .set({ leaseUntil: 0, lastRunAt: unixSeconds(now), lastResult: result.slice(0, 200) })
-    .where(eq(runtimeLocks.key, INGEST_LOCK_KEY));
+    .set({ leaseUntil: 0, owner: null, lastResult: result.slice(0, 200) })
+    .where(and(eq(runtimeLocks.key, INGEST_LOCK_KEY), eq(runtimeLocks.owner, owner)));
 }
 
 /* ---------------------------------------------------------------------- */
@@ -112,7 +125,8 @@ export async function runOpportunisticIngestion(): Promise<AutoIngestResult> {
     };
   }
 
-  if (!(await claimLease())) {
+  const owner = await claimLease();
+  if (!owner) {
     // Lost the race to another caller between the read and the update.
     return {
       ran: false,
@@ -131,7 +145,10 @@ export async function runOpportunisticIngestion(): Promise<AutoIngestResult> {
     const duplicates = results.reduce((sum, r) => sum + r.duplicates, 0);
     const failed = results.filter((r) => r.status === 'ERROR').map((r) => r.sourceSlug);
 
-    await releaseLease(`ok:${created}/${results.length}${failed.length ? ` err:${failed.length}` : ''}`);
+    await releaseLease(
+      owner,
+      `ok:${created}/${results.length}${failed.length ? ` err:${failed.length}` : ''}`,
+    );
     log.info({ event: 'auto_ingestion', sources: results.length, created, duplicates, failed });
 
     return {
@@ -144,7 +161,11 @@ export async function runOpportunisticIngestion(): Promise<AutoIngestResult> {
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    await releaseLease(`fail:${message}`);
+    // A fixed code, not the error text: this row is read back by anything that
+    // can reach the database, and the text of a failure outside the per-source
+    // loop is a database error — SQL and column names. The detail belongs in
+    // the log, which is not public.
+    await releaseLease(owner, 'fail:ingestion_error');
     log.error({ event: 'auto_ingestion_failed', error: message });
     throw error;
   }

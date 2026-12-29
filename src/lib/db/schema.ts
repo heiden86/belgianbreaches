@@ -579,7 +579,18 @@ export const runtimeLocks = sqliteTable('runtime_locks', {
   key: text('key').primaryKey(),
   /** Unix seconds until which the current holder owns the lock. 0 = free. */
   leaseUntil: integer('lease_until').notNull().default(0),
-  /** Unix seconds of the last completed run, successful or not. */
+  /**
+   * Who holds it. Without this, a run whose lease expired mid-flight would
+   * still clear the lock on its way out — releasing a lease a later run had
+   * legitimately taken, and letting a third run start on top of it.
+   */
+  owner: text('owner'),
+  /**
+   * Unix seconds of the last run's *start*, not its end. The minimum interval
+   * is meant to cap how often collection begins; measured from the end, a slow
+   * run would silently extend it, and a crashed one would never record an
+   * attempt at all.
+   */
   lastRunAt: integer('last_run_at'),
   /** Short machine-readable outcome of that run, for the dashboard. */
   lastResult: text('last_result'),

@@ -24,7 +24,9 @@ export async function buildLivePayload(): Promise<LivePayload & { staleAfterSeco
     staleAfterSeconds: STALE_AFTER_SECONDS,
     collection: {
       lastRunAt: freshness.lastRunAt?.toISOString() ?? null,
-      lastResult: freshness.lastResult,
+      // `lastResult` is deliberately not published. It is useful to an operator
+      // reading the table and useless to a visitor, and an unauthenticated
+      // endpoint should carry the smallest payload that does its job.
       ageSeconds: freshness.ageSeconds,
       running: freshness.running,
       stale: freshness.stale,

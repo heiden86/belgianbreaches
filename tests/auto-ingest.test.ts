@@ -50,10 +50,23 @@ describe('claiming the collection lease', () => {
     for (let i = 0; i < 50; i += 1) expect(canClaim(state, NOW)).toBe(false);
   });
 
-  it('expires its own lease before the interval lets another run start', () => {
-    // Otherwise a crashed run would block collection for longer than the
-    // interval it was meant to enforce.
-    expect(LEASE_SECONDS).toBeLessThan(MIN_INTERVAL_SECONDS);
+  it('holds the lease past the point the interval would admit another run', () => {
+    // The reverse used to be true, which left a window: the lease expired at
+    // 110s, the interval opened at 120s, and a slow run could be joined by a
+    // second one. A crashed run is handled by stamping the attempt at claim
+    // time instead, so the lease no longer has to expire early to recover.
+    expect(LEASE_SECONDS).toBeGreaterThan(MIN_INTERVAL_SECONDS);
+  });
+
+  it('outlasts the longest run the route will allow', () => {
+    // maxDuration on /api/live/refresh is 60 s; the lock must not expire under
+    // a run the platform is still executing.
+    expect(LEASE_SECONDS).toBeGreaterThan(60);
+  });
+
+  it('keeps the lock shut for the whole lease even once the interval passes', () => {
+    const held = { leaseUntil: NOW + 1, lastRunAt: NOW - (MIN_INTERVAL_SECONDS + 999) };
+    expect(canClaim(held, NOW)).toBe(false);
   });
 });
 
@@ -93,7 +106,7 @@ describe('reporting freshness', () => {
     expect(freshnessFrom({ leaseUntil: 0, lastRunAt: NOW + 30 }, NOW).ageSeconds).toBe(0);
   });
 
-  it('carries the last outcome through for the dashboard', () => {
+  it('carries the last outcome through for an operator reading the row', () => {
     const freshness = freshnessFrom(
       { leaseUntil: 0, lastRunAt: NOW - 10, lastResult: 'ok:3/12' },
       NOW,

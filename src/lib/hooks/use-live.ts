@@ -21,7 +21,8 @@ export interface LiveArrival {
   sourceName: string | null;
   sourceSlug: string | null;
   trustLevel: string | null;
-  url: string;
+  /** Null for criminal claims: the platform publishes no link beside one. */
+  url: string | null;
   discoveredAt: string;
   publishedAt: string | null;
   belgiumScore: number;
@@ -41,7 +42,6 @@ export interface LivePayload {
   serverTime: string;
   collection: {
     lastRunAt: string | null;
-    lastResult: string | null;
     ageSeconds: number | null;
     running: boolean;
     stale: boolean;

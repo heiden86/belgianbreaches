@@ -1,9 +1,9 @@
-import { desc, eq, gte, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, isNull, notInArray, sql } from 'drizzle-orm';
 
 import { getDb } from '@/lib/db/client';
 import { incidents, organizations, rawFeedItems, sources, threatActors } from '@/lib/db/schema';
 import { sourceHealth } from '@/lib/db/queries/sources';
-import type { Source } from '@/types';
+import type { RawItemStatus, Source } from '@/types';
 
 /**
  * Everything the live dashboard reads, in one round of parallel queries.
@@ -12,6 +12,22 @@ import type { Source } from '@/types';
  * counts and twenty rows, no hydration of tags, media or data types. A poll
  * that fanned out the way `listIncidents` does would put five extra queries on
  * D1 per visitor per tick.
+ *
+ * The arrivals query carries the same editorial gate as the public claims
+ * stream (see queries/claims.ts), and for the same reasons — the first version
+ * of this file had none, which put rejected items and outbound links on the
+ * homepage, a page that is indexed where /claims deliberately is not:
+ *
+ *  - Rejected items are excluded. IGNORED, IRRELEVANT and MERGED are decisions
+ *    an editor made; showing them as fresh arrivals misrepresents the decision.
+ *  - Duplicates are excluded, so one event collected from three feeds is one
+ *    line rather than three.
+ *  - Demonstration rows are excluded. They carry a reserved id prefix and must
+ *    never be presented as a real accusation against a real organisation.
+ *  - A criminal claim carries no outbound link. The row's `url` is the named
+ *    organisation's own website — a non-sequitur beside an unverified
+ *    accusation about them — and the leak-site address is dropped at ingestion
+ *    and never stored.
  */
 
 export interface LiveArrival {
@@ -21,7 +37,8 @@ export interface LiveArrival {
   sourceSlug: string | null;
   /** OFFICIAL, CRIMINAL_CLAIM… — drives how the row is presented. */
   trustLevel: string | null;
-  url: string;
+  /** Null for criminal claims, which carry no outbound link. */
+  url: string | null;
   discoveredAt: Date;
   publishedAt: Date | null;
   belgiumScore: number;
@@ -59,6 +76,9 @@ export interface LiveSnapshot {
   lastCollectionAt: Date | null;
 }
 
+/** Statuses that mean an editor looked and said no. */
+const REJECTED: RawItemStatus[] = ['IGNORED', 'IRRELEVANT', 'MERGED'];
+
 const since = (hours: number) => new Date(Date.now() - hours * 3_600_000);
 
 export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> {
@@ -73,13 +93,21 @@ export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> 
         discoveredAt: rawFeedItems.discoveredAt,
         publishedAt: rawFeedItems.publishedAt,
         belgiumScore: rawFeedItems.belgiumScore,
-        incidentId: rawFeedItems.incidentId,
+        incidentStatus: incidents.status,
         sourceName: sources.name,
         sourceSlug: sources.slug,
         trustLevel: sources.trustLevel,
       })
       .from(rawFeedItems)
       .leftJoin(sources, eq(sources.id, rawFeedItems.sourceId))
+      .leftJoin(incidents, eq(incidents.id, rawFeedItems.incidentId))
+      .where(
+        and(
+          notInArray(rawFeedItems.status, REJECTED),
+          isNull(rawFeedItems.duplicateOfId),
+          sql`${rawFeedItems.externalId} not like 'demo-%'`,
+        ),
+      )
       .orderBy(desc(rawFeedItems.discoveredAt))
       .limit(arrivalLimit),
 
@@ -136,11 +164,14 @@ export async function getLiveSnapshot(arrivalLimit = 20): Promise<LiveSnapshot> 
       sourceName: row.sourceName,
       sourceSlug: row.sourceSlug,
       trustLevel: row.trustLevel,
-      url: row.url,
+      // Null for a criminal claim: see the gate in this module's header.
+      url: row.trustLevel === 'CRIMINAL_CLAIM' ? null : row.url,
       discoveredAt: row.discoveredAt,
       publishedAt: row.publishedAt,
       belgiumScore: row.belgiumScore,
-      promoted: row.incidentId !== null,
+      // Published, not merely attached to a record: a claim promoted into a
+      // draft has not been published and must not read as though it had.
+      promoted: row.incidentStatus === 'PUBLISHED',
     })),
     sources: liveSources,
     counts: {

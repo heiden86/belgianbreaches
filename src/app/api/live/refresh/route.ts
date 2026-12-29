@@ -43,8 +43,13 @@ export async function POST(request: Request): Promise<NextResponse> {
     // 200 with ok:false: the dashboard has to keep polling through a bad
     // collection, and a 500 here would read to the client as "the site is down"
     // when what actually happened is "one feed timed out".
+    //
+    // The message itself is not returned. This endpoint is unauthenticated by
+    // design, and the errors that reach here are the ones raised outside the
+    // per-source try/catch — database failures, whose text carries SQL and
+    // column names. Nothing a visitor needs, and the detail is in the log.
     return NextResponse.json(
-      { ok: false, error: 'ingestion_failed', message },
+      { ok: false, error: 'ingestion_failed' },
       { headers: { 'cache-control': 'no-store' } },
     );
   }
