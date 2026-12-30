@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next';
 
 import { LOCALES } from '@/i18n/config';
+import { siteUrl } from '@/lib/site-url';
 
-const SITE_URL = process.env.SITE_URL ?? 'http://localhost:3000';
+const SITE_URL = siteUrl();
 
 export default function robots(): MetadataRoute.Robots {
   return {

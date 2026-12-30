@@ -13,6 +13,7 @@ import { matches, windowStart } from '@/lib/alerts/filter';
 import { createMailer, type Mailer } from '@/lib/mail/mailer';
 import { formatDateShort } from '@/lib/utils/dates';
 import type { IncidentWithRelations } from '@/types';
+import { siteUrl } from '@/lib/site-url';
 
 /**
  * Digest assembly and sending.
@@ -23,7 +24,7 @@ import type { IncidentWithRelations } from '@/types';
  * records an official source has confirmed.
  */
 
-const SITE_URL = process.env.SITE_URL ?? 'http://localhost:3000';
+const SITE_URL = siteUrl();
 
 export interface DigestResult {
   sent: number;

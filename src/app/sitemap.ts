@@ -5,8 +5,9 @@ import { SECTOR_DEFINITIONS } from '@/config/sectors';
 import { listOrganizations, listThreatActors } from '@/lib/db/queries/entities';
 import { listIncidents } from '@/lib/db/queries/incidents';
 import { listSectorSummaries } from '@/lib/db/queries/sectors';
+import { siteUrl } from '@/lib/site-url';
 
-const SITE_URL = process.env.SITE_URL ?? 'http://localhost:3000';
+const SITE_URL = siteUrl();
 
 /**
  * Every public path, once per language.

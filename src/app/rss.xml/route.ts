@@ -3,10 +3,11 @@ import { localizeIncident } from '@/lib/editorial/localize';
 import { DEFAULT_LOCALE, LOCALE_TAGS, localePath } from '@/i18n/config';
 import { getDictionary } from '@/i18n';
 import { INCIDENT_TYPE_LABELS_BY_LOCALE, VERIFICATION_LABELS } from '@/i18n/vocabulary';
+import { siteUrl } from '@/lib/site-url';
 
 export const revalidate = 900;
 
-const SITE_URL = process.env.SITE_URL ?? 'http://localhost:3000';
+const SITE_URL = siteUrl();
 
 /** Public RSS feed of published incidents (spec §39). */
 export async function GET(): Promise<Response> {

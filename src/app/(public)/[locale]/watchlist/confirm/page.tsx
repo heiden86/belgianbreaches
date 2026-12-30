@@ -6,6 +6,7 @@ import { PageHeader } from '@/components/ui/prose';
 import { getDictionary, localePath, resolveLocale } from '@/i18n';
 import { NOT_INDEXED } from '@/i18n/metadata';
 import { confirmSubscription } from '@/lib/db/queries/subscriptions';
+import { siteUrl } from '@/lib/site-url';
 
 /**
  * Double opt-in lands here.
@@ -25,7 +26,7 @@ export async function generateMetadata({
   return { title: getDictionary(locale).watchlist.confirmTitle, robots: NOT_INDEXED };
 }
 
-const SITE_URL = process.env.SITE_URL ?? '';
+const SITE_URL = siteUrl();
 
 export default async function ConfirmPage({
   params,

@@ -7,8 +7,9 @@ import { SECTOR_DEFINITIONS } from '@/config/sectors';
 import { getDictionary, localePath, resolveLocale, LOCALES } from '@/i18n';
 import { upsertSubscription } from '@/lib/db/queries/subscriptions';
 import { createMailer } from '@/lib/mail/mailer';
+import { siteUrl } from '@/lib/site-url';
 
-const SITE_URL = process.env.SITE_URL ?? 'http://localhost:3000';
+const SITE_URL = siteUrl();
 const SECTOR_SLUGS = SECTOR_DEFINITIONS.map((sector) => sector.slug);
 
 export interface SubscribeState {
