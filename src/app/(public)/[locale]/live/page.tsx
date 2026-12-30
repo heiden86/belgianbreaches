@@ -4,7 +4,7 @@ import { LiveConsole } from '@/components/dashboard/live-console';
 import { Container } from '@/components/ui/primitives';
 import { buildLivePayload } from '@/lib/live/payload';
 import { getDictionary, resolveLocale } from '@/i18n';
-import { alternatesFor } from '@/i18n/metadata';
+import { alternatesFor, NOT_INDEXED } from '@/i18n/metadata';
 
 /**
  * The collection console, on its own page.
@@ -40,8 +40,32 @@ export async function generateMetadata({
     alternates: alternatesFor(locale, '/live'),
     // Raw collection, most of it unreviewed criminal claims. Indexing it would
     // put unverified listings into search results under this site's name, which
-    // is the opposite of what the record pages are for.
-    robots: { index: false, follow: true },
+    // is the opposite of what the record pages are for. The shared constant
+    // rather than an inline literal: two spellings of one rule is how the
+    // robots.txt check came to miss this page.
+    robots: NOT_INDEXED,
+    /**
+     * Share previews describe the page, never what is on it.
+     *
+     * Paste this address into a chat and the unfurler fetches the HTML and
+     * renders a card from these tags. Nothing currently puts an item into
+     * them -- they fall back to the page's own title and lede -- which is the
+     * reason to pin them rather than to leave them inherited: a card is the one
+     * place an accusation would appear stripped of every caveat the page
+     * carries, and the next person to touch this metadata should have to
+     * decide that on purpose.
+     *
+     * `summary` rather than the site-wide `summary_large_image`: no image is
+     * set here, and a large empty card invites filling it with the listing.
+     */
+    openGraph: {
+      type: 'website',
+      siteName: 'BelgianBreaches',
+      title: t.live.title,
+      description: t.live.lede,
+      images: [],
+    },
+    twitter: { card: 'summary', title: t.live.title, description: t.live.lede },
   };
 }
 

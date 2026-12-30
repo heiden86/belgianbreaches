@@ -43,6 +43,38 @@ const nextConfig = {
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
         ],
       },
+      /**
+       * Raw collection: unreviewed criminal claims that name real
+       * organisations. `noindex` in the page metadata asks search engines not
+       * to list them, which is a different request from asking anyone not to
+       * keep a copy -- and it only arrives once the HTML has been parsed.
+       *
+       * `noarchive` is the one that matters here. A snapshot holds the HTML as
+       * served, so a claim captured by an archive outlives any withdrawal: the
+       * record can come down on this site and the copy goes on naming the
+       * organisation. Nothing on this server reaches that copy. The header
+       * also travels where a meta tag does not, including to fetchers that
+       * never render the page.
+       */
+      {
+        source: '/:locale/live',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, noarchive, nosnippet' }],
+      },
+      {
+        source: '/:locale/claims',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, noarchive, nosnippet' }],
+      },
+      {
+        // The dashboard's own feed serves the same rows as JSON. robots.txt
+        // disallows /api/, which a compliant crawler obeys and an archiver
+        // fetching a linked URL does not.
+        source: '/api/live/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, noarchive, nosnippet' }],
+      },
+      {
+        source: '/api/live',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, noarchive, nosnippet' }],
+      },
     ];
   },
 };

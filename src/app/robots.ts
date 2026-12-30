@@ -11,15 +11,21 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: '*',
         allow: '/',
         /**
-         * The raw-claims stream already sends `noindex`; disallowing it here
-         * as well stops a crawler fetching it at all. Both are needed: the meta
-         * tag only helps once the page has been read.
+         * The pages of raw, unreviewed collection already send `noindex`;
+         * disallowing them here as well stops a crawler fetching them at all.
+         * Both are needed: the meta tag only helps once the page has been read,
+         * and it speaks only to indexing, not to keeping a copy.
+         *
+         * `/live` is on this list because the console moved there mid-week and
+         * this rule stayed pointed at `/claims` alone -- noindex without the
+         * disallow, which is exactly the half-measure the comment above warns
+         * about. Both pages show the same unreviewed criminal claims.
          */
         disallow: [
           '/admin',
           '/admin/',
           '/api/',
-          ...LOCALES.map((locale) => `/${locale}/claims`),
+          ...LOCALES.flatMap((locale) => [`/${locale}/claims`, `/${locale}/live`]),
         ],
       },
     ],
